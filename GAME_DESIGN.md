@@ -27,14 +27,24 @@ In truth, an internal faction in the security directorate staged the attack to j
 - The injured engineer: **Engineer Iris Vale**.
 - The city: **Halcyon**.
 
-### Opening sequence (built, Phase 5)
+### Opening film (built, Phase 6) — silhouette cinema
 
-Motion comic, ~60 s, hold to skip:
-1. *HALCYON, Unity Festival night.* Fireworks, a cheering crowd, festival screens; SENTINEL drones patrol with friendly cyan lights. Caption: *CASTRO, ROOFTOP COURIER*, watching from a roof.
-2. A blast hits the central tower. Fireworks stop, the crowd scatters, district lights die, screens switch to BLACKOUT PROTOCOL, and the drones' lights turn red.
-3. SENTINEL broadcast: "Extremist infiltration detected. Blackout Protocol is now in effect." / "Persons without clearance will be treated as hostile."
-4. A service roof under a smoke column: Castro finds Iris hurt. She tells him it wasn't an attack, it was planned from inside; gives him the device ("Evidence... and a key"); warns him not to let SENTINEL scan him; a searchlight finds them; "Go. Use the roofs. Run!"
-5. Straight into Level 1: Castro is already running, the letterbox slides away, *ESCAPE THE DISTRICT*, control mid-stride.
+~55 s, built in-engine (not video): rigged silhouette characters animated every frame against backlit graphic sets, a moving camera, fast cuts, almost no text, hold to skip. Direction set by the owner from a reference intro: continuous animation, strong cinematography, wordless storytelling, a glass-break hand-off into play. Original shots and motifs (hood, pale scarf, cyan device, SENTINEL red, the festival).
+
+1. HALCYON festival: black skyline on a gold sky, fireworks, a cheering crowd, calm cyan drones. Title card.
+2. Being watched: walkers under a giant screen of scanned faces; a drone glides over; tracking frames lock onto heads.
+3. Close on a drone's eye: cyan, then red.
+4. The blast: the central tower erupts; fireworks die.
+5. Blackout: screens flip to BLACKOUT PROTOCOL; red beams; the crowd runs.
+6. SENTINEL takes the sky: a red-eyed drone formation over the burning city.
+7. Castro backlit on a rooftop (title card), turns, runs.
+8. Tracking on his legs; the city streaks past.
+9. Wide: he leaps a rooftop gap and lands in a roll.
+10. Iris alone in the server room, hurt, clutching the device as a red light passes.
+11. Castro runs in and kneels by her.
+12. Close-up: the device passes hand to hand. *"It wasn't an attack. They planned it."*
+13. Found: a red searchlight floods the room. *"Evidence, and the key. Don't let them scan you. Run."*
+14. He sprints at the glass; close on the foot strike; white flash; Level 1 begins with the game smashing him through the window.
 
 ### Level 1 ending (built, Phase 5) [PROPOSED by engineering at the owner's request]
 

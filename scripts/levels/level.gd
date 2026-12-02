@@ -109,6 +109,7 @@ func _intro() -> void:
 	var ui := CinematicUI.new()
 	ui.allow_skip = false
 	add_child(ui)
+	ui.flash(0.6)  # Continue out of the film's white flash.
 	await ui.letterbox(true, 0.01)
 	# If the level opens inside a room with a window, run through it first.
 	var glass := get_node_or_null(^"Glass") as GlassPane

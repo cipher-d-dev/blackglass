@@ -91,6 +91,16 @@ const POSES: Dictionary = {
 		"thigh_near": 10.0, "shin_near": 0.0, "thigh_far": -8.0, "shin_far": -10.0,
 		"arm_near": 20.0, "fore_near": 60.0, "arm_far": -10.0, "fore_far": 20.0,
 	},
+	"cheer": {
+		"torso": -4.0, "head": -18.0,
+		"thigh_near": 6.0, "shin_near": 0.0, "thigh_far": -6.0, "shin_far": -6.0,
+		"arm_near": 165.0, "fore_near": 175.0, "arm_far": 150.0, "fore_far": 165.0,
+	},
+	"brace": {
+		"torso": -14.0, "head": 18.0,
+		"thigh_near": 30.0, "shin_near": -10.0, "thigh_far": -20.0, "shin_far": -30.0,
+		"arm_near": 120.0, "fore_near": 60.0, "arm_far": 110.0, "fore_far": 50.0,
+	},
 	"land": {
 		"torso": 32.0, "head": -16.0,
 		"thigh_near": 86.0, "shin_near": -8.0, "thigh_far": 58.0, "shin_far": -34.0,
