@@ -14,8 +14,9 @@ signal ledge_grabbed
 signal respawned
 signal head_bumped
 signal hurt(remaining_hp: int)
+signal trick_performed(trick_name: String)
 
-enum State { GROUND, AIR, SLIDE, ROLL, WALL_RUN, WALL_SLIDE, VAULT, LEDGE_HANG, LEDGE_CLIMB }
+enum State { GROUND, AIR, SLIDE, ROLL, WALL_RUN, WALL_SLIDE, VAULT, LEDGE_HANG, LEDGE_CLIMB, TRICK }
 
 const WALL_RUN_GROUP: StringName = &"wall_run"
 const STAND_SIZE := Vector2(26, 82)  # Matches the drawn body height (head top ~83 px).
@@ -57,6 +58,12 @@ var _climb_from: Vector2
 var _climb_to: Vector2
 var _short: bool = false
 var _hurt_lock: float = 0.0
+## Set by a TrickZone while the player is inside its window.
+var active_trick_zone: TrickZone
+var trick_zone_running: TrickZone
+var _trick_path: PackedVector2Array
+var _trick_duration: float = 0.5
+var _trick_exit: Vector2
 ## Optional Health child; the player is unkillable without one.
 @onready var health: Health = get_node_or_null(^"Health") as Health
 
@@ -98,8 +105,9 @@ func _physics_process(delta: float) -> void:
 		State.VAULT: _state_vault(delta)
 		State.LEDGE_HANG: _state_ledge_hang(delta)
 		State.LEDGE_CLIMB: _state_ledge_climb(delta)
+		State.TRICK: _state_trick(delta)
 
-	if state == State.LEDGE_HANG or state == State.LEDGE_CLIMB:
+	if state == State.LEDGE_HANG or state == State.LEDGE_CLIMB or state == State.TRICK:
 		return  # Scripted positioning; no physics move.
 
 	_pre_move_velocity = velocity
@@ -125,6 +133,79 @@ func _read_input(delta: float) -> void:
 		_slide_buffer = 0.12
 	if _wall_lock > 0.0 and int(input_x) == _wall_lock_dir:
 		input_x = 0.0  # Ignore steering back into the wall just jumped from.
+	_check_trick_gesture()
+
+
+func _check_trick_gesture() -> void:
+	var zone := active_trick_zone
+	if zone == null or state == State.TRICK or not is_instance_valid(zone):
+		return
+	var up := Input.is_action_just_pressed(&"jump")
+	var down := Input.is_action_just_pressed(&"slide") or Input.is_action_just_pressed(&"move_down")
+	var want_up := zone.gesture() == TrickZone.Gesture.UP
+	if not ((want_up and up) or (not want_up and down)):
+		return
+	if not zone.can_trigger(self):
+		return
+	_jump_buffer = 0.0
+	_slide_buffer = 0.0
+	_start_trick(zone)
+
+
+func _start_trick(zone: TrickZone) -> void:
+	trick_zone_running = zone
+	var path := zone.global_path()
+	path[0] = global_position  # Start exactly where the player is.
+	_trick_path = path
+	_trick_duration = zone.duration()
+	_trick_exit = zone.exit_velocity(absf(velocity.x))
+	facing = zone.direction
+	if _short:
+		_set_short(false)
+	velocity = Vector2.ZERO
+	if health != null:
+		health.grant_invulnerability(_trick_duration + 0.15)
+	_change_state(State.TRICK)
+	zone.notify_performed()
+	trick_performed.emit(zone.trick_name())
+
+
+func _state_trick(_delta: float) -> void:
+	var t := clampf(state_time / _trick_duration, 0.0, 1.0)
+	global_position = _sample_path(_trick_path, t)
+	if t >= 1.0:
+		# Make sure we end somewhere free (geometry may differ slightly).
+		for i in 12:
+			if _is_space_free(global_position):
+				break
+			global_position.y -= 4.0
+		velocity = _trick_exit
+		trick_zone_running = null
+		_change_state(State.AIR)
+
+
+## 0..1 progress through the current trick (animator uses this).
+func trick_progress() -> float:
+	return clampf(state_time / _trick_duration, 0.0, 1.0) if state == State.TRICK else 0.0
+
+
+static func _sample_path(pts: PackedVector2Array, t: float) -> Vector2:
+	# Catmull-Rom through the points: smooth, passes every authored point.
+	var n := pts.size()
+	if n == 0:
+		return Vector2.ZERO
+	if n == 1:
+		return pts[0]
+	var u := t * float(n - 1)
+	var i := mini(int(u), n - 2)
+	var f := u - float(i)
+	var p0 := pts[maxi(i - 1, 0)]
+	var p1 := pts[i]
+	var p2 := pts[i + 1]
+	var p3 := pts[mini(i + 2, n - 1)]
+	var f2 := f * f
+	var f3 := f2 * f
+	return 0.5 * ((2.0 * p1) + (-p0 + p2) * f + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * f2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * f3)
 
 
 func _tick_timers(delta: float) -> void:
@@ -482,6 +563,18 @@ func take_hit(source: Vector2, amount: int = 1) -> bool:
 
 func is_hurt_locked() -> bool:
 	return _hurt_lock > 0.0
+
+
+## Put the player back at a spot without touching health (trick soft-fail).
+func reposition(at: Vector2) -> void:
+	global_position = at
+	velocity = Vector2.ZERO
+	_set_short(false)
+	_hurt_lock = 0.0
+	trick_zone_running = null
+	_change_state(State.AIR)
+	reset_physics_interpolation()
+	respawned.emit()
 
 
 func respawn(at: Vector2) -> void:

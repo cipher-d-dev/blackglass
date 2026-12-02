@@ -88,6 +88,33 @@ func _process(delta: float) -> void:
 		S.LEDGE_CLIMB:
 			target = RunnerRig.POSES["climb"]
 			rate = 25.0
+		S.TRICK:
+			var zone := player.trick_zone_running
+			var t := player.trick_progress()
+			rate = 34.0
+			if zone == null:
+				target = RunnerRig.POSES["leap"]
+			else:
+				match zone.trick:
+					TrickZone.Trick.SPEED_VAULT:
+						target = RunnerRig.POSES["vault"] if t < 0.6 else RunnerRig.POSES["leap"]
+						rot_target = -deg_to_rad(18.0) * sin(t * PI)
+					TrickZone.Trick.WALL_FLIP:
+						target = RunnerRig.POSES["run"] if t < 0.3 else RunnerRig.POSES["tuck"]
+						rot_target = -TAU * ease(clampf((t - 0.3) / 0.7, 0.0, 1.0), -1.8)
+					TrickZone.Trick.DIVE_ROLL:
+						if t < 0.55:
+							target = RunnerRig.POSES["leap"]
+							rot_target = deg_to_rad(72.0)  # Head-first, horizontal.
+						else:
+							target = RunnerRig.POSES["tuck"]
+							rot_target = deg_to_rad(72.0) + TAU * ease((t - 0.55) / 0.45, -1.5) * (1.0 - 72.0 / 360.0)
+					TrickZone.Trick.BAR_SWING:
+						target = RunnerRig.POSES["hang"] if t < 0.75 else RunnerRig.POSES["leap"]
+						rot_target = lerpf(-0.5, 1.0, t)
+					TrickZone.Trick.RAIL_GRIND:
+						target = RunnerRig.POSES["land"]
+						rot_target = 0.0
 
 	if player.is_hurt_locked():
 		target = RunnerRig.POSES["fall"].duplicate()
@@ -115,7 +142,7 @@ func _process(delta: float) -> void:
 	rig.set_pose_angles(_angles)
 
 	# Rotation (roll spins; wall-run tips the body onto the wall).
-	if st == S.ROLL:
+	if st == S.ROLL or st == S.TRICK:
 		_rotation = rot_target
 	else:
 		_rotation = lerp_angle(_rotation, rot_target, 1.0 - exp(-18.0 * delta))
@@ -136,6 +163,8 @@ func _process(delta: float) -> void:
 			target_x = -float(player.wall_dir) * 16.0
 		S.LEDGE_HANG, S.LEDGE_CLIMB:
 			target_y = -44.0
+		S.TRICK:
+			target_y = -36.0
 		_:
 			target_y = -rig.lowest_point() * rig_scale if planted else -42.0
 	var place_k := 1.0 - exp(-(35.0 if planted else 14.0) * delta)
@@ -150,7 +179,9 @@ func _process(delta: float) -> void:
 	# Scarf streams with speed; speed lines only at sprint speed.
 	var wind := clampf(v.length() / player.tuning.max_run_speed, 0.0, 1.0)
 	rig.scarf_wind = lerpf(rig.scarf_wind, wind, 1.0 - exp(-6.0 * delta))
-	rig.speed_lines = absf(v.x) > player.tuning.max_run_speed * 0.92 and (st == S.GROUND or st == S.SLIDE or st == S.AIR)
+	rig.speed_lines = st == S.TRICK or (absf(v.x) > player.tuning.max_run_speed * 0.92 and (st == S.GROUND or st == S.SLIDE or st == S.AIR))
+	if st == S.TRICK:
+		rig.scarf_wind = 1.0
 
 
 func _run_cycle(speed_ratio: float) -> Dictionary:
