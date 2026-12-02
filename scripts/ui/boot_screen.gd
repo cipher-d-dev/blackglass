@@ -1,9 +1,9 @@
 extends Control
 ## Title screen: the burning skyline, the title, "tap to start".
-## TEMPORARY destination: starts the movement sandbox until the real main
-## menu and Level 1 exist (Phase 6).
+## Starts Level 1 directly until the real main menu exists (Phase 6).
+## The movement sandbox stays available in the editor for tuning.
 
-const NEXT_SCENE := "res://scenes/levels/movement_sandbox.tscn"
+const NEXT_SCENE := "res://scenes/levels/level_01_rooftops.tscn"
 
 @onready var _title: Label = %Title
 @onready var _status: Label = %Status
