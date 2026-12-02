@@ -5,31 +5,37 @@ extends SceneTree
 ## Exit code 0 = finished.
 
 const SCENE := "res://scenes/levels/level_01_rooftops.tscn"
-const TIMEOUT_FRAMES := 60 * 150
+const TIMEOUT_FRAMES := 60 * 240
 
 ## name, x_min, x_max, floor_y, action ("jump"/"slide"/"slidejump"), jump hold frames
+## name, x_min, x_max, floor_y, action ("jump" / "slide"), jump hold frames, any_state
 const TRIGGERS: Array = [
-	["s1_gap", 1030, 1080, 0, "jump", 14],
-	["s1_step", 1690, 1740, 0, "jump", 20],
-	["s1_drop", 2330, 2380, -100, "jump", 12],
-	["s1_slide", 2860, 2900, 60, "slide", 0],
-	["s1_gap2", 3320, 3350, 60, "jump", 14],
-	["s2_gap", 4330, 4370, 40, "jump", 14],
-	["s2_gap2", 5050, 5090, 0, "jump", 16],
-	["s3_station", 5890, 5930, -40, "jump", 22],
-	["s3_gantry", 6550, 6590, -160, "slide", 0],
-	["s3_gap", 6935, 6965, -160, "jump", 22],
-	["s3_sj", 7690, 7730, -160, "slidejump", 24],
-	["s3_fallback", 8470, 8520, 120, "jump", 10],
-	["s4_shaft", 9120, 9150, -160, "jump", 12],
-	["s5_vent", 10830, 10860, -620, "jump", 22],
-	["s5_gap", 11330, 11370, -620, "jump", 14],
-	["s6_beam", 11760, 11800, -480, "slide", 0],
-	["s6_gap1", 12010, 12050, -480, "jump", 14],
-	["s6_gap2", 12790, 12830, -360, "jump", 14],
-	["s6_gap3", 13690, 13730, -220, "jump", 18],
-	["s7_booth", 14280, 14310, -100, "jump", 22],
-	["s7_wall", 14470, 14500, -330, "jump", 14],
+	["s1_gap", 1030, 1080, 0, "jump", 14, false],
+	["s1_dive", 1330, 1400, 0, "slide", 0, false],
+	["s1_step", 1790, 1840, 0, "jump", 20, false],
+	["s1_drop", 2330, 2380, -100, "jump", 12, false],
+	["s1_slide", 2860, 2900, 60, "slide", 0, false],
+	["s1_gap2", 3320, 3350, 60, "jump", 14, false],
+	["s2_gap", 4330, 4370, 40, "jump", 14, false],
+	["s2_vault", 4610, 4660, 0, "jump", 14, false],
+	["s2_gap2", 5050, 5090, 0, "jump", 16, false],
+	["s3_station", 5890, 5930, -40, "jump", 22, false],
+	["s3_gantry", 6550, 6590, -160, "slide", 0, false],
+	["s3_gap", 6935, 6965, -160, "jump", 22, false],
+	["s3_grind", 7280, 7310, -160, "slide", 0, true],
+	["s3_gap2", 7760, 7830, -160, "jump", 20, false],
+	["s3_fallback", 8470, 8520, 120, "jump", 10, false],
+	["s4_shaft", 9120, 9150, -160, "jump", 12, false],
+	["s5_vault", 10560, 10600, -620, "jump", 14, false],
+	["s5_vent", 10820, 10850, -620, "jump", 20, false],
+	["s5_cover", 11070, 11100, -620, "jump", 20, false],
+	["s5_gap", 11330, 11370, -620, "jump", 14, false],
+	["s6_beam", 11760, 11800, -480, "slide", 0, false],
+	["s6_gap1", 12010, 12050, -480, "jump", 14, false],
+	["s6_gap2", 12790, 12830, -360, "jump", 14, false],
+	["s6_swing", 13650, 13720, -220, "slide", 0, false],
+	["s7_flip", 14500, 14560, -220, "jump", 10, false],
+	["s7_wall", 14860, 14895, -450, "jump", 14, false],
 ]
 
 var _level: Level
@@ -48,7 +54,9 @@ func _init() -> void:
 		_level.get_node("HUD/Touch").queue_free()
 	_level.run_finished.connect(func(t: float) -> void:
 		_finished = true
-		print("FINISHED in %.2fs, data %d/%d" % [t, _level.shards_collected, _level.shards_total]))
+		print("FINISHED in %.2fs, data %d/%d, tricks %d" % [t, _level.shards_collected, _level.shards_total, _level.tricks_performed]))
+	_p.trick_performed.connect(func(n: String) -> void: print("  trick: ", n, " at x=", int(_p.global_position.x)))
+	_p.hurt.connect(func(hp: int) -> void: print("  hurt at x=", int(_p.global_position.x), " hp=", hp))
 	_p.state_changed.connect(func(_o: int, n: int) -> void: _states[PlayerController.State.keys()[n]] = true)
 	_drive.call_deferred()
 
@@ -102,7 +110,7 @@ func _drive() -> void:
 
 		for t: Array in TRIGGERS:
 			var name: String = t[0]
-			if done.has(name) or not grounded:
+			if done.has(name) or (not grounded and not bool(t[6])):
 				continue
 			if x >= float(t[1]) and x <= float(t[2]) and absf(y - float(t[3])) < 12.0:
 				done[name] = true
@@ -112,6 +120,17 @@ func _drive() -> void:
 					"slidejump":
 						Input.action_press(&"slide")
 						_pending_jump_after_slide = 15
+
+		# Pulse anything dangerous that gets close (drones, bolts, the hunter).
+		var pulse := _p.get_node(^"Pulse") as PulseAbility
+		if pulse.is_ready():
+			for n in get_nodes_in_group(PulseAbility.TARGET_GROUP):
+				var t2 := n as Node2D
+				if t2 != null and t2.is_visible_in_tree() and t2.global_position.distance_to(pulse.global_position) < 170.0:
+					Input.action_press(&"pulse")
+					break
+		elif Input.is_action_pressed(&"pulse"):
+			Input.action_release(&"pulse")
 
 		# Wall-jump shaft between S4_ShaftLeft (face x=9080) and S4_Tower (face x=9200).
 		if x > 9060 and x < 9215 and y < -170 and y > -720:
@@ -135,5 +154,5 @@ func _drive() -> void:
 	for a in [&"move_left", &"move_right", &"jump", &"slide"]:
 		Input.action_release(a)
 	print("states: ", _states.keys())
-	print("final: ", _p.global_position.round(), "  respawns: ", respawns, "  triggers fired: ", done.size(), "/", TRIGGERS.size())
+	print("final: ", _p.global_position.round(), "  respawns: ", respawns, "  hp: ", _p.health.hp, "  tricks: ", _level.tricks_performed, "  triggers fired: ", done.size(), "/", TRIGGERS.size())
 	quit(0 if _finished else 1)

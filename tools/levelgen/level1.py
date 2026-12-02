@@ -39,7 +39,11 @@ S = {k: w.ext_resource("Script", p, k) for k, p in {
     "debug": "res://scripts/ui/debug_overlay.gd",
     "touch": "res://scripts/ui/touch_controls.gd",
     "hud": "res://scripts/ui/run_hud.gd",
+    "trick": "res://scripts/systems/trick_zone.gd",
+    "chase": "res://scripts/levels/chase_director.gd",
 }.items()}
+drone_scene = w.ext_resource("PackedScene", "res://scenes/enemies/sentinel_drone.tscn", "drone_scene")
+hunter_scene = w.ext_resource("PackedScene", "res://scenes/enemies/chase_hunter.tscn", "hunter_scene")
 grade = w.ext_resource("Shader", "res://assets/effects/shaders/screen_grade.gdshader", "grade")
 font_sb = w.ext_resource("FontFile", "res://assets/fonts/chakra_petch/ChakraPetch-SemiBold.ttf", "font_sb")
 font_md = w.ext_resource("FontFile", "res://assets/fonts/chakra_petch/ChakraPetch-Medium.ttf", "font_md")
@@ -55,8 +59,10 @@ w.sub_resource('[sub_resource type="RectangleShape2D" id="finish_shape"]\nsize =
 blocks = [
     # S1 Festival rooftops
     ("S1_Start",        -600,    0, 1700,  800, dict(seed_value=3, festival_banner=True)),
-    ("S1_Second",       1280,    0,  520,  800, dict(seed_value=4)),
-    ("S1_StepUp",       1800, -100,  600,  900, dict(seed_value=5, railing=True)),
+    ("S1_Second",       1280,    0,  620,  800, dict(seed_value=4)),
+    ("S1_DiveLow",      1560,  -60,   60,   60, dict(seed_value=40, props=False)),           # window sill
+    ("S1_DiveHigh",     1560, -700,   60,  590, dict(seed_value=41, props=False, warning_light=True)),  # wall above window
+    ("S1_StepUp",       1900, -100,  500,  900, dict(seed_value=5, railing=True)),
     ("S1_LowRoof",      2620,   60,  760,  760, dict(seed_value=6, props=False)),
     ("S1_FallenSign",   2960, -160,  280,  176, dict(seed_value=7, girder=True, warning_light=True)),
     # S2 Festival Avenue
@@ -65,67 +71,88 @@ blocks = [
     ("S2_HangingTank",  3900, -300,  160,  220, dict(seed_value=10, wall_run=True, props=False)),
     ("S2_Walkway",      4060, -290,  840,   16, dict(seed_value=11, girder=True, one_way=True)),
     ("S2_Plaza",        4560,    0,  560,  800, dict(seed_value=12)),
+    ("S2_Barrier",      4800, -110,   40,  110, dict(seed_value=42, props=False, warning_light=True)),
     ("S2_Corner",       5300,  -40,  700,  840, dict(seed_value=13, railing=True)),
     # S3 Transit line
     ("S3_Station",      6000, -160,  300,  960, dict(seed_value=14, warning_light=True)),
     ("S3_Rail1",        6300, -160,  700,   30, dict(seed_value=15, girder=True, warning_light=True)),
     ("S3_Gantry",       6650, -380,   60,  176, dict(seed_value=16, girder=True)),
     ("S3_Rail2",        7260, -160,  600,   30, dict(seed_value=17, girder=True)),
-    ("S3_Barrier",      7500, -200,   40,   40, dict(seed_value=18, props=False)),
     ("S3_Fallback",     7880,  120,  700,  700, dict(seed_value=19)),
     ("S3_Rail3",        8220, -160,  360,   30, dict(seed_value=20, girder=True, one_way=True)),
     # S4 The climb
     ("S4_Station2",     8580, -160,  620,  960, dict(seed_value=21, wall_run=True, wall_run_left=True)),
     ("S4_ShaftLeft",    9000, -900,   80,  640, dict(seed_value=22, props=False)),
     ("S4_Tower",        9200, -700,  500, 1500, dict(seed_value=23, warning_light=True)),
-    # S5 Open roof (encounter space)
+    # S5 Open roof: drone encounter
     ("S5_Roof",         9700, -620, 1700, 1500, dict(seed_value=24)),
     ("S5_CoverA",      10000, -660,   50,   40, dict(seed_value=25, props=False)),
     ("S5_Raised",      10200, -760,  400,   16, dict(seed_value=26, girder=True, one_way=True)),
-    ("S5_CoverB",      10700, -670,   60,   50, dict(seed_value=27, props=False)),
-    ("S5_VentTower",   10900, -780,  120,  160, dict(seed_value=28, props=False)),
-    # S6 Descent (chase space)
+    ("S5_TallCoverA",  10700, -730,   50,  110, dict(seed_value=27, props=False)),
+    ("S5_VentTower",   10900, -740,  120,  120, dict(seed_value=28, props=False)),
+    ("S5_TallCoverB",  11150, -730,   60,  110, dict(seed_value=43, props=False)),
+    # S6 Descent: chase
     ("S6_C1",          11560, -480,  520, 1400, dict(seed_value=29)),
     ("S6_Beam",        11860, -640,  200,  116, dict(seed_value=30, girder=True)),
     ("S6_C2",          12260, -360,  600, 1300, dict(seed_value=31)),
     ("S6_Crate",       12500, -400,   50,   40, dict(seed_value=32, props=False)),
     ("S6_C3",          13060, -220,  700, 1200, dict(seed_value=33, festival_banner=True)),
-    ("S6_C4",          14000, -100,  900, 1100, dict(seed_value=34)),
+    ("S6_C4",          14320, -220, 1000, 1200, dict(seed_value=34)),       # 560 px gap: bar swing only
     # S7 District wall
-    ("S7_Booth",       14350, -330,  160,  230, dict(seed_value=35, props=False, warning_light=True)),
-    ("S7_Wall",        14700, -640,  200, 1700, dict(seed_value=36, wall_run=True, wall_run_left=True, warning_light=True)),
-    ("S7_Outside",     14900, -300, 1000, 1300, dict(seed_value=37)),
+    ("S7_Booth",       14750, -450,  160,  230, dict(seed_value=35, props=False, warning_light=True)),
+    ("S7_Wall",        15100, -760,  200, 1800, dict(seed_value=36, wall_run=True, wall_run_left=True, warning_light=True)),
+    ("S7_Outside",     15300, -420, 1000, 1300, dict(seed_value=37)),
 ]
-checkpoints = [(2700, 60), (4620, 0), (6100, -160), (8700, -160), (9300, -700), (11620, -480), (14100, -100)]
-shards = [(4450, -360), (8050, -300), (9040, -960), (10400, -830), (13880, -380)]
+checkpoints = [(1300, 0), (2700, 60), (4620, 0), (6100, -160), (8700, -160), (9300, -700), (11620, -480), (13120, -220), (14420, -220)]
+shards = [(4450, -360), (8050, -300), (9040, -960), (10400, -830), (14830, -500)]
 billboards = [
     # x, roof_y, lines, mode, size, post
     (300, 0, ["UNITY FESTIVAL"], 1, (240, 60), 70),
-    (2080, -100, ["BLACKOUT PROTOCOL", "REMAIN INDOORS"], 0, (280, 90), 60),
-    (4850, 0, ["CLEARANCE REQUIRED"], 0, (260, 60), 80),
+    (2120, -100, ["BLACKOUT PROTOCOL", "REMAIN INDOORS"], 0, (280, 90), 60),
+    (5000, 0, ["CLEARANCE REQUIRED"], 0, (260, 60), 80),
     (6150, -160, ["TRANSIT SUSPENDED"], 0, (240, 60), 70),
     (9450, -700, ["SENTINEL ACTIVE", "REPORT UNCLEARED PERSONS"], 0, (320, 90), 70),
     (13400, -220, ["UNITY FESTIVAL"], 2, (240, 60), 60),
-    (14250, -100, ["DISTRICT SEALED"], 0, (240, 60), 120),
+    (14530, -220, ["DISTRICT SEALED"], 0, (240, 60), 120),
 ]
 string_lights = [  # start, end (relative), sag, seed
     ((620, -150), (420, -20), 50, 1),
     ((3560, -120), (330, 10), 40, 2),
     ((13100, -330), (500, -30), 60, 3),
 ]
+# Trick spots: name, trick, origin (take-off at floor level), span (w, h), mandatory
+tricks = [
+    ("Trick_Dive",   "DIVE_ROLL",   (1410, 0),     (300, 85),  True),   # through the window in the wall
+    ("Trick_Vault",  "SPEED_VAULT", (4690, 0),     (200, 110), False),  # over the plaza barrier
+    ("Trick_Grind",  "RAIL_GRIND",  (7300, -160),  (430, 0),   False),  # along the transit rail
+    ("Trick_Vault2", "SPEED_VAULT", (10590, -620), (180, 110), False),  # over tall cover mid-fight
+    ("Trick_Swing",  "BAR_SWING",   (13750, -220), (420, 0),   True),   # across the 560 px chase gap
+    ("Trick_Flip",   "WALL_FLIP",   (14600, -220), (190, 230), False),  # straight onto the booth
+]
+swing_bar = ((13850, -300), (14110, -300))  # decorative pipe the swing hangs from
+drones = [  # position, patrol offset
+    ((10050, -980), (380, 0)),
+    ((10750, -1010), (320, 0)),
+    ((11200, -940), (-260, 0)),
+]
+chase = dict(start_x=11450, end_x=15080, hunter_at=(11000, -900))
 hints = [  # x, y, text — first-time prompts, short
+    (1180, -260, "DOWN AT THE MARKER: DIVE THROUGH"),
     (2820, -130, "SLIDE UNDER"),
     (3600, -200, "OR RUN INTO THE CYAN WALL"),
     (7700, -320, "SLIDE, THEN JUMP"),
     (8880, -420, "JUMP BETWEEN WALLS"),
-    (14250, -420, "CLIMB THE WALL"),
+    (9740, -840, "PULSE  J / F    HIT A STUNNED DRONE AGAIN"),
+    (11560, -700, "RUN"),
+    (13380, -460, "DOWN AT THE MARKER: SWING ACROSS"),
+    (14650, -620, "CLIMB THE WALL"),
 ]
 reserved = [  # Phase 4 placeholders
     ("EncounterZone", 9700, 11400, -620),
-    ("ChaseZone", 11400, 14700, -480),
+    ("ChaseZone", 11450, 15080, -480),
 ]
 spawn = (0, 0)
-finish = (15300, -300)
+finish = (15700, -420)
 
 # ---------------------------------------------------------------------------
 # Scene
@@ -158,7 +185,7 @@ for name, (sx, sy), base, props in layers:
 
 # Distant patrol drones (decoration only until Phase 4).
 w.node("SkyDrones", "Node2D", ".", z_index=-2)
-for i, (x, y, ang) in enumerate([(1500, -380, 20), (5200, -420, -25), (10400, -1050, 15), (13000, -700, -30)]):
+for i, (x, y, ang) in enumerate([(1500, -380, 20), (5200, -420, -25), (8000, -650, 15)]):
     w.node(f"Drone{i}", "Node2D", "SkyDrones", position=(x, y), scale=(0.6, 0.6), script=S["drone"],
            beam_angle=float(ang), beam_length=520.0, beam_alpha=0.07)
 
@@ -193,6 +220,24 @@ for i, (x, y) in enumerate(checkpoints):
 w.node("Shards", "Node2D", ".")
 for i, (x, y) in enumerate(shards):
     w.node(f"Shard{i}", "Area2D", "Shards", position=(x, y), script=S["shard"])
+
+TRICK_IDS = {"SPEED_VAULT": 0, "WALL_FLIP": 1, "DIVE_ROLL": 2, "BAR_SWING": 3, "RAIL_GRIND": 4}
+w.node("Tricks", "Node2D", ".")
+for name, kind, (x, y), (sw, sh), mand in tricks:
+    w.node(name, "Area2D", "Tricks", position=(x, y), script=S["trick"], trick=TRICK_IDS[kind],
+           span=(sw, sh), mandatory=mand)
+(bx0, by0), (bx1, by1) = swing_bar
+w.node("SwingBar", "Line2D", "Tricks", points=f"PackedVector2Array({bx0}, {by0}, {bx1}, {by1})", width=7.0,
+       default_color="Color(0.09, 0.1, 0.13, 1)")
+w.node("SwingBarRim", "Line2D", "Tricks", points=f"PackedVector2Array({bx0}, {by0 - 3}, {bx1}, {by1 - 3})", width=1.5,
+       default_color="Color(0.45, 0.88, 1, 0.8)")
+
+w.node("Enemies", "Node2D", ".")
+for i, ((x, y), (px, py)) in enumerate(drones):
+    w.node(f"Drone{i}", None, "Enemies", instance=drone_scene, position=(x, y), patrol_offset=(px, py))
+w.node("Hunter", None, "Enemies", instance=hunter_scene, position=chase["hunter_at"])
+w.node("Chase", "Node", ".", node_paths=["level", "hunter"], script=S["chase"], level='NodePath("..")',
+       hunter='NodePath("../Enemies/Hunter")', start_x=float(chase["start_x"]), end_x=float(chase["end_x"]))
 
 w.node("Finish", "Area2D", ".", position=finish, collision_layer=16, collision_mask=2, script=S["finish"])
 w.node("Shape", "CollisionShape2D", "Finish", position=(0, -200), shape='SubResource("finish_shape")')

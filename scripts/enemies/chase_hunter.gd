@@ -5,12 +5,14 @@ extends SentinelDrone
 ## on a rhythm. The pulse staggers it (pushes it back) but can't destroy it.
 ## Driven by a ChaseDirector: activate() / deactivate() / reset_to().
 
-@export var follow_distance: float = 430.0
+@export var follow_distance: float = 300.0
 ## When the player is slow, the hunter closes to this distance instead.
 @export var pressure_distance: float = 170.0
-@export var follow_height: float = 230.0
+@export var follow_height: float = 400.0
 @export var max_speed: float = 600.0
-@export var fire_interval: float = 2.1
+@export var fire_interval: float = 1.7
+## A charged shot waits this long for a clear line before it is dropped.
+@export var hold_fire_max: float = 0.8
 @export var stagger_time: float = 1.4
 
 var active: bool = false
@@ -99,6 +101,8 @@ func _physics_process(delta: float) -> void:
 		if _fire_clock >= fire_interval:
 			if _can_see_target(false):
 				_fire()
+			elif _fire_clock < fire_interval + hold_fire_max:
+				return  # Hold the charge until the line clears.
 			_fire_clock = 0.0
 			_charging = false
 			visual.aim_strength = 0.0

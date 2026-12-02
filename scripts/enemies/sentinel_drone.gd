@@ -20,7 +20,7 @@ const WORLD_MASK := 1
 
 @export var patrol_offset: Vector2 = Vector2(320, 0)
 @export var patrol_speed: float = 110.0
-@export var detect_range: float = 560.0
+@export var detect_range: float = 620.0
 ## Half-angle of the search cone, in degrees.
 @export var cone_half_angle: float = 30.0
 ## How far the search beam swings either side of straight down.
