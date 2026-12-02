@@ -24,6 +24,7 @@ var _bottom_bar: ColorRect
 var _fade: ColorRect
 var _caption: Label
 var _sub_caption: Label
+var _subtitle: Label
 var _speaker: Label
 var _line: Label
 var _skip_label: Label
@@ -56,6 +57,18 @@ func _ready() -> void:
 	_sub_caption.offset_top = 6.0
 	_sub_caption.offset_bottom = 40.0
 	_sub_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	# Film subtitle: a plain centered line in the lower third (no dialogue box),
+	# used by the opening film for system text and the engineer's short lines.
+	_subtitle = _label(FONT_MED, 26, Color(0.92, 0.95, 1.0))
+	_subtitle.set_anchors_preset(Control.PRESET_CENTER)
+	_subtitle.offset_left = -560.0
+	_subtitle.offset_right = 560.0
+	_subtitle.offset_top = 150.0
+	_subtitle.offset_bottom = 230.0
+	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_subtitle.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	_speaker = _label(FONT_BOLD, 18, Color(0.45, 0.9, 1.0))
 	_speaker.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -235,8 +248,25 @@ func say(speaker: String, text: String, color: Color = Color(0.45, 0.9, 1.0)) ->
 	_advance = false
 
 
+## A plain subtitle line (no box, no "tap to continue"): fades in, auto-holds,
+## fades out. Skipping-aware, so the opening film skips cleanly.
+func subtitle(text: String, hold: float = 2.4, color: Color = Color(0.92, 0.95, 1.0)) -> void:
+	if skipping:
+		return
+	_subtitle.text = text
+	_subtitle.add_theme_color_override(&"font_color", color)
+	_subtitle.modulate.a = 0.0
+	var tin := create_tween()
+	tin.tween_property(_subtitle, "modulate:a", 1.0, 0.4)
+	await wait(hold)
+	var tout := create_tween()
+	tout.tween_property(_subtitle, "modulate:a", 0.0, 0.4)
+	await wait(0.4)
+
+
 func clear_text() -> void:
 	_caption.text = ""
 	_sub_caption.text = ""
+	_subtitle.text = ""
 	_speaker.text = ""
 	_line.text = ""
