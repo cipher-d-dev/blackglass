@@ -1,0 +1,560 @@
+class_name PlayerController
+extends CharacterBody2D
+## The courier's movement. One small state machine; each state is a method.
+## Origin = feet centre. All tuning lives in a MovementTuning resource.
+##
+## Contextual parkour: wall-run, wall-jump, vault and ledge-grab trigger from
+## movement + geometry, so touch input only needs left/right/jump/slide/pulse.
+
+signal state_changed(old_state: State, new_state: State)
+signal jumped(kind: StringName)        # &"ground", &"wall", &"slide", &"coyote"
+signal landed(impact_speed: float)
+signal vaulted
+signal ledge_grabbed
+signal respawned
+
+enum State { GROUND, AIR, SLIDE, ROLL, WALL_RUN, WALL_SLIDE, VAULT, LEDGE_HANG, LEDGE_CLIMB }
+
+const WALL_RUN_GROUP: StringName = &"wall_run"
+const STAND_SIZE := Vector2(26, 76)
+const SHORT_SIZE := Vector2(26, 34)
+const WORLD_MASK := 1
+
+@export var tuning: MovementTuning
+## Disable to freeze the player (cinematics, pause menus).
+@export var input_enabled: bool = true
+
+var state: State = State.AIR
+var facing: int = 1
+var input_x: float = 0.0
+var state_time: float = 0.0
+## Last wall touched: -1 = wall on the left, 1 = wall on the right.
+var wall_dir: int = 0
+
+var _jump_buffer: float = 0.0
+var _slide_buffer: float = 0.0
+var _coyote: float = 0.0
+var _wall_coyote: float = 0.0
+var _wall_coyote_dir: int = 0
+var _wall_lock: float = 0.0
+var _wall_lock_dir: int = 0
+var _jump_cut_allowed: bool = false
+var _jump_held: bool = false
+var _hard_land: float = 0.0
+var _ledge_cooldown: float = 0.0
+var _wall_runs_used: Dictionary = {}  # collider instance id -> true, reset on landing
+var _pre_move_velocity: Vector2 = Vector2.ZERO
+## Horizontal speed just before touching a wall (walls zero vx on impact).
+var _approach_speed: float = 0.0
+var _approach_dir: int = 0
+var _approach_timer: float = 0.0
+var _climb_from: Vector2
+var _climb_to: Vector2
+var _short: bool = false
+
+@onready var _collision: CollisionShape2D = $Collision
+var _shape: RectangleShape2D
+var _stand_query_shape := RectangleShape2D.new()
+
+
+func _ready() -> void:
+	if tuning == null:
+		push_warning("PlayerController: no MovementTuning assigned, using defaults.")
+		tuning = MovementTuning.new()
+	# Own copy of the shape so resizing for slides never affects other instances.
+	_shape = (_collision.shape as RectangleShape2D).duplicate() if _collision.shape is RectangleShape2D else RectangleShape2D.new()
+	_collision.shape = _shape
+	_stand_query_shape.size = STAND_SIZE - Vector2(2, 2)
+	_set_short(false)
+	floor_snap_length = 10.0
+	floor_constant_speed = true
+	floor_max_angle = deg_to_rad(50.0)
+
+
+# --------------------------------------------------------------------------
+# Main loop
+# --------------------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	_read_input(delta)
+	_tick_timers(delta)
+	state_time += delta
+
+	match state:
+		State.GROUND: _state_ground(delta)
+		State.AIR: _state_air(delta)
+		State.SLIDE: _state_slide(delta)
+		State.ROLL: _state_roll(delta)
+		State.WALL_RUN: _state_wall_run(delta)
+		State.WALL_SLIDE: _state_wall_slide(delta)
+		State.VAULT: _state_vault(delta)
+		State.LEDGE_HANG: _state_ledge_hang(delta)
+		State.LEDGE_CLIMB: _state_ledge_climb(delta)
+
+	if state == State.LEDGE_HANG or state == State.LEDGE_CLIMB:
+		return  # Scripted positioning; no physics move.
+
+	_pre_move_velocity = velocity
+	move_and_slide()
+	_after_move()
+
+
+func _read_input(delta: float) -> void:
+	if not input_enabled:
+		input_x = 0.0
+		_jump_held = false
+		return
+	input_x = Input.get_axis(&"move_left", &"move_right")
+	if absf(input_x) < 0.25:
+		input_x = 0.0
+	else:
+		input_x = signf(input_x)
+	_jump_held = Input.is_action_pressed(&"jump")
+	if Input.is_action_just_pressed(&"jump"):
+		_jump_buffer = tuning.jump_buffer_time
+	if Input.is_action_just_pressed(&"slide"):
+		_slide_buffer = 0.12
+	if _wall_lock > 0.0 and int(input_x) == _wall_lock_dir:
+		input_x = 0.0  # Ignore steering back into the wall just jumped from.
+
+
+func _tick_timers(delta: float) -> void:
+	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
+	_slide_buffer = maxf(_slide_buffer - delta, 0.0)
+	_coyote = maxf(_coyote - delta, 0.0)
+	_wall_coyote = maxf(_wall_coyote - delta, 0.0)
+	_wall_lock = maxf(_wall_lock - delta, 0.0)
+	_hard_land = maxf(_hard_land - delta, 0.0)
+	_ledge_cooldown = maxf(_ledge_cooldown - delta, 0.0)
+	_approach_timer = maxf(_approach_timer - delta, 0.0)
+	if absf(velocity.x) > 1.0 and not is_on_wall():
+		_approach_speed = absf(velocity.x)
+		_approach_dir = int(signf(velocity.x))
+		_approach_timer = 0.2
+
+
+func _after_move() -> void:
+	var on_floor := is_on_floor()
+	match state:
+		State.GROUND:
+			if not on_floor:
+				_coyote = tuning.coyote_time
+				_change_state(State.AIR)
+		State.SLIDE, State.ROLL:
+			if not on_floor:
+				_coyote = tuning.coyote_time
+				_change_state(State.AIR)
+		State.AIR, State.VAULT, State.WALL_RUN, State.WALL_SLIDE:
+			if on_floor and _pre_move_velocity.y >= 0.0:
+				_land(_pre_move_velocity.y)
+	# Leave the short collision shape as soon as there is room to stand.
+	if _short and state != State.SLIDE and state != State.ROLL and _can_stand():
+		_set_short(false)
+
+
+# --------------------------------------------------------------------------
+# States
+# --------------------------------------------------------------------------
+
+func _state_ground(delta: float) -> void:
+	var control := tuning.hard_land_control if _hard_land > 0.0 else 1.0
+	_run(delta, tuning.ground_accel * control, tuning.ground_decel, tuning.turn_accel * control, tuning.ground_decel * 0.3)
+	_face_input()
+	velocity.y += tuning.gravity * delta  # Keeps floor contact on slopes / edges.
+	if _jump_buffer > 0.0:
+		_jump(&"ground")
+		return
+	if _slide_buffer > 0.0 and absf(velocity.x) >= tuning.slide_min_entry_speed:
+		_start_slide()
+		return
+	# Vault while running, or when pushing into a low obstacle from a standstill.
+	if input_x != 0.0 and (is_on_wall() or (absf(velocity.x) >= tuning.vault_min_speed and input_x == signf(velocity.x))):
+		_try_vault(int(input_x))
+
+
+func _state_air(delta: float) -> void:
+	if _jump_buffer > 0.0:
+		if _coyote > 0.0:
+			_jump(&"coyote")
+			return
+		var near := _wall_near()
+		if near != 0:
+			_wall_jump(near)
+			return
+		if _wall_coyote > 0.0:
+			_wall_jump(_wall_coyote_dir)
+			return
+	_run(delta, tuning.air_accel, tuning.air_decel, tuning.air_turn_accel, tuning.air_decel * 0.05)
+	_face_input()
+	_apply_jump_cut()
+	_apply_gravity(delta, 1.0)
+	if is_on_wall_only() or _wall_near() != 0:
+		_on_wall_contact()
+
+
+func _state_slide(delta: float) -> void:
+	var dir := signf(velocity.x) if velocity.x != 0.0 else float(facing)
+	velocity.x = move_toward(velocity.x, 0.0, tuning.slide_friction * delta)
+	velocity.y += tuning.gravity * delta
+	var blocked := not _can_stand()
+	if is_on_wall() and _try_vault(int(signf(dir))):
+		return  # Slid into a low obstacle: hop it instead of stopping dead.
+	if blocked:
+		# Never get stuck under low geometry: keep a crawl speed until clear.
+		velocity.x = dir * maxf(absf(velocity.x), tuning.slide_blocked_speed)
+	if _jump_buffer > 0.0 and not blocked:
+		velocity.x *= tuning.slide_jump_boost
+		_jump(&"slide")
+		return
+	var done := state_time >= tuning.slide_max_time or (state_time >= tuning.slide_min_time and absf(velocity.x) <= tuning.slide_exit_speed)
+	if done and not blocked:
+		_change_state(State.GROUND)
+
+
+func _state_roll(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, float(facing) * tuning.max_run_speed, tuning.ground_accel * 0.5 * delta)
+	velocity.y += tuning.gravity * delta
+	if _jump_buffer > 0.0 and _can_stand():
+		_jump(&"ground")
+		return
+	if state_time >= tuning.roll_time and _can_stand():
+		_change_state(State.GROUND)
+
+
+func _state_wall_run(delta: float) -> void:
+	velocity.x = float(wall_dir) * 80.0  # Press into the wall to keep contact.
+	_apply_gravity(delta, tuning.wall_run_gravity_mult)
+	if _jump_buffer > 0.0:
+		_wall_jump(wall_dir)
+		return
+	if _try_ledge_grab():
+		return
+	if _wall_near() != wall_dir:
+		# Ran off the top of the wall: carry on over it.
+		velocity.x = float(wall_dir) * 220.0
+		_change_state(State.AIR)
+		return
+	if state_time >= tuning.wall_run_duration or velocity.y >= 0.0:
+		_change_state(State.WALL_SLIDE)
+
+
+func _state_wall_slide(delta: float) -> void:
+	velocity.x = float(wall_dir) * 80.0
+	_apply_gravity(delta, 1.0)
+	velocity.y = minf(velocity.y, tuning.wall_slide_max_speed)
+	if _jump_buffer > 0.0:
+		_wall_jump(wall_dir)
+		return
+	if _try_ledge_grab():
+		return
+	if int(input_x) == -wall_dir or (input_x == 0.0 and state_time > 0.35) or _wall_near() != wall_dir:
+		_wall_coyote = tuning.wall_coyote_time
+		_wall_coyote_dir = wall_dir
+		velocity.x = float(-wall_dir) * 60.0
+		_change_state(State.AIR)
+
+
+func _state_vault(delta: float) -> void:
+	# A committed hop over the obstacle; steering still works but no jump-cut.
+	_run(delta, tuning.air_accel, tuning.air_decel * 0.2, tuning.air_turn_accel, 0.0)
+	_apply_gravity(delta, 1.0)
+	# Vault straight into a tall wall: chain into a wall-run / wall-slide.
+	# (Head-height ray, so the low obstacle being vaulted never counts.)
+	if state_time > 0.08:
+		var o := global_position
+		var tall := _ray(o + Vector2(0, -70), o + Vector2(float(facing) * (STAND_SIZE.x * 0.5 + 4.0), -70))
+		if not tall.is_empty():
+			_change_state(State.AIR)
+			_on_wall_contact()
+			return
+	if state_time > 0.6:
+		_change_state(State.AIR)
+
+
+func _state_ledge_hang(_delta: float) -> void:
+	velocity = Vector2.ZERO
+	var toward := int(input_x) == wall_dir
+	var up := input_enabled and Input.is_action_pressed(&"move_up")
+	var down := input_enabled and Input.is_action_pressed(&"move_down")
+	if _jump_buffer > 0.0 or toward or up:
+		_jump_buffer = 0.0
+		_climb_from = global_position
+		_change_state(State.LEDGE_CLIMB)
+	elif down or int(input_x) == -wall_dir:
+		_ledge_cooldown = 0.3
+		velocity = Vector2(float(-wall_dir) * 90.0, 0.0)
+		_change_state(State.AIR)
+
+
+func _state_ledge_climb(_delta: float) -> void:
+	var t := clampf(state_time / tuning.ledge_climb_time, 0.0, 1.0)
+	# Up first, then over the lip: an eased two-part path.
+	var up_t := clampf(t / 0.6, 0.0, 1.0)
+	var over_t := clampf((t - 0.45) / 0.55, 0.0, 1.0)
+	var p := _climb_from
+	p.y = lerpf(_climb_from.y, _climb_to.y, ease(up_t, 0.5))
+	p.x = lerpf(_climb_from.x, _climb_to.x, ease(over_t, 2.0))
+	global_position = p
+	if t >= 1.0:
+		velocity = Vector2(float(wall_dir) * 180.0, 0.0)
+		_change_state(State.GROUND)
+
+
+# --------------------------------------------------------------------------
+# Actions
+# --------------------------------------------------------------------------
+
+func _jump(kind: StringName) -> void:
+	_jump_buffer = 0.0
+	_coyote = 0.0
+	velocity.y = -tuning.jump_velocity()
+	_jump_cut_allowed = true
+	if _short:
+		_set_short(false)
+	_change_state(State.AIR)
+	jumped.emit(kind)
+
+
+func _wall_jump(dir: int) -> void:
+	_jump_buffer = 0.0
+	_wall_coyote = 0.0
+	velocity = Vector2(float(-dir) * tuning.wall_jump_speed.x, -tuning.wall_jump_speed.y)
+	_wall_lock = tuning.wall_jump_lock_time
+	_wall_lock_dir = dir
+	_jump_cut_allowed = true
+	facing = -dir
+	_change_state(State.AIR)
+	jumped.emit(&"wall")
+
+
+func _start_slide() -> void:
+	_slide_buffer = 0.0
+	var dir := signf(velocity.x)
+	velocity.x = dir * maxf(absf(velocity.x), tuning.slide_boost_speed)
+	facing = int(dir)
+	_set_short(true)
+	_change_state(State.SLIDE)
+
+
+func _on_wall_contact() -> void:
+	var dir := _wall_near()
+	if dir == 0:
+		return
+	wall_dir = dir
+	if _try_ledge_grab():
+		return
+	var collider := _wall_collider(dir)
+	var speed_into := _approach_speed if (_approach_timer > 0.0 and _approach_dir == dir) else 0.0
+	var pushing := int(input_x) == dir
+	if collider != null and collider.is_in_group(WALL_RUN_GROUP) \
+			and not _wall_runs_used.has(collider.get_instance_id()) \
+			and speed_into >= tuning.wall_run_min_speed \
+			and (pushing or speed_into >= tuning.max_run_speed * 0.9):
+		_wall_runs_used[collider.get_instance_id()] = true
+		velocity.y = -maxf(tuning.wall_run_up_speed, -velocity.y)
+		facing = dir
+		_change_state(State.WALL_RUN)
+	elif pushing and velocity.y > 0.0:
+		facing = dir
+		_change_state(State.WALL_SLIDE)
+
+
+func _try_vault(direction: int) -> bool:
+	var dir := float(direction)
+	var origin := global_position
+	var reach := STAND_SIZE.x * 0.5 + maxf(absf(velocity.x), tuning.vault_min_speed) * 0.12
+	var low := _ray(origin + Vector2(0, -tuning.vault_min_height - 2.0), origin + Vector2(dir * reach, -tuning.vault_min_height - 2.0))
+	if low.is_empty():
+		return false
+	var high_y := -tuning.vault_max_height - 6.0
+	if not _ray(origin + Vector2(0, high_y), origin + Vector2(dir * (reach + 30.0), high_y)).is_empty():
+		return false  # Too tall: that's a wall, not a vault.
+	var face_x: float = (low.position as Vector2).x
+	var top := _ray(Vector2(face_x + dir * 6.0, origin.y + high_y), Vector2(face_x + dir * 6.0, origin.y - 1.0))
+	if top.is_empty():
+		return false
+	if not _can_stand() and _short:
+		# Sliding under something: only vault if there's headroom over the obstacle.
+		if not _is_space_free(Vector2(face_x + dir * 6.0, (top.position as Vector2).y - 1.0)):
+			return false
+	var h: float = origin.y - (top.position as Vector2).y
+	if h < tuning.vault_min_height or h > tuning.vault_max_height:
+		return false
+	var rise := h + tuning.vault_clearance
+	velocity.y = -sqrt(2.0 * tuning.gravity * rise)
+	velocity.x = dir * maxf(absf(velocity.x), tuning.vault_min_speed)
+	facing = direction
+	_jump_cut_allowed = false
+	if _short:
+		_set_short(false)
+	_change_state(State.VAULT)
+	vaulted.emit()
+	return true
+
+
+func _try_ledge_grab() -> bool:
+	if _ledge_cooldown > 0.0 or wall_dir == 0:
+		return false
+	var moving_up_fast := velocity.y < -260.0 and state != State.WALL_RUN
+	if moving_up_fast:
+		return false
+	if state != State.WALL_RUN and int(input_x) != wall_dir:
+		return false
+	var dir := float(wall_dir)
+	var o := global_position
+	var reach := STAND_SIZE.x * 0.5 + 10.0
+	var chest := _ray(o + Vector2(0, -50), o + Vector2(dir * reach, -50))
+	if chest.is_empty():
+		return false
+	var head_y := -STAND_SIZE.y - tuning.ledge_grab_reach
+	if not _ray(o + Vector2(0, head_y), o + Vector2(dir * reach, head_y)).is_empty():
+		return false  # Wall continues above: no ledge here.
+	var wall_x: float = (chest.position as Vector2).x
+	var top := _ray(Vector2(wall_x + dir * 6.0, o.y + head_y), Vector2(wall_x + dir * 6.0, o.y - 40.0))
+	if top.is_empty():
+		return false
+	var ledge_y: float = (top.position as Vector2).y
+	var stand_pos := Vector2(wall_x + dir * (STAND_SIZE.x * 0.5 + 6.0), ledge_y - 0.5)
+	if not _is_space_free(stand_pos):
+		return false
+	velocity = Vector2.ZERO
+	global_position = Vector2(wall_x - dir * (STAND_SIZE.x * 0.5 + 0.5), ledge_y + STAND_SIZE.y - 8.0)
+	_climb_to = stand_pos
+	facing = wall_dir
+	reset_physics_interpolation()
+	_change_state(State.LEDGE_HANG)
+	ledge_grabbed.emit()
+	return true
+
+
+func _land(impact: float) -> void:
+	_wall_runs_used.clear()
+	_jump_cut_allowed = false
+	if impact >= tuning.roll_land_speed and input_x != 0.0:
+		facing = int(input_x)
+		velocity.x = float(facing) * maxf(absf(velocity.x), tuning.max_run_speed * 0.85)
+		_set_short(true)
+		_change_state(State.ROLL)
+	else:
+		if impact >= tuning.roll_land_speed * 0.75:
+			_hard_land = tuning.hard_land_time
+		_change_state(State.GROUND)
+	landed.emit(impact)
+
+
+func respawn(at: Vector2) -> void:
+	global_position = at
+	velocity = Vector2.ZERO
+	_wall_runs_used.clear()
+	_set_short(false)
+	_change_state(State.AIR)
+	reset_physics_interpolation()
+	respawned.emit()
+
+
+# --------------------------------------------------------------------------
+# Helpers
+# --------------------------------------------------------------------------
+
+func _run(delta: float, accel: float, decel: float, turn: float, overspeed_decay: float) -> void:
+	var target := input_x * tuning.max_run_speed
+	if input_x == 0.0:
+		velocity.x = move_toward(velocity.x, 0.0, decel * delta)
+	elif velocity.x != 0.0 and signf(input_x) != signf(velocity.x):
+		velocity.x = move_toward(velocity.x, target, turn * delta)
+	elif absf(velocity.x) > tuning.max_run_speed:
+		# Keep momentum from slides / wall-jumps; bleed it off gently.
+		velocity.x = move_toward(velocity.x, target, overspeed_decay * delta)
+	else:
+		velocity.x = move_toward(velocity.x, target, accel * delta)
+
+
+func _apply_gravity(delta: float, mult: float) -> void:
+	var g := tuning.gravity * mult
+	if velocity.y > 0.0:
+		g *= tuning.fall_gravity_mult
+	elif _jump_held and absf(velocity.y) < tuning.apex_speed_threshold:
+		g *= tuning.apex_gravity_mult
+	velocity.y = minf(velocity.y + g * delta, tuning.max_fall_speed)
+
+
+func _apply_jump_cut() -> void:
+	if _jump_cut_allowed and not _jump_held and velocity.y < 0.0:
+		velocity.y *= tuning.jump_cut_mult
+		_jump_cut_allowed = false
+	if velocity.y >= 0.0:
+		_jump_cut_allowed = false
+
+
+func _face_input() -> void:
+	if input_x != 0.0:
+		facing = int(input_x)
+
+
+func _change_state(new_state: State) -> void:
+	if new_state == state:
+		return
+	var old := state
+	state = new_state
+	state_time = 0.0
+	state_changed.emit(old, new_state)
+
+
+func _set_short(short: bool) -> void:
+	_short = short
+	var s := SHORT_SIZE if short else STAND_SIZE
+	_shape.size = s
+	_collision.position = Vector2(0, -s.y * 0.5)
+
+
+func _can_stand() -> bool:
+	return _is_space_free(global_position + Vector2(0, -1.0))
+
+
+func _is_space_free(feet: Vector2) -> bool:
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.shape = _stand_query_shape
+	q.transform = Transform2D(0.0, feet + Vector2(0, -STAND_SIZE.y * 0.5))
+	q.collision_mask = WORLD_MASK
+	q.exclude = [get_rid()]
+	return get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## Returns -1 / 1 if a wall is within a few pixels on that side at body height, else 0.
+func _wall_near() -> int:
+	for dir: int in [facing, -facing]:
+		if _wall_collider(dir) != null:
+			return dir
+	return 0
+
+
+func _wall_collider(dir: int) -> Object:
+	var o := global_position
+	var reach := STAND_SIZE.x * 0.5 + 4.0
+	for y: float in [-24.0, -54.0]:
+		var hit := _ray(o + Vector2(0, y), o + Vector2(float(dir) * reach, y))
+		if not hit.is_empty():
+			var n: Vector2 = hit.normal
+			if absf(n.x) > 0.8:
+				return hit.collider
+	return null
+
+
+func _ray(from: Vector2, to: Vector2) -> Dictionary:
+	var q := PhysicsRayQueryParameters2D.create(from, to, WORLD_MASK, [get_rid()])
+	return get_world_2d().direct_space_state.intersect_ray(q)
+
+
+func is_hard_landing() -> bool:
+	return _hard_land > 0.0
+
+
+func debug_info() -> Dictionary:
+	return {
+		"state": State.keys()[state],
+		"vel": velocity.round(),
+		"floor": is_on_floor(),
+		"wall": _wall_near(),
+		"coyote": snappedf(_coyote, 0.01),
+		"buffer": snappedf(_jump_buffer, 0.01),
+	}

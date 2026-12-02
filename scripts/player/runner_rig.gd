@@ -36,9 +36,49 @@ const POSES: Dictionary = {
 		"thigh_near": 110.0, "shin_near": 20.0, "thigh_far": -10.0, "shin_far": -70.0,
 		"arm_near": -30.0, "fore_near": 50.0, "arm_far": 70.0, "fore_far": 130.0,
 	},
+	"jump": {
+		"torso": 8.0, "head": -10.0,
+		"thigh_near": 72.0, "shin_near": -18.0, "thigh_far": -8.0, "shin_far": -44.0,
+		"arm_near": 150.0, "fore_near": 168.0, "arm_far": -40.0, "fore_far": -12.0,
+	},
+	"fall": {
+		"torso": 10.0, "head": -4.0,
+		"thigh_near": 42.0, "shin_near": -6.0, "thigh_far": -18.0, "shin_far": -58.0,
+		"arm_near": 130.0, "fore_near": 155.0, "arm_far": -115.0, "fore_far": -140.0,
+	},
+	"wall_slide": {
+		"torso": -12.0, "head": -14.0,
+		"thigh_near": 62.0, "shin_near": 14.0, "thigh_far": 18.0, "shin_far": -18.0,
+		"arm_near": 150.0, "fore_near": 120.0, "arm_far": -30.0, "fore_far": 10.0,
+	},
+	"hang": {
+		"torso": -4.0, "head": -8.0,
+		"thigh_near": 14.0, "shin_near": -2.0, "thigh_far": -6.0, "shin_far": -14.0,
+		"arm_near": 172.0, "fore_near": 176.0, "arm_far": 166.0, "fore_far": 174.0,
+	},
+	"climb": {
+		"torso": 42.0, "head": -20.0,
+		"thigh_near": 105.0, "shin_near": 18.0, "thigh_far": 12.0, "shin_far": -36.0,
+		"arm_near": 96.0, "fore_near": 8.0, "arm_far": 84.0, "fore_far": -4.0,
+	},
+	"vault": {
+		"torso": 46.0, "head": -26.0,
+		"thigh_near": 102.0, "shin_near": 62.0, "thigh_far": 84.0, "shin_far": 34.0,
+		"arm_near": 18.0, "fore_near": 8.0, "arm_far": -64.0, "fore_far": -40.0,
+	},
+	"tuck": {
+		"torso": 70.0, "head": 20.0,
+		"thigh_near": 150.0, "shin_near": 20.0, "thigh_far": 140.0, "shin_far": 12.0,
+		"arm_near": 120.0, "fore_near": 40.0, "arm_far": 110.0, "fore_far": 30.0,
+	},
+	"land": {
+		"torso": 32.0, "head": -16.0,
+		"thigh_near": 86.0, "shin_near": -8.0, "thigh_far": 58.0, "shin_far": -34.0,
+		"arm_near": 40.0, "fore_near": 84.0, "arm_far": -34.0, "fore_far": 26.0,
+	},
 }
 
-@export_enum("idle", "run", "leap", "slide", "wall_run") var pose_name: String = "leap":
+@export_enum("idle", "run", "leap", "slide", "wall_run", "jump", "fall", "wall_slide", "hang", "climb", "vault", "tuck", "land") var pose_name: String = "leap":
 	set(v): pose_name = v; _pose = POSES.get(v, POSES["idle"]).duplicate(); queue_redraw()
 
 @export_group("Proportions")
@@ -63,6 +103,8 @@ const POSES: Dictionary = {
 @export var scarf_color: Color = Color(0.86, 0.92, 0.96)
 @export var device_color: Color = Color(0.4, 0.9, 1.0)
 @export var speed_lines: bool = false
+## 0 = scarf hangs (standing still), 1 = streams behind at full speed.
+@export_range(0.0, 1.0) var scarf_wind: float = 1.0
 @export var animate: bool = true
 
 ## Current pose angles; Phase 2's animator writes into this.
@@ -79,6 +121,20 @@ func _process(delta: float) -> void:
 func set_pose_angles(angles: Dictionary) -> void:
 	_pose = angles
 	queue_redraw()
+
+
+func get_pose_angles() -> Dictionary:
+	return _pose
+
+
+## Lowest point of the feet in rig-local space (unscaled). The animator uses
+## it to plant the feet on the ground whatever the pose.
+func lowest_point() -> float:
+	var j := _joints()
+	var low := 0.0
+	for k in ["ankle_near", "ankle_far", "toe_near", "toe_far", "knee_near", "knee_far"]:
+		low = maxf(low, (j[k] as Vector2).y)
+	return low + 3.0  # Shoe thickness.
 
 
 static func _dir(deg: float) -> Vector2:
@@ -171,9 +227,10 @@ func _draw_scarf(j: Dictionary) -> void:
 	for i in 9:
 		pts.append(p)
 		var t := float(i) / 8.0
-		var wave := sin(_time * 14.0 - float(i) * 0.9) * (2.0 + t * 7.0)
-		p += Vector2(-seg, -1.6 + wave * 0.35)
-		p.y += wave * 0.25
+		var wave := sin(_time * lerpf(3.0, 14.0, scarf_wind) - float(i) * 0.9) * (2.0 + t * 7.0) * lerpf(0.25, 1.0, scarf_wind)
+		var step := Vector2(-seg, -1.6 + wave * 0.35).lerp(Vector2(-2.0 + wave * 0.2, seg * 0.85), 1.0 - scarf_wind)
+		p += step
+		p.y += wave * 0.25 * scarf_wind
 	var left := PackedVector2Array()
 	var right := PackedVector2Array()
 	for i in pts.size():
