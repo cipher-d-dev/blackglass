@@ -23,6 +23,7 @@ var _squash: Vector2 = Vector2.ONE
 var _rotation: float = 0.0
 var _y_offset: float = 0.0
 var _x_offset: float = 0.0
+var _bump_time: float = 0.0
 
 
 func _ready() -> void:
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_angles = RunnerRig.POSES["idle"].duplicate()
 	player.jumped.connect(_on_jumped)
 	player.landed.connect(_on_landed)
+	player.head_bumped.connect(_on_head_bumped)
 
 
 func _process(delta: float) -> void:
@@ -86,6 +88,15 @@ func _process(delta: float) -> void:
 		S.LEDGE_CLIMB:
 			target = RunnerRig.POSES["climb"]
 			rate = 25.0
+
+	if _bump_time > 0.0:
+		_bump_time -= delta
+		target = target.duplicate()
+		target["head"] = 35.0
+		target["torso"] = float(target.get("torso", 0.0)) + 14.0
+		target["arm_near"] = 150.0
+		target["fore_near"] = 200.0
+		rate = 40.0
 
 	if player.is_hard_landing() and st == S.GROUND:
 		target = RunnerRig.POSES["land"]
@@ -162,7 +173,21 @@ func _idle() -> Dictionary:
 
 
 func _on_jumped(_kind: StringName) -> void:
-	_squash = Vector2(0.82, 1.2)
+	# Stretch only if there's headroom, so the head never pokes into ceilings.
+	_squash = Vector2(0.88, 1.12) if _headroom() > 24.0 else Vector2(0.95, 1.0)
+
+
+func _on_head_bumped() -> void:
+	_squash = Vector2(1.18, 0.82)
+	_bump_time = 0.18
+
+
+## Free space above the player's head, up to 40 px.
+func _headroom() -> float:
+	var top := player.global_position + Vector2(0, -PlayerController.STAND_SIZE.y)
+	var q := PhysicsRayQueryParameters2D.create(top, top + Vector2(0, -40), PlayerController.WORLD_MASK, [player.get_rid()])
+	var hit := player.get_world_2d().direct_space_state.intersect_ray(q)
+	return 40.0 if hit.is_empty() else top.y - (hit.position as Vector2).y
 
 
 func _on_landed(impact: float) -> void:

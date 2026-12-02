@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_animator.gd" id="4_anim"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(26, 76)
+size = Vector2(26, 82)
 
 [node name="Player" type="CharacterBody2D" groups=["player"]]
 collision_layer = 2
@@ -15,7 +15,7 @@ script = ExtResource("1_ctrl")
 tuning = ExtResource("2_tuning")
 
 [node name="Collision" type="CollisionShape2D" parent="."]
-position = Vector2(0, -38)
+position = Vector2(0, -41)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="Rig" type="Node2D" parent="."]

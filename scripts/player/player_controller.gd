@@ -12,11 +12,12 @@ signal landed(impact_speed: float)
 signal vaulted
 signal ledge_grabbed
 signal respawned
+signal head_bumped
 
 enum State { GROUND, AIR, SLIDE, ROLL, WALL_RUN, WALL_SLIDE, VAULT, LEDGE_HANG, LEDGE_CLIMB }
 
 const WALL_RUN_GROUP: StringName = &"wall_run"
-const STAND_SIZE := Vector2(26, 76)
+const STAND_SIZE := Vector2(26, 82)  # Matches the drawn body height (head top ~83 px).
 const SHORT_SIZE := Vector2(26, 34)
 const WORLD_MASK := 1
 
@@ -148,6 +149,13 @@ func _after_move() -> void:
 		State.AIR, State.VAULT, State.WALL_RUN, State.WALL_SLIDE:
 			if on_floor and _pre_move_velocity.y >= 0.0:
 				_land(_pre_move_velocity.y)
+			elif is_on_ceiling() and _pre_move_velocity.y < -60.0:
+				# Head hit something: kill upward speed, start falling, react.
+				velocity.y = 60.0
+				_jump_cut_allowed = false
+				if state == State.WALL_RUN:
+					_change_state(State.WALL_SLIDE)
+				head_bumped.emit()
 	# Leave the short collision shape as soon as there is room to stand.
 	if _short and state != State.SLIDE and state != State.ROLL and _can_stand():
 		_set_short(false)

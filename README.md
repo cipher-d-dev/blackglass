@@ -32,9 +32,9 @@ The first open takes a minute while Godot imports assets into `.godot/`. That fo
 | Action | Keys | Gamepad |
 |---|---|---|
 | Move | A / D or ← / → | D-pad / left stick |
-| Up / down | W / S or ↑ / ↓ | D-pad / left stick |
-| Jump | Space or K | A |
-| Slide (while running) | Shift, L, or S / ↓ | B |
+| Drop from a ledge | S / ↓ | D-pad down |
+| Jump (also climbs ledges) | W, ↑, Space or K | A |
+| Slide (while running) | S / ↓, Shift or L | B |
 | Pulse | J or F | X |
 | Pause | Esc or P | Start |
 | Debug overlay | F3 | — |

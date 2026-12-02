@@ -30,6 +30,7 @@ func _run_all() -> void:
 	await _test("wall-jump climbs a shaft", _t_wall_jump)
 	await _test("ledge grab onto a too-high ledge", _t_ledge)
 	await _test("hard landing rolls when holding a direction", _t_roll)
+	await _test("head bump under a low ceiling stops the rise", _t_head_bump)
 	await _test("fuzzed input never embeds the player in geometry", _t_fuzz)
 	print("\n%d passed, %d failed" % [_passes, _failures.size()])
 	for f in _failures:
@@ -309,6 +310,27 @@ func _t_roll() -> String:
 	await _frames(90)
 	if not _saw(PlayerController.State.ROLL):
 		return "no roll after a %dpx drop" % 600
+	return ""
+
+
+func _t_head_bump() -> String:
+	_block(-200, 0, 800, 200)
+	_block(-100, -220, 400, 40)  # Ceiling 220 above the floor (head top hits at ~138 rise).
+	_place(Vector2(100, 0))
+	await _settle()
+	var bumped := [false]
+	_player.head_bumped.connect(func() -> void: bumped[0] = true)
+	_hold(&"jump")
+	await _frames(40)
+	_release(&"jump")
+	if not bumped[0]:
+		return "no head_bumped signal"
+	var top := _player.global_position.y - PlayerController.STAND_SIZE.y
+	if top < -221.0:
+		return "body top went into the ceiling (top %.0f)" % top
+	await _frames(40)
+	if not _player.is_on_floor():
+		return "did not fall back down"
 	return ""
 
 
