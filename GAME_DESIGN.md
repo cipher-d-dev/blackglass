@@ -65,7 +65,20 @@ Phones can't fit a button per move, so complex moves are **contextual**: they tr
 | Ledge grab | Automatic when airborne near a ledge edge; jump or up to climb |
 | Pulse | Pulse button |
 
-So the touch layout only needs **left, right, jump, slide, pulse** (plus pause). Keyboard and gamepad use the same actions.
+So touch only needs **left, right, jump, slide, pulse** (plus pause). Keyboard and gamepad use the same actions. Desktop: A/D or arrows move, W/↑/Space jump (and climb ledges), S/↓/Shift slide (and drop from ledges), J/F pulse.
+
+### 3a. Trick system [AGREED 2 Dec; details PROPOSED]
+
+Hand-placed **trick spots** at specific obstacles, marked with a cyan cue so players learn to read them. As the runner approaches, a timing window opens; the **matching gesture** inside it (swipe up / down on touch; jump / slide on keyboard) triggers a dedicated, authored parkour move that keeps momentum. Feedback: brief slow-motion, whoosh, "+TRICK" popup; tricks count toward the end-of-run rank.
+
+- **Optional spots:** miss = do the normal move, take the slower line or lose time / a shard.
+- **Mandatory spots:** the only way through; a miss is a stumble back to just before the spot (no death). Level 1 has **2**: one early to teach it, one in the chase.
+- First trick set (original designs): **dive roll** through a narrow gap (down), **wall flip** to higher ground (up), **speed vault** over a tall barrier (up), **under-bar swing** across a wide gap (down), **rail grind** along the transit rail (down).
+- Implementation: a `TrickZone` defines the window, the required gesture, a motion path and a pose sequence; the player enters a scripted TRICK state, collision-safe, then hands velocity back.
+
+### Touch controls [AGREED 2 Dec]
+
+Default: **swipe gestures**. Left half of the screen: hold left/right side to run. Right half: swipe up = jump (finger held = higher), swipe down = slide, tap = pulse; the same swipes trigger tricks. On-screen buttons remain as an option in settings.
 
 ### Feel targets [PROPOSED]
 

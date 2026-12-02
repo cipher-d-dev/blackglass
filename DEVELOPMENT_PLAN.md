@@ -27,13 +27,15 @@ Lead engineer (cloud) can reach *Validated* and partially *Play-tested* (scripte
 
 | Day | Phases | Goal |
 |---|---|---|
-| Wed 2 Dec | 0 + 1 | Foundation, Android build proven |
-| Thu 3 Dec | 2 | Movement sandbox that feels great; touch input tested on a phone |
-| Fri 4 Dec | 3 + 4 | Level 1 graybox, drone, pulse, chase. **First stable public build** |
-| Sat 5 Dec | 5 + 6 | Cinematics, menus, touch UI, audio, art pass |
-| Sun 6 Dec | 7 + 8 | Release candidate, Mavuly tracker (if docs arrive), submission |
+| Wed 2 Dec | 0, 1, 2, 3 (done), Phase 4 started | Foundation, movement, Level 1 graybox. ~1.5 days ahead of the original plan |
+| Thu 3 Dec | 4 (incl. trick system) | Drones, pulse, health, **trick system**, chase. **First public build Thursday night** |
+| Fri 4 Dec | 5 + art pass | Opening/ending sequences; dedicated art pass (runner, facades, lighting, effects) |
+| Sat 5 Dec | 6 | Menus, swipe touch controls (+ buttons option), tutorial, audio, phone testing |
+| Sun 6 Dec | 7 + 8 | Release candidate, Mavuly tracker, demo video, **submit Sunday afternoon** |
 
-If behind schedule, cut in this order: ledge grab → ending cinematic polish → data shards/rank → extra effects. Never cut: movement feel, touch controls, one complete level, stability.
+*Original plan (for reference): Wed 0+1, Thu 2, Fri 3+4, Sat 5+6, Sun 7+8.*
+
+If behind schedule, cut in this order: extra optional trick spots → ending cinematic polish → data shards/rank → extra effects. Never cut: movement feel, touch controls, one complete level, stability.
 
 ## Phases and acceptance checks
 
@@ -77,11 +79,18 @@ If behind schedule, cut in this order: ledge grab → ending cinematic polish �
 - First pass of parallax and camera composition.
 - Accept: beginning/middle/end, completable, readable, no collision holes, parkour clearly central.
 
-### Phase 4 — Enemy, combat, chase
-- Security drone: patrol → detect → telegraph → attack; stun via pulse.
-- Player health, damage reaction, death → checkpoint respawn.
-- One movement + pulse encounter; one chase using existing geometry.
-- Accept: understandable, consistent, recoverable, chase completable, movement stays primary.
+### Phase 4 — Enemy, combat, tricks, chase
+Build order (each step tested before the next):
+1. [x] Playtest fixes: W/↑ also jump; collision box matches the drawn body (82 px); head-bump reaction instead of the head sinking into ceilings.
+2. [ ] Player health (3 hits), damage knockback, brief invulnerability, death → checkpoint respawn with full health.
+3. [ ] Pulse / EMP: short-range burst with cooldown; stuns Sentinel drones, a second hit on a stunned drone disables it; destroys bolts.
+4. [ ] Sentinel drone: patrol → spot (searchlight cone + line of sight, so cover works) → telegraph (beam locks) → fire bolt → cooldown; stunned/disabled states.
+5. [ ] Drone encounter in S5 (open roof) using cover, movement and the pulse together.
+6. [ ] **Trick system** (added 2 Dec on owner request): marked trick spots; a matching gesture inside a timing window triggers a dedicated parkour move (see GAME_DESIGN §3a). 5 trick types; ~5–6 spots in Level 1, 2 mandatory with a soft fail.
+7. [ ] Chase in S6: a hunter drone pursues using existing geometry; fair telegraphed shots; resets on respawn; ends at the district wall. Uses tricks.
+8. [ ] HUD: health pips, pulse cooldown, trick popup.
+9. [ ] Tests: combat/drone unit tests, trick tests, level bot updated to fight, trick and survive the chase.
+- Accept: encounter understandable, enemy consistent, pulse works, damage/recovery correct, tricks trigger reliably on the right gesture, chase completable, movement stays primary.
 
 ### Phase 5 — Cinematics and story
 - Motion-comic opening (festival → attack → hostile SENTINEL → engineer → device → escape) flowing into control.
@@ -124,6 +133,12 @@ If behind schedule, cut in this order: ledge grab → ending cinematic polish �
 | 2 Dec | Run timer, best time, data shards, rank: in scope after core level | Owner |
 | 2 Dec | Style frame built before Phase 2 to lock the visual bar (`scenes/dev/style_frame.tscn`) | Owner |
 | 2 Dec | UI/HUD font: Chakra Petch (OFL) | Engineering |
+| 2 Dec | Desktop controls simplified: W/↑/Space jump, S/↓/Shift slide | Owner feedback |
+| 2 Dec | Phone default = swipe gestures (left half: hold side to run; right half: swipe up jump, swipe down slide, tap pulse); buttons as a setting | Owner |
+| 2 Dec | **Trick system** added to Phase 4 | Owner |
+| 2 Dec | Trick gesture must **match** the trick (up = flips/vaults, down = dives/grinds), generous window; 2 mandatory trick spots in Level 1 with soft fail | Engineering default (owner didn't pick; can change) |
+| 2 Dec | Demo video: 2–3 min, 720p, ~30 MB; also uploaded to YouTube/Drive as a fallback link (max allowed 5 min) | From hackathon group |
+| 2 Dec | Tracker never runs in editor, tests or bot recordings (Mavuly flags automated play); INTERNET permission only when the tracker is added | Engineering |
 | 2 Dec | Package id `com.cipherd.blackglass` (cannot change after public release without breaking updates) | Engineering, owner to confirm |
 
 ## Progress
