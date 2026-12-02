@@ -1,6 +1,28 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/boot_screen.gd" id="1_boot"]
+[ext_resource type="Script" path="res://scripts/environment/sky_backdrop.gd" id="2_sky"]
+[ext_resource type="Script" path="res://scripts/environment/skyline_layer.gd" id="3_skyline"]
+[ext_resource type="Script" path="res://scripts/environment/rain_layer.gd" id="4_rain"]
+[ext_resource type="Script" path="res://scripts/enemies/drone_visual.gd" id="5_drone"]
+[ext_resource type="Shader" path="res://assets/effects/shaders/screen_grade.gdshader" id="6_grade"]
+[ext_resource type="FontFile" path="res://assets/fonts/chakra_petch/ChakraPetch-Bold.ttf" id="7_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/chakra_petch/ChakraPetch-Medium.ttf" id="8_medium"]
+
+[sub_resource type="FontVariation" id="FontVariation_title"]
+base_font = ExtResource("7_bold")
+spacing_glyph = 10
+
+[sub_resource type="FontVariation" id="FontVariation_spaced"]
+base_font = ExtResource("8_medium")
+spacing_glyph = 5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grade"]
+shader = ExtResource("6_grade")
+shader_parameter/vignette_strength = 0.65
+shader_parameter/vignette_radius = 0.9
+shader_parameter/shadow_tint = Color(0, 0.015, 0.05, 1)
+shader_parameter/grain_amount = 0.03
 
 [node name="BootScreen" type="Control"]
 layout_mode = 3
@@ -11,38 +33,159 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_boot")
 
+[node name="World" type="Node2D" parent="."]
+
+[node name="Sky" type="Node2D" parent="World"]
+script = ExtResource("2_sky")
+size = Vector2(1800, 720)
+horizon_color = Color(0.24, 0.12, 0.11, 1)
+glow_color = Color(1, 0.38, 0.16, 0.9)
+glow_center_x = 0.5
+horizon_y = 0.8
+
+[node name="FarCity" type="Node2D" parent="World"]
+script = ExtResource("3_skyline")
+seed_value = 41
+width = 1800.0
+base_y = 600.0
+height_range = Vector2(150, 340)
+width_range = Vector2(28, 80)
+gap_range = Vector2(0, 8)
+body_color = Color(0.13, 0.11, 0.135, 1)
+rim_color = Color(0.4, 0.5, 0.65, 0.18)
+window_cool = Color(0.55, 0.8, 1, 0.45)
+window_warm = Color(1, 0.7, 0.45, 0.45)
+fog_color = Color(0.3, 0.15, 0.13, 0.8)
+fog_height = 200.0
+window_size = Vector2(2, 2)
+window_spacing = Vector2(5, 6)
+lit_ratio = 0.06
+crown_chance = 0.5
+sign_chance = 0.0
+
+[node name="MidCity" type="Node2D" parent="World"]
+script = ExtResource("3_skyline")
+seed_value = 7
+width = 1800.0
+base_y = 660.0
+height_range = Vector2(110, 260)
+width_range = Vector2(50, 130)
+gap_range = Vector2(4, 20)
+body_color = Color(0.075, 0.075, 0.1, 1)
+rim_color = Color(0.45, 0.65, 0.8, 0.25)
+window_cool = Color(0.55, 0.85, 1, 0.65)
+fog_color = Color(0.17, 0.1, 0.1, 0.85)
+fog_height = 170.0
+window_size = Vector2(3, 2)
+window_spacing = Vector2(7, 8)
+lit_ratio = 0.08
+sign_chance = 0.14
+
+[node name="NearCity" type="Node2D" parent="World"]
+script = ExtResource("3_skyline")
+seed_value = 1234
+width = 1800.0
+base_y = 740.0
+height_range = Vector2(70, 170)
+width_range = Vector2(80, 180)
+gap_range = Vector2(10, 40)
+body_color = Color(0.03, 0.035, 0.05, 1)
+rim_color = Color(0.45, 0.75, 0.9, 0.3)
+fog_color = Color(0.05, 0.04, 0.05, 0.95)
+fog_height = 120.0
+window_size = Vector2(4, 3)
+window_spacing = Vector2(10, 12)
+lit_ratio = 0.05
+sign_chance = 0.25
+
+[node name="Drone" type="Node2D" parent="World"]
+position = Vector2(1060, 190)
+scale = Vector2(0.8, 0.8)
+script = ExtResource("5_drone")
+beam_angle = -20.0
+beam_length = 480.0
+beam_alpha = 0.1
+
+[node name="Rain" type="Node2D" parent="World"]
+script = ExtResource("4_rain")
+area = Vector2(1800, 760)
+count = 160
+
+[node name="Grade" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_grade")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="Title" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.5
+anchor_top = 0.36
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_top = -140.0
-offset_bottom = -16.0
+anchor_bottom = 0.36
+offset_top = -70.0
+offset_bottom = 50.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
-theme_override_colors/font_shadow_color = Color(0.32, 0.86, 1, 0.25)
+theme_override_colors/font_color = Color(0.94, 0.97, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 4
-theme_override_font_sizes/font_size = 112
+theme_override_constants/shadow_offset_y = 6
+theme_override_fonts/font = SubResource("FontVariation_title")
+theme_override_font_sizes/font_size = 96
 text = "BLACKGLASS"
 horizontal_alignment = 1
-vertical_alignment = 2
+vertical_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.36
+anchor_right = 0.5
+anchor_bottom = 0.36
+offset_left = -150.0
+offset_top = 56.0
+offset_right = 150.0
+offset_bottom = 58.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.4, 0.88, 1, 0.75)
 
 [node name="Status" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.5
+anchor_top = 0.36
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_top = 20.0
-offset_bottom = 56.0
+anchor_bottom = 0.36
+offset_top = 70.0
+offset_bottom = 100.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(1, 0.27, 0.18, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.36, 0.22, 1)
+theme_override_fonts/font = SubResource("FontVariation_spaced")
+theme_override_font_sizes/font_size = 18
 text = "BLACKOUT PROTOCOL ACTIVE"
+horizontal_alignment = 1
+
+[node name="Prompt" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.82
+anchor_right = 1.0
+anchor_bottom = 0.82
+offset_top = -16.0
+offset_bottom = 16.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.8, 0.92, 1, 1)
+theme_override_fonts/font = SubResource("FontVariation_spaced")
+theme_override_font_sizes/font_size = 20
+text = "PRESS ANY KEY"
 horizontal_alignment = 1
 
 [node name="Version" type="Label" parent="."]
@@ -53,13 +196,25 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -420.0
-offset_top = -44.0
+offset_left = -220.0
+offset_top = -40.0
 offset_right = -24.0
 offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.45, 0.55, 0.65, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_fonts/font = ExtResource("8_medium")
+theme_override_font_sizes/font_size = 14
 text = "v0.0.0"
 horizontal_alignment = 2
+
+[node name="Fade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.01, 0.012, 0.02, 1)

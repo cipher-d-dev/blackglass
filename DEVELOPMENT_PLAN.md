@@ -50,6 +50,14 @@ If behind schedule, cut in this order: ledge grab → ending cinematic polish �
 - [ ] **APK installs and launches on a physical device** (owner).
 
 ### Phase 2 — Player controller and movement sandbox
+- [x] Player scene (`CharacterBody2D`) + `MovementTuning` resource (`resources/player/default_movement.tres`).
+- [x] Run, variable jump, air control, coyote + buffer, slide, slide-jump, wall-run, wall-slide, wall-jump, vault (running / from slide / from standstill), ledge grab + climb, hard-landing roll.
+- [x] Animator driving the cutout rig: procedural run cycle, pose blending, foot planting, squash & stretch, roll spin, wall-run lean, scarf wind.
+- [x] Follow camera with look-ahead and vertical dead zone.
+- [x] Sandbox course (`scenes/levels/movement_sandbox.tscn`) with a section per move, checkpoints, fall respawn, finish, run timer + saved best time.
+- [x] F3 debug overlay; multi-touch on-screen buttons (functional, final art in Phase 6).
+- [x] 12 automated movement tests + a bot that completes the sandbox (both pass).
+- [ ] **Play-tested by a human (keyboard)** and **device-tested (touch)**: owner.
 - Reusable player scene (`CharacterBody2D`), movement tuning `Resource`, camera with look-ahead.
 - Abilities in order: run → jump → air control → coyote/buffer → slide/roll → wall-run → wall-jump → vault/ledge.
 - Sandbox course with gaps, heights, walls, landing areas; F3 debug overlay (state, velocity).
@@ -114,3 +122,13 @@ If behind schedule, cut in this order: ledge grab → ending cinematic polish �
 
 - **2 Dec:** Phase 0 + 1 complete up to the device test. Godot project created and validated headless; boot screen renders correctly at 20:9 (screenshot under Xvfb); debug APK (arm64-v8a + armeabi-v7a, targetSdk 36, landscape, no permissions) exported and signed. **Waiting on:** owner installs APK on a phone.
 - **2 Dec:** Style frame: procedural sky (fire glow, smoke, searchlights), 3 skyline depth layers, foreground rooftops with readability language (cyan rim = walkable, cyan chevrons = wall-run, red = danger), runner rig with rim lighting and signature scarf, Sentinel drone, rain, vignette/grain grade, HUD font sample. Rendered at 16:9 and 20:9. **Waiting on:** owner approval of the look.
+- **2 Dec:** Phase 2 implemented. Validated: all scripts compile, 12/12 movement tests pass, bot completes the sandbox in 17.9 s with no falls. Title screen rebuilt in the style-frame look and now starts the sandbox. Debug APK v0.2.0 exported. Performance on a real phone is **unknown** (the cloud container renders on CPU only). **Waiting on:** owner play-test (keyboard + phone).
+
+## Running the tests
+
+```bash
+godot --headless --path . --fixed-fps 60 --script res://tests/movement_tests.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/sandbox_bot.gd
+```
+
+Both exit with code 0 on success.
