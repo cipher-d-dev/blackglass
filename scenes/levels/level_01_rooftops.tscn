@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/ui/run_hud.gd" id="hud"]
 [ext_resource type="Script" path="res://scripts/systems/trick_zone.gd" id="trick"]
 [ext_resource type="Script" path="res://scripts/levels/chase_director.gd" id="chase"]
+[ext_resource type="Script" path="res://scripts/cinematics/ending_sequence.gd" id="ending"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sentinel_drone.tscn" id="drone_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/chase_hunter.tscn" id="hunter_scene"]
 [ext_resource type="Shader" path="res://assets/effects/shaders/screen_grade.gdshader" id="grade"]
@@ -226,6 +227,36 @@ panel_size = Vector2(240.0, 60.0)
 post_height = 120.0
 font_size = 22
 seed_value = 7
+
+[node name="Wanted0" type="Node2D" parent="Dressing"]
+position = Vector2(15600.0, -420.0)
+script = ExtResource("board")
+lines = PackedStringArray("HALCYON", "UNITY FESTIVAL")
+mode = 2
+panel_size = Vector2(250.0, 76.0)
+post_height = 120.0
+font_size = 22
+seed_value = 20
+
+[node name="Wanted1" type="Node2D" parent="Dressing"]
+position = Vector2(16140.0, -420.0)
+script = ExtResource("board")
+lines = PackedStringArray("HALCYON", "UNITY FESTIVAL")
+mode = 2
+panel_size = Vector2(320.0, 96.0)
+post_height = 100.0
+font_size = 22
+seed_value = 21
+
+[node name="Wanted2" type="Node2D" parent="Dressing"]
+position = Vector2(15870.0, -420.0)
+script = ExtResource("board")
+lines = PackedStringArray("HALCYON", "UNITY FESTIVAL")
+mode = 2
+panel_size = Vector2(360.0, 110.0)
+post_height = 330.0
+font_size = 22
+seed_value = 22
 
 [node name="Lights0" type="Node2D" parent="Dressing"]
 position = Vector2(620.0, -150.0)
@@ -481,6 +512,12 @@ warning_light = true
 position = Vector2(15300.0, -420.0)
 size = Vector2(1000.0, 1300.0)
 seed_value = 37
+
+[node name="S7_Beyond" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(16300.0, -900.0)
+size = Vector2(700.0, 1900.0)
+seed_value = 44
+warning_light = true
 
 [node name="Hints" type="Node2D" parent="."]
 
@@ -747,12 +784,12 @@ span = Vector2(190.0, 230.0)
 mandatory = false
 
 [node name="SwingBar" type="Line2D" parent="Tricks"]
-points = "PackedVector2Array(13850, -300, 14110, -300)"
+points = PackedVector2Array(13850, -300, 14110, -300)
 width = 7.0
 default_color = Color(0.09, 0.1, 0.13, 1)
 
 [node name="SwingBarRim" type="Line2D" parent="Tricks"]
-points = "PackedVector2Array(13850, -303, 14110, -303)"
+points = PackedVector2Array(13850, -303, 14110, -303)
 width = 1.5
 default_color = Color(0.45, 0.88, 1, 0.8)
 
@@ -779,6 +816,14 @@ level = NodePath("..")
 hunter = NodePath("../Enemies/Hunter")
 start_x = 11450.0
 end_x = 15080.0
+
+[node name="Ending" type="Node" parent="." node_paths=PackedStringArray("level", "camera")]
+script = ExtResource("ending")
+level = NodePath("..")
+camera = NodePath("../Camera")
+stop_x = 15950.0
+look_at = Vector2(15900.0, -640.0)
+screens = Array[NodePath]([NodePath("../Dressing/Wanted0"), NodePath("../Dressing/Wanted1"), NodePath("../Dressing/Wanted2")])
 
 [node name="Finish" type="Area2D" parent="."]
 position = Vector2(15700.0, -420.0)

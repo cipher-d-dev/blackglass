@@ -1,9 +1,10 @@
 extends Control
 ## Title screen: the burning skyline, the title, "tap to start".
-## Starts Level 1 directly until the real main menu exists (Phase 6).
+## Starts the opening sequence (which hands into Level 1) until the real
+## main menu exists (Phase 6).
 ## The movement sandbox stays available in the editor for tuning.
 
-const NEXT_SCENE := "res://scenes/levels/level_01_rooftops.tscn"
+const NEXT_SCENE := "res://scenes/cinematics/opening.tscn"
 
 @onready var _title: Label = %Title
 @onready var _status: Label = %Status

@@ -41,6 +41,7 @@ S = {k: w.ext_resource("Script", p, k) for k, p in {
     "hud": "res://scripts/ui/run_hud.gd",
     "trick": "res://scripts/systems/trick_zone.gd",
     "chase": "res://scripts/levels/chase_director.gd",
+    "ending": "res://scripts/cinematics/ending_sequence.gd",
 }.items()}
 drone_scene = w.ext_resource("PackedScene", "res://scenes/enemies/sentinel_drone.tscn", "drone_scene")
 hunter_scene = w.ext_resource("PackedScene", "res://scenes/enemies/chase_hunter.tscn", "hunter_scene")
@@ -102,6 +103,7 @@ blocks = [
     ("S7_Booth",       14750, -450,  160,  230, dict(seed_value=35, props=False, warning_light=True)),
     ("S7_Wall",        15100, -760,  200, 1800, dict(seed_value=36, wall_run=True, wall_run_left=True, warning_light=True)),
     ("S7_Outside",     15300, -420, 1000, 1300, dict(seed_value=37)),
+    ("S7_Beyond",      16300, -900,  700, 1900, dict(seed_value=44, warning_light=True)),
 ]
 checkpoints = [(1300, 0), (2700, 60), (4620, 0), (6100, -160), (8700, -160), (9300, -700), (11620, -480), (13120, -220), (14420, -220)]
 shards = [(4450, -360), (8050, -300), (9040, -960), (10400, -830), (14830, -500)]
@@ -115,6 +117,14 @@ billboards = [
     (13400, -220, ["UNITY FESTIVAL"], 2, (240, 60), 60),
     (14530, -220, ["DISTRICT SEALED"], 0, (240, 60), 120),
 ]
+# Ending: screens beyond the wall that turn into wanted notices (start dark).
+wanted = [  # x, roof_y, size, post
+    (15600, -420, (250, 76), 120),
+    (16140, -420, (320, 96), 100),
+    (15870, -420, (360, 110), 330),   # tall one, high above Castro
+]
+ending = dict(stop_x=15950, look_at=(15900, -640))
+
 string_lights = [  # start, end (relative), sag, seed
     ((620, -150), (420, -20), 50, 1),
     ((3560, -120), (330, 10), 40, 2),
@@ -194,6 +204,9 @@ for i, (x, y, lines, mode, size, post) in enumerate(billboards):
     arr = "PackedStringArray(" + ", ".join(f'"{l}"' for l in lines) + ")"
     w.node(f"Board{i}", "Node2D", "Dressing", position=(x, y), script=S["board"], lines=arr, mode=mode,
            panel_size=size, post_height=float(post), font_size=20 if len(lines) > 1 else 22, seed_value=i + 1)
+for i, (x, y, size, post) in enumerate(wanted):
+    w.node(f"Wanted{i}", "Node2D", "Dressing", position=(x, y), script=S["board"], lines='PackedStringArray("HALCYON", "UNITY FESTIVAL")',
+           mode=2, panel_size=size, post_height=float(post), font_size=22, seed_value=20 + i)
 for i, ((x, y), end, sag, seed) in enumerate(string_lights):
     w.node(f"Lights{i}", "Node2D", "Dressing", position=(x, y), script=S["lights"], end_point=end, sag=float(sag), seed_value=seed)
 
@@ -238,6 +251,11 @@ for i, ((x, y), (px, py)) in enumerate(drones):
 w.node("Hunter", None, "Enemies", instance=hunter_scene, position=chase["hunter_at"])
 w.node("Chase", "Node", ".", node_paths=["level", "hunter"], script=S["chase"], level='NodePath("..")',
        hunter='NodePath("../Enemies/Hunter")', start_x=float(chase["start_x"]), end_x=float(chase["end_x"]))
+
+screens = ", ".join(f'NodePath("../Dressing/Wanted{i}")' for i in range(len(wanted)))
+w.node("Ending", "Node", ".", node_paths=["level", "camera"], script=S["ending"], level='NodePath("..")',
+       camera='NodePath("../Camera")', stop_x=float(ending["stop_x"]),
+       look_at=ending["look_at"], screens=f"Array[NodePath]([{screens}])")
 
 w.node("Finish", "Area2D", ".", position=finish, collision_layer=16, collision_mask=2, script=S["finish"])
 w.node("Shape", "CollisionShape2D", "Finish", position=(0, -200), shape='SubResource("finish_shape")')
