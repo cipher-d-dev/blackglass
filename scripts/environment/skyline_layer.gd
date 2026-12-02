@@ -57,16 +57,23 @@ extends Node2D
 
 var _buildings: Array[Dictionary] = []
 var _time: float = 0.0
+## Signs and beacons animate; everything else is static. They are drawn by
+## this child so the (expensive) static layer is only drawn once and cached.
+var _lights: Node2D
 
 
 func _ready() -> void:
+	_lights = Node2D.new()
+	_lights.name = "Lights"
+	_lights.draw.connect(_draw_lights)
+	add_child(_lights, false, Node.INTERNAL_MODE_FRONT)
 	_regenerate()
 
 
 func _process(delta: float) -> void:
-	if animate:
+	if animate and _lights != null:
 		_time += delta
-		queue_redraw()
+		_lights.queue_redraw()
 
 
 func _regenerate() -> void:
@@ -149,6 +156,8 @@ func _regenerate() -> void:
 		_buildings.append(b)
 		x += bw + rng.randf_range(gap_range.x, gap_range.y)
 	queue_redraw()
+	if _lights != null:
+		_lights.queue_redraw()
 
 
 func _draw() -> void:
@@ -176,6 +185,20 @@ func _draw() -> void:
 		var cols: Array = b.window_colors
 		for j in wins.size():
 			draw_rect(wins[j], cols[j])
+	# Fog that pools at the base of the layer.
+	if fog_color.a > 0.0:
+		var clear := fog_color
+		clear.a = 0.0
+		var top := base_y - fog_height
+		draw_polygon(
+			PackedVector2Array([Vector2(-50, top), Vector2(width + 50, top), Vector2(width + 50, base_y), Vector2(-50, base_y)]),
+			PackedColorArray([clear, clear, fog_color, fog_color]))
+		draw_rect(Rect2(-50, base_y, width + 100, 2000), fog_color)
+
+
+func _draw_lights() -> void:
+	for i in _buildings.size():
+		var b: Dictionary = _buildings[i]
 		# Sign strip with a slow flicker.
 		var s: Rect2 = b.sign
 		if s.size.y > 0.0:
@@ -186,8 +209,8 @@ func _draw() -> void:
 			sc.a *= flick
 			var halo := sc
 			halo.a *= 0.18
-			draw_rect(s.grow(4.0), halo)
-			draw_rect(s, sc)
+			_lights.draw_rect(s.grow(4.0), halo)
+			_lights.draw_rect(s, sc)
 		# Aviation beacons blink in sync per layer.
 		var blink := 1.0 if fmod(_time + float(seed_value) * 0.3, 1.6) < 0.5 else 0.25
 		for bpos: Vector2 in b.beacons:
@@ -195,15 +218,5 @@ func _draw() -> void:
 			bc.a *= blink
 			var halo := bc
 			halo.a *= 0.25
-			draw_circle(bpos, 5.0, halo)
-			draw_circle(bpos, 1.8, bc)
-
-	# Fog that pools at the base of the layer.
-	if fog_color.a > 0.0:
-		var clear := fog_color
-		clear.a = 0.0
-		var top := base_y - fog_height
-		draw_polygon(
-			PackedVector2Array([Vector2(-50, top), Vector2(width + 50, top), Vector2(width + 50, base_y), Vector2(-50, base_y)]),
-			PackedColorArray([clear, clear, fog_color, fog_color]))
-		draw_rect(Rect2(-50, base_y, width + 100, 2000), fog_color)
+			_lights.draw_circle(bpos, 5.0, halo)
+			_lights.draw_circle(bpos, 1.8, bc)

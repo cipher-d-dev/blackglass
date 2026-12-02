@@ -45,7 +45,8 @@ var _time: float = 0.0
 
 
 func _process(delta: float) -> void:
-	if animate:
+	# Only blocks with animated details redraw; plain ones stay cached.
+	if animate and (festival_banner or warning_light or wall_run_panel):
 		_time += delta
 		queue_redraw()
 
