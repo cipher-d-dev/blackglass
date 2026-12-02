@@ -44,6 +44,12 @@ extends Node2D
 @export var warning_light: bool = false:
 	set(v): warning_light = v; queue_redraw()
 @export var animate: bool = true
+## Painted look: the play layer is a pure black silhouette with a chipped
+## top edge and black rooftop clutter, against a light, hazy city.
+@export var silhouette: bool = false:
+	set(v): silhouette = v; queue_redraw()
+@export var silhouette_color: Color = Color(0.016, 0.022, 0.032):
+	set(v): silhouette_color = v; queue_redraw()
 
 var _time: float = 0.0
 ## Banners, warning lights and wall-run chevrons animate on this child, so
@@ -68,6 +74,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if style == 1:
 		_draw_girder()
+		return
+	if silhouette:
+		_draw_silhouette()
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -321,3 +330,113 @@ func _glow_line(a: Vector2, b: Vector2, color: Color, width: float) -> void:
 	draw_line(a, b, Color(color, color.a * 0.12), width + 8.0)
 	draw_line(a, b, Color(color, color.a * 0.25), width + 3.0)
 	draw_line(a, b, color, width)
+
+
+# --- Silhouette (painted look) ----------------------------------------------
+
+func _draw_silhouette() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var w := size.x
+	var h := size.y
+	var c := silhouette_color
+	# Body with a chipped, slightly uneven top edge.
+	var pts := PackedVector2Array([Vector2(0, h), Vector2(0, 0)])
+	var x := 0.0
+	while x < w:
+		x = minf(x + rng.randf_range(5.0, 16.0), w)
+		var dy := 0.0
+		if rng.randf() < 0.22:
+			dy = rng.randf_range(1.0, 3.5)
+		pts.append(Vector2(x, dy))
+	pts.append(Vector2(w, h))
+	draw_colored_polygon(pts, c)
+	# A faint cool edge: the walkable surface still reads at speed.
+	draw_line(Vector2(0, 0.5), Vector2(w, 0.5), Color(rim_color, 0.28), 1.0)
+	if props:
+		_silhouette_props(rng, w, c)
+	if railing:
+		_silhouette_fence(0.0, w, c)
+
+
+func _silhouette_props(rng: RandomNumberGenerator, w: float, c: Color) -> void:
+	var fan := Color(0.09, 0.14, 0.2)
+	var x := rng.randf_range(24.0, 90.0)
+	while x < w - 60.0:
+		match rng.randi_range(0, 5):
+			0, 1: # Fan unit: black box, fan discs showing a dim inside.
+				var n := rng.randi_range(1, 3)
+				var uh := rng.randf_range(34.0, 46.0)
+				var uw := uh * 1.05
+				for k in n:
+					var r := Rect2(x + k * (uw + 2.0), -uh - 6.0, uw, uh)
+					draw_rect(r, c)
+					var cc := r.get_center()
+					draw_circle(cc, uh * 0.36, fan)
+					for b in 3:
+						var a := float(b) * TAU / 3.0 + float(seed_value)
+						draw_colored_polygon(PackedVector2Array([cc, cc + Vector2(cos(a), sin(a)) * uh * 0.36,
+							cc + Vector2(cos(a + 0.7), sin(a + 0.7)) * uh * 0.3]), c)
+					draw_circle(cc, uh * 0.07, c)
+				draw_rect(Rect2(x - 4.0, -8.0, n * (uw + 2.0) + 6.0, 8.0), c)  # Skid.
+				x += n * (uw + 2.0) + rng.randf_range(60.0, 140.0)
+			2: # Vent stacks.
+				for k in rng.randi_range(1, 3):
+					var vh := rng.randf_range(22.0, 46.0)
+					draw_rect(Rect2(x + k * 16.0, -vh, 9.0, vh), c)
+					draw_rect(Rect2(x + k * 16.0 - 3.0, -vh, 15.0, 5.0), c)
+				x += rng.randf_range(80.0, 150.0)
+			3: # Barrels / crates.
+				for k in rng.randi_range(1, 2):
+					draw_rect(Rect2(x + k * 30.0, -40.0, 26.0, 40.0), c)
+					draw_line(Vector2(x + k * 30.0, -27.0), Vector2(x + k * 30.0 + 26.0, -27.0), fan, 1.0)
+					draw_line(Vector2(x + k * 30.0, -13.0), Vector2(x + k * 30.0 + 26.0, -13.0), fan, 1.0)
+				x += rng.randf_range(90.0, 160.0)
+			4: # Satellite dish.
+				var cc := Vector2(x + 14.0, -34.0)
+				draw_line(Vector2(x + 14.0, 0), cc, c, 3.0)
+				var dish := PackedVector2Array()
+				for k in 13:
+					var a := -PI * 0.5 + PI * float(k) / 12.0
+					dish.append(cc + Vector2(cos(a) * 9.0, sin(a) * 20.0))
+				draw_colored_polygon(dish, c)
+				x += rng.randf_range(70.0, 130.0)
+			_: # Water tower on a braced stand (wide roofs only).
+				if w > 500.0 and x < w - 120.0:
+					var leg := rng.randf_range(70.0, 100.0)
+					var tw := 70.0
+					var tr := Rect2(x, -leg - 70.0, tw, 70.0)
+					draw_rect(tr, c)
+					draw_rect(Rect2(x - 4.0, tr.position.y, tw + 8.0, 6.0), c)
+					draw_rect(Rect2(x - 4.0, tr.end.y - 4.0, tw + 8.0, 6.0), c)
+					for lx in [x + 4.0, x + tw - 8.0]:
+						draw_rect(Rect2(lx, -leg, 5.0, leg), c)
+					var y := -leg
+					while y < -10.0:
+						draw_line(Vector2(x + 6.0, y), Vector2(x + tw - 6.0, y + 30.0), c, 3.0)
+						draw_line(Vector2(x + tw - 6.0, y), Vector2(x + 6.0, y + 30.0), c, 3.0)
+						y += 30.0
+					x += tw + rng.randf_range(80.0, 160.0)
+				else:
+					x += 60.0
+
+
+func _silhouette_fence(x0: float, x1: float, c: Color) -> void:
+	var fh := 64.0
+	var mesh := Color(c, 0.5)
+	draw_line(Vector2(x0, -fh), Vector2(x1, -fh), c, 3.0)
+	var x := x0
+	while x <= x1:
+		draw_rect(Rect2(x - 2.0, -fh, 4.0, fh), c)
+		x += 120.0
+	# Chain-link: diagonal lattice.
+	var step := 9.0
+	var d := x0 - fh
+	while d < x1:
+		var a := Vector2(maxf(d, x0), -fh + maxf(0.0, x0 - d))
+		var b := Vector2(minf(d + fh, x1), -fh + minf(fh, x1 - d))
+		draw_line(a, b, mesh, 1.0)
+		var a2 := Vector2(maxf(d, x0), maxf(0.0, x0 - d) * -1.0)
+		var b2 := Vector2(minf(d + fh, x1), -minf(fh, x1 - d))
+		draw_line(a2, b2, mesh, 1.0)
+		d += step
