@@ -1,0 +1,38 @@
+class_name HintLabel
+extends Label
+## A world-space tutorial hint whose wording matches the player's input:
+## keyboard, swipe gestures or on-screen buttons. Fades in as the player
+## approaches and out once they are past it.
+
+@export var keyboard_text: String = ""
+@export var swipe_text: String = ""
+@export var buttons_text: String = ""
+@export var show_distance: float = 900.0
+
+var _player: Node2D
+
+
+func _ready() -> void:
+	refresh()
+	add_to_group(&"hints")
+	modulate.a = 0.0
+
+
+func refresh() -> void:
+	GameSettings.load_settings()
+	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	var t := keyboard_text
+	if touch:
+		t = swipe_text if GameSettings.control_scheme == "swipe" else buttons_text
+	if t.is_empty():
+		t = keyboard_text
+	text = t
+
+
+func _process(delta: float) -> void:
+	if _player == null:
+		_player = get_tree().get_first_node_in_group(&"player") as Node2D
+		return
+	var dx := global_position.x - _player.global_position.x
+	var want := 1.0 if (dx < show_distance and dx > -250.0) else 0.0
+	modulate.a = move_toward(modulate.a, want, delta * 2.0)

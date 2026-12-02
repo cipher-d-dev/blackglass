@@ -48,6 +48,7 @@ func _toggle_scheme() -> void:
 	GameSettings.control_scheme = "buttons" if GameSettings.control_scheme == "swipe" else "swipe"
 	_refresh()
 	get_tree().call_group(&"touch_controls", &"refresh_scheme")
+	get_tree().call_group(&"hints", &"refresh")
 
 
 func _refresh() -> void:

@@ -44,6 +44,7 @@ S = {k: w.ext_resource("Script", p, k) for k, p in {
     "ending": "res://scripts/cinematics/ending_sequence.gd",
     "room": "res://scripts/environment/room_interior.gd",
     "pause": "res://scripts/ui/pause_menu.gd",
+    "hint": "res://scripts/ui/hint_label.gd",
     "glass": "res://scripts/environment/glass_pane.gd",
 }.items()}
 drone_scene = w.ext_resource("PackedScene", "res://scenes/enemies/sentinel_drone.tscn", "drone_scene")
@@ -153,16 +154,18 @@ drones = [  # position, patrol offset
     ((11200, -940), (-260, 0)),
 ]
 chase = dict(start_x=11450, end_x=15080, hunter_at=(11000, -900))
-hints = [  # x, y, text — first-time prompts, short
-    (1180, -260, "DOWN AT THE MARKER: DIVE THROUGH"),
-    (2820, -130, "SLIDE UNDER"),
-    (3600, -200, "OR RUN INTO THE CYAN WALL"),
-    (7700, -320, "SLIDE, THEN JUMP"),
-    (8880, -420, "JUMP BETWEEN WALLS"),
-    (9740, -840, "PULSE  J / F    HIT A STUNNED DRONE AGAIN"),
-    (11560, -700, "RUN"),
-    (13380, -460, "DOWN AT THE MARKER: SWING ACROSS"),
-    (14650, -620, "CLIMB THE WALL"),
+hints = [  # x, y, keyboard text, swipe text, buttons text
+    (-980, -330, "A / D  RUN      W / SPACE  JUMP", "HOLD LEFT SIDE TO RUN · SWIPE UP TO JUMP", "◀ ▶ RUN · JUMP BUTTON TO JUMP"),
+    (1180, -260, "S / ↓ AT THE MARKER: DIVE THROUGH", "SWIPE DOWN AT THE MARKER: DIVE THROUGH", "SLIDE AT THE MARKER: DIVE THROUGH"),
+    (2820, -130, "S / ↓ / SHIFT WHILE RUNNING: SLIDE", "SWIPE DOWN WHILE RUNNING: SLIDE", "SLIDE BUTTON WHILE RUNNING"),
+    (3600, -200, "OR RUN AND JUMP INTO THE CYAN WALL", "", ""),
+    (4520, -260, "W AT THE MARKER: SPEED VAULT", "SWIPE UP AT THE MARKER: SPEED VAULT", "JUMP AT THE MARKER: SPEED VAULT"),
+    (7700, -320, "SLIDE, THEN JUMP", "SWIPE DOWN, THEN SWIPE UP", "SLIDE, THEN JUMP"),
+    (8880, -420, "JUMP BETWEEN WALLS", "", ""),
+    (9740, -840, "J / F  PULSE · HIT A STUNNED DRONE AGAIN", "TAP TO PULSE · HIT A STUNNED DRONE AGAIN", "PULSE BUTTON · HIT A STUNNED DRONE AGAIN"),
+    (11560, -700, "RUN", "", ""),
+    (13380, -460, "S / ↓ AT THE MARKER: SWING ACROSS", "SWIPE DOWN AT THE MARKER: SWING ACROSS", "SLIDE AT THE MARKER: SWING ACROSS"),
+    (14650, -620, "CLIMB THE WALL", "", ""),
 ]
 reserved = [  # Phase 4 placeholders
     ("EncounterZone", 9700, 11400, -620),
@@ -225,10 +228,12 @@ for name, x, y, bw, bh, opts in blocks:
     w.node(name, None, "Geometry", instance=roof, position=(x, y), size=(bw, bh), **opts)
 
 w.node("Hints", "Node2D", ".")
-for i, (x, y, text) in enumerate(hints):
-    w.node(f"Hint{i}", "Label", "Hints", offset_left=float(x), offset_top=float(y), offset_right=float(x + 400),
-           offset_bottom=float(y + 26), theme_override_colors__font_color="Color(0.55, 0.85, 1, 0.7)",
-           theme_override_fonts__font=font_md, theme_override_font_sizes__font_size=16, text=text)
+for i, (x, y, kb, sw, bt) in enumerate(hints):
+    w.node(f"Hint{i}", "Label", "Hints", offset_left=float(x), offset_top=float(y), offset_right=float(x + 520),
+           offset_bottom=float(y + 26), theme_override_colors__font_color="Color(0.6, 0.88, 1, 0.85)",
+           theme_override_colors__font_outline_color="Color(0, 0.02, 0.05, 0.9)", theme_override_constants__outline_size=5,
+           theme_override_fonts__font=font_md, theme_override_font_sizes__font_size=18, script=S["hint"],
+           keyboard_text=kb, swipe_text=sw, buttons_text=bt, text=kb)
 
 w.node("Reserved", "Node2D", ".")
 for name, x0, x1, y in reserved:

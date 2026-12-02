@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/cinematics/ending_sequence.gd" id="ending"]
 [ext_resource type="Script" path="res://scripts/environment/room_interior.gd" id="room"]
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="pause"]
+[ext_resource type="Script" path="res://scripts/ui/hint_label.gd" id="hint"]
 [ext_resource type="Script" path="res://scripts/environment/glass_pane.gd" id="glass"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sentinel_drone.tscn" id="drone_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/chase_hunter.tscn" id="hunter_scene"]
@@ -548,93 +549,179 @@ warning_light = true
 [node name="Hints" type="Node2D" parent="."]
 
 [node name="Hint0" type="Label" parent="Hints"]
-offset_left = 1180.0
-offset_top = -260.0
-offset_right = 1580.0
-offset_bottom = -234.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 0.7)
+offset_left = -980.0
+offset_top = -330.0
+offset_right = -460.0
+offset_bottom = -304.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
-theme_override_font_sizes/font_size = 16
-text = "DOWN AT THE MARKER: DIVE THROUGH"
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "A / D  RUN      W / SPACE  JUMP"
+swipe_text = "HOLD LEFT SIDE TO RUN · SWIPE UP TO JUMP"
+buttons_text = "◀ ▶ RUN · JUMP BUTTON TO JUMP"
+text = "A / D  RUN      W / SPACE  JUMP"
 
 [node name="Hint1" type="Label" parent="Hints"]
-offset_left = 2820.0
-offset_top = -130.0
-offset_right = 3220.0
-offset_bottom = -104.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 0.7)
+offset_left = 1180.0
+offset_top = -260.0
+offset_right = 1700.0
+offset_bottom = -234.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
-theme_override_font_sizes/font_size = 16
-text = "SLIDE UNDER"
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "S / ↓ AT THE MARKER: DIVE THROUGH"
+swipe_text = "SWIPE DOWN AT THE MARKER: DIVE THROUGH"
+buttons_text = "SLIDE AT THE MARKER: DIVE THROUGH"
+text = "S / ↓ AT THE MARKER: DIVE THROUGH"
 
 [node name="Hint2" type="Label" parent="Hints"]
-offset_left = 3600.0
-offset_top = -200.0
-offset_right = 4000.0
-offset_bottom = -174.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 0.7)
+offset_left = 2820.0
+offset_top = -130.0
+offset_right = 3340.0
+offset_bottom = -104.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
-theme_override_font_sizes/font_size = 16
-text = "OR RUN INTO THE CYAN WALL"
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "S / ↓ / SHIFT WHILE RUNNING: SLIDE"
+swipe_text = "SWIPE DOWN WHILE RUNNING: SLIDE"
+buttons_text = "SLIDE BUTTON WHILE RUNNING"
+text = "S / ↓ / SHIFT WHILE RUNNING: SLIDE"
 
 [node name="Hint3" type="Label" parent="Hints"]
-offset_left = 7700.0
-offset_top = -320.0
-offset_right = 8100.0
-offset_bottom = -294.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 0.7)
+offset_left = 3600.0
+offset_top = -200.0
+offset_right = 4120.0
+offset_bottom = -174.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
-theme_override_font_sizes/font_size = 16
-text = "SLIDE, THEN JUMP"
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "OR RUN AND JUMP INTO THE CYAN WALL"
+swipe_text = ""
+buttons_text = ""
+text = "OR RUN AND JUMP INTO THE CYAN WALL"
 
 [node name="Hint4" type="Label" parent="Hints"]
-offset_left = 8880.0
-offset_top = -420.0
-offset_right = 9280.0
-offset_bottom = -394.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 0.7)
+offset_left = 4520.0
+offset_top = -260.0
+offset_right = 5040.0
+offset_bottom = -234.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
-theme_override_font_sizes/font_size = 16
-text = "JUMP BETWEEN WALLS"
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "W AT THE MARKER: SPEED VAULT"
+swipe_text = "SWIPE UP AT THE MARKER: SPEED VAULT"
+buttons_text = "JUMP AT THE MARKER: SPEED VAULT"
+text = "W AT THE MARKER: SPEED VAULT"
 
 [node name="Hint5" type="Label" parent="Hints"]
-offset_left = 9740.0
-offset_top = -840.0
-offset_right = 10140.0
-offset_bottom = -814.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 0.7)
+offset_left = 7700.0
+offset_top = -320.0
+offset_right = 8220.0
+offset_bottom = -294.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
-theme_override_font_sizes/font_size = 16
-text = "PULSE  J / F    HIT A STUNNED DRONE AGAIN"
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "SLIDE, THEN JUMP"
+swipe_text = "SWIPE DOWN, THEN SWIPE UP"
+buttons_text = "SLIDE, THEN JUMP"
+text = "SLIDE, THEN JUMP"
 
 [node name="Hint6" type="Label" parent="Hints"]
-offset_left = 11560.0
-offset_top = -700.0
-offset_right = 11960.0
-offset_bottom = -674.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 0.7)
+offset_left = 8880.0
+offset_top = -420.0
+offset_right = 9400.0
+offset_bottom = -394.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
-theme_override_font_sizes/font_size = 16
-text = "RUN"
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "JUMP BETWEEN WALLS"
+swipe_text = ""
+buttons_text = ""
+text = "JUMP BETWEEN WALLS"
 
 [node name="Hint7" type="Label" parent="Hints"]
-offset_left = 13380.0
-offset_top = -460.0
-offset_right = 13780.0
-offset_bottom = -434.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 0.7)
+offset_left = 9740.0
+offset_top = -840.0
+offset_right = 10260.0
+offset_bottom = -814.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
-theme_override_font_sizes/font_size = 16
-text = "DOWN AT THE MARKER: SWING ACROSS"
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "J / F  PULSE · HIT A STUNNED DRONE AGAIN"
+swipe_text = "TAP TO PULSE · HIT A STUNNED DRONE AGAIN"
+buttons_text = "PULSE BUTTON · HIT A STUNNED DRONE AGAIN"
+text = "J / F  PULSE · HIT A STUNNED DRONE AGAIN"
 
 [node name="Hint8" type="Label" parent="Hints"]
+offset_left = 11560.0
+offset_top = -700.0
+offset_right = 12080.0
+offset_bottom = -674.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("font_md")
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "RUN"
+swipe_text = ""
+buttons_text = ""
+text = "RUN"
+
+[node name="Hint9" type="Label" parent="Hints"]
+offset_left = 13380.0
+offset_top = -460.0
+offset_right = 13900.0
+offset_bottom = -434.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("font_md")
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "S / ↓ AT THE MARKER: SWING ACROSS"
+swipe_text = "SWIPE DOWN AT THE MARKER: SWING ACROSS"
+buttons_text = "SLIDE AT THE MARKER: SWING ACROSS"
+text = "S / ↓ AT THE MARKER: SWING ACROSS"
+
+[node name="Hint10" type="Label" parent="Hints"]
 offset_left = 14650.0
 offset_top = -620.0
-offset_right = 15050.0
+offset_right = 15170.0
 offset_bottom = -594.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 0.7)
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "CLIMB THE WALL"
+swipe_text = ""
+buttons_text = ""
 text = "CLIMB THE WALL"
 
 [node name="Reserved" type="Node2D" parent="."]
