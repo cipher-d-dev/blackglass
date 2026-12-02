@@ -21,6 +21,27 @@ In truth, an internal faction in the security directorate staged the attack to j
 
 **Protagonist:** a young underground courier and rooftop runner. He is not a soldier or a superhero; his edge is knowing the rooftops, shortcuts, service passages and infrastructure. A critically injured engineer hands him a device holding evidence of PROJECT BLACKGLASS, its control architecture, and an authentication key for an emergency failsafe. He has to escape the lockdown and reach somewhere that can transmit the failsafe.
 
+### Names [AGREED 2 Dec]
+
+- Protagonist: **Castro**, a young rooftop courier.
+- The injured engineer: **Engineer Iris Vale**.
+- The city: **Halcyon**.
+
+### Opening sequence (built, Phase 5)
+
+Motion comic, ~60 s, hold to skip:
+1. *HALCYON, Unity Festival night.* Fireworks, a cheering crowd, festival screens; SENTINEL drones patrol with friendly cyan lights. Caption: *CASTRO, ROOFTOP COURIER*, watching from a roof.
+2. A blast hits the central tower. Fireworks stop, the crowd scatters, district lights die, screens switch to BLACKOUT PROTOCOL, and the drones' lights turn red.
+3. SENTINEL broadcast: "Extremist infiltration detected. Blackout Protocol is now in effect." / "Persons without clearance will be treated as hostile."
+4. A service roof under a smoke column: Castro finds Iris hurt. She tells him it wasn't an attack, it was planned from inside; gives him the device ("Evidence... and a key"); warns him not to let SENTINEL scan him; a searchlight finds them; "Go. Use the roofs. Run!"
+5. Straight into Level 1: Castro is already running, the letterbox slides away, *ESCAPE THE DISTRICT*, control mid-stride.
+
+### Level 1 ending (built, Phase 5) [PROPOSED by engineering at the owner's request]
+
+Castro drops over the district wall. Every screen in the next district switches to *UNCLEARED PERSON / REPORT ON SIGHT* with a silhouette. The device wakes: *BLACKGLASS, AUTHENTICATION KEY LINKED, NEXT STAGE OF OPERATION IN, STAGE 2 05:59:59*, counting down. Title card *BLACKGLASS / TO BE CONTINUED*, then results.
+
+Deliberately **not** decided by these scenes: where Castro goes next, what the failsafe does, who in the directorate is behind it, Iris's own role or fate, and Castro's personal motivation.
+
 ### First-build story scope [AGREED]
 
 Only: the attack → the engineer's handover → the protagonist becomes a target → the escape.
@@ -29,12 +50,13 @@ Only: the attack → the engineer's handover → the protagonist becomes a targe
 
 Do not invent canon for these without the owner:
 
-- The protagonist's personal motivation and connection to the events.
+- Castro's personal motivation and connection to the events.
+- Iris Vale's role in the programme and what happens to her after the handover.
 - Relationship between the independent radio station and the Central Relay Spire.
 - How the failsafe works and what it does.
 - Identity, motivation and structure of the faction behind the attack.
 - The major twist.
-- Names: protagonist, engineer, city, district.
+- Names of districts, the faction and the radio station.
 
 ## 3. Movement
 

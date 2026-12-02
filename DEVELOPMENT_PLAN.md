@@ -96,9 +96,14 @@ Build order (each step tested before the next):
 - [ ] Human play-test (keyboard + phone): owner.
 
 ### Phase 5 — Cinematics and story
-- Motion-comic opening (festival → attack → hostile SENTINEL → engineer → device → escape) flowing into control.
-- Ending story hook.
-- Accept: premise is clear, smooth handoff to gameplay, no contradictions.
+- [x] Story names agreed: Castro, Engineer Iris Vale, Halcyon.
+- [x] Reusable cinematic layer: letterbox, captions, typewriter dialogue, fades, flash, hold-to-skip (every step skips cleanly).
+- [x] Story pieces: crowd that panics, fireworks, explosion, rig outfits (Iris's coat, no courier kit) and story poses, RigActor puppet with the gameplay run cycle.
+- [x] Opening motion comic (~60 s): festival → attack → blackout and SENTINEL turns → handover → run, flowing directly into Level 1's intro run.
+- [x] Level 1 ending: wanted screens, device wakes with the Stage 2 countdown, title card, results, tap to return to the title.
+- [x] Flow: title → opening → Level 1 → ending → title.
+- [x] Story tests (5/5): opening plays and hands into the level, skip works, intro returns control, ending plays, screens switch.
+- [ ] Human review of the story beats and dialogue: owner.
 
 ### Phase 6 — UI, touch, audio, polish
 - Main menu, pause/resume/restart, HUD, game over/retry, level complete (with time, best time, shards, rank).
@@ -142,6 +147,9 @@ Build order (each step tested before the next):
 | 2 Dec | Trick gesture must **match** the trick (up = flips/vaults, down = dives/grinds), generous window; 2 mandatory trick spots in Level 1 with soft fail | Engineering default (owner didn't pick; can change) |
 | 2 Dec | Demo video: 2–3 min, 720p, ~30 MB; also uploaded to YouTube/Drive as a fallback link (max allowed 5 min) | From hackathon group |
 | 2 Dec | Tracker never runs in editor, tests or bot recordings (Mavuly flags automated play); INTERNET permission only when the tracker is added | Engineering |
+| 2 Dec | Names: Castro, Engineer Iris Vale, Halcyon | Owner |
+| 2 Dec | Level 1 ending hook: wanted screens + device Stage 2 countdown | Owner delegated → engineering |
+| 2 Dec | Commits now authored as the owner (cipher-d-dev); Claude stays as co-author | Owner |
 | 2 Dec | Package id `com.cipherd.blackglass` (cannot change after public release without breaking updates) | Engineering, owner to confirm |
 
 ## Progress
@@ -151,6 +159,7 @@ Build order (each step tested before the next):
 - **2 Dec:** Phase 2 implemented. Validated: all scripts compile, 12/12 movement tests pass, bot completes the sandbox in 17.9 s with no falls. Title screen rebuilt in the style-frame look and now starts the sandbox. Debug APK v0.2.0 exported. Performance on a real phone is **unknown** (the cloud container renders on CPU only). **Waiting on:** owner play-test (keyboard + phone).
 - **2 Dec:** Phase 3 implemented. Level 1 graybox built and validated by bot and route tests. Controller fixes found while building it: down = slide while running, roll → slide, slide/standstill vaults, vault → wall-run chaining, wall-run approach-speed memory, slide-jump carries momentum, ledge reach 26 → 36 px. APK v0.3.0. **Waiting on:** owner play-test.
 - **2 Dec:** Phase 4 implemented. Health, pulse, Sentinel drones, chase hunter, trick system (5 tricks, 6 spots), HUD. Validated: 13 movement + 6 combat + 7 trick tests pass; bot finishes Level 1 in 37.4 s performing all 6 tricks, fighting the drones and surviving the chase; all optional routes reachable. APK v0.4.0. **Waiting on:** owner play-test.
+- **2 Dec:** Phase 5 implemented. Opening motion comic, intro handoff, Level 1 ending with results; title → opening → level → ending → title. Fixed: the swing bar was invisible in v0.4.0 (points saved as text). All 7 suites pass. APK v0.5.0. **Waiting on:** owner review of story beats.
 
 ## Running the tests
 
@@ -158,6 +167,7 @@ Build order (each step tested before the next):
 godot --headless --path . --fixed-fps 60 --script res://tests/movement_tests.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/combat_tests.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/trick_tests.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/story_tests.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/sandbox_bot.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/level01_bot.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/level01_routes.gd
