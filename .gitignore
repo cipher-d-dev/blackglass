@@ -1,0 +1,35 @@
+# Godot editor cache and imported assets (regenerated on open)
+.godot/
+.nomedia
+
+# Android Gradle build template (only needed if we switch to Gradle builds)
+android/
+
+# Build output
+build/
+*.apk
+*.aab
+*.idsig
+*.pck
+*.zip
+
+# Signing material and credentials: never commit these
+*.keystore
+*.jks
+*.p12
+export_credentials.cfg
+.env
+*.env
+
+# Mavuly SDK key / private config lives outside the repo
+secrets/
+*.secret.*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+.vscode/
+.idea/
