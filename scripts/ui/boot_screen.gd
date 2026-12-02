@@ -1,8 +1,7 @@
 extends Control
-## Title screen: the burning skyline, the title, "tap to start".
-## Starts the opening sequence (which hands into Level 1) until the real
-## main menu exists (Phase 6).
-## The movement sandbox stays available in the editor for tuning.
+## Title screen and main menu: the burning skyline, the title, and
+## PLAY / SETTINGS (/ QUIT on desktop). PLAY starts the opening sequence,
+## which hands into Level 1.
 
 const NEXT_SCENE := "res://scenes/cinematics/opening.tscn"
 
@@ -14,41 +13,65 @@ const NEXT_SCENE := "res://scenes/cinematics/opening.tscn"
 
 var _time: float = 0.0
 var _leaving: bool = false
+var _menu: VBoxContainer
 
 
 func _ready() -> void:
+	GameSettings.load_settings()
+	get_tree().paused = false
+	Engine.time_scale = 1.0
 	_version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")
-	_prompt.text = "TAP TO START" if DisplayServer.is_touchscreen_available() else "PRESS ANY KEY"
+	_prompt.visible = false
 	_fade.color.a = 1.0
 	_title.modulate.a = 0.0
-	_prompt.modulate.a = 0.0
+	_build_menu()
+	_menu.modulate.a = 0.0
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 0.0, 0.8)
 	tw.tween_property(_title, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(_prompt, "modulate:a", 1.0, 0.5)
+	tw.tween_property(_menu, "modulate:a", 1.0, 0.4)
+	tw.tween_callback(func() -> void: (_menu.get_child(0) as Button).grab_focus())
+
+
+func _build_menu() -> void:
+	_menu = VBoxContainer.new()
+	_menu.theme = UIKit.theme()
+	_menu.add_theme_constant_override(&"separation", 12)
+	_menu.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_menu.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_menu.offset_bottom = -70.0
+	add_child(_menu)
+	move_child(_menu, _fade.get_index())  # Keep the fade on top.
+	_menu.add_child(UIKit.button("PLAY", _play, 320))
+	_menu.add_child(UIKit.button("SETTINGS", _settings, 320))
+	if not OS.has_feature("mobile") and not OS.has_feature("web"):
+		_menu.add_child(UIKit.button("QUIT", func() -> void: get_tree().quit(), 320))
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	_status.modulate.a = 0.55 + 0.45 * absf(sin(_time * 2.2))
-	if not _leaving and _prompt.modulate.a >= 0.99:
-		_prompt.self_modulate.a = 0.5 + 0.5 * absf(sin(_time * 1.8))
 
 
-func _input(event: InputEvent) -> void:
+func _play() -> void:
 	if _leaving:
 		return
-	var go: bool = (event is InputEventKey and event.pressed and not event.echo) \
-		or (event is InputEventScreenTouch and event.pressed) \
-		or (event is InputEventMouseButton and event.pressed) \
-		or (event is InputEventJoypadButton and event.pressed)
-	if go:
-		_leaving = true
-		get_viewport().set_input_as_handled()
-		var tw := create_tween()
-		tw.tween_property(_fade, "color:a", 1.0, 0.35)
-		tw.tween_callback(func() -> void:
-			if ResourceLoader.exists(NEXT_SCENE):
-				get_tree().change_scene_to_file(NEXT_SCENE)
-			else:
-				push_error("Boot screen: missing scene %s" % NEXT_SCENE))
+	_leaving = true
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0, 0.35)
+	tw.tween_callback(func() -> void:
+		if ResourceLoader.exists(NEXT_SCENE):
+			get_tree().change_scene_to_file(NEXT_SCENE)
+		else:
+			push_error("Boot screen: missing scene %s" % NEXT_SCENE))
+
+
+func _settings() -> void:
+	_menu.visible = false
+	var s := SettingsPanel.new()
+	add_child(s)
+	move_child(s, _fade.get_index())
+	s.closed.connect(func() -> void:
+		_menu.visible = true
+		(_menu.get_child(1) as Button).grab_focus())

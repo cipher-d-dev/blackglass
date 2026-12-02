@@ -1,15 +1,27 @@
 class_name TouchControls
 extends Control
-## Multi-touch on-screen buttons that press the same InputMap actions as the
-## keyboard, so gameplay code never knows the difference.
-## Left thumb: ◀ ▶ (slide your thumb between them). Right thumb: jump, slide, pulse.
-## Hidden on devices without a touchscreen unless a touch is detected.
-## Phase 2 version: functional layout. Final art pass happens in Phase 6.
+## On-screen touch input. Presses the same InputMap actions as the keyboard,
+## so gameplay code never knows the difference. Two schemes (Settings):
+##
+## SWIPE (default)
+##   Left half:  hold the outer quarter to run left, the inner quarter to run
+##               right (slide your thumb across to turn).
+##   Right half: swipe UP = jump (keep the finger down for a higher jump),
+##               swipe DOWN = slide, TAP = pulse. Trick gestures are the
+##               same swipes.
+## BUTTONS
+##   ◀ ▶ bottom-left; jump, slide, pulse bottom-right.
+##
+## Both: a pause button top-right. Hidden on devices without a touchscreen
+## until a touch is detected.
+
+const SWIPE_DIST := 34.0
+const TAP_TIME := 0.28
+const TAP_SLOP := 22.0
 
 @export var force_visible: bool = false
 @export var accent: Color = Color(0.45, 0.88, 1.0)
 
-## name -> {action, anchor (fraction of screen), offset (px from anchor), radius, icon}
 var _buttons: Array[Dictionary] = [
 	{"action": &"move_left", "anchor": Vector2(0, 1), "offset": Vector2(105, -105), "radius": 66.0, "icon": "left"},
 	{"action": &"move_right", "anchor": Vector2(0, 1), "offset": Vector2(255, -105), "radius": 66.0, "icon": "right"},
@@ -17,14 +29,49 @@ var _buttons: Array[Dictionary] = [
 	{"action": &"slide", "anchor": Vector2(1, 1), "offset": Vector2(-290, -82), "radius": 58.0, "icon": "slide"},
 	{"action": &"pulse", "anchor": Vector2(1, 1), "offset": Vector2(-130, -300), "radius": 54.0, "icon": "pulse"},
 ]
-var _touches: Dictionary = {}  # touch index -> button index
-var _pressed: Dictionary = {}  # button index -> number of fingers on it
+const PAUSE_POS := Vector2(-56, 56)
+const PAUSE_RADIUS := 30.0
+
+var _scheme: String = "swipe"
+## touch index -> state dictionary
+var _touches: Dictionary = {}
+## action -> number of fingers holding it
+var _held: Dictionary = {}
+var _taps: Array[Dictionary] = []   # visual feedback rings
+var _pulse_release: int = 0
+var _slide_release: int = 0
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(&"touch_controls")
+	GameSettings.load_settings()
+	refresh_scheme()
 	visible = force_visible or DisplayServer.is_touchscreen_available()
+
+
+func refresh_scheme() -> void:
+	_release_all()
+	_scheme = GameSettings.control_scheme
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	# One-frame actions (slide / pulse) are released on the next frame.
+	if _slide_release > 0:
+		_slide_release -= 1
+		if _slide_release == 0:
+			_release(&"slide")
+	if _pulse_release > 0:
+		_pulse_release -= 1
+		if _pulse_release == 0:
+			_release(&"pulse")
+	for t in _taps:
+		t.age = float(t.age) + delta
+	_taps = _taps.filter(func(t: Dictionary) -> bool: return float(t.age) < 0.35)
+	queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
@@ -33,48 +80,115 @@ func _input(event: InputEvent) -> void:
 		if not visible:
 			visible = true
 		if t.pressed:
-			var b := _button_at(t.position)
-			if b >= 0:
-				_touches[t.index] = b
-				_press(b)
-		elif _touches.has(t.index):
-			_release(_touches[t.index])
-			_touches.erase(t.index)
-		queue_redraw()
+			_on_down(t.index, t.position)
+		else:
+			_on_up(t.index, t.position)
 	elif event is InputEventScreenDrag:
 		var d := event as InputEventScreenDrag
-		if not _touches.has(d.index):
-			return
-		var current: int = _touches[d.index]
-		var b := _button_at(d.position)
-		# Allow sliding a thumb between left/right (or onto another button).
-		if b >= 0 and b != current:
-			_release(current)
-			_touches[d.index] = b
-			_press(b)
-			queue_redraw()
+		_on_drag(d.index, d.position)
 
 
-func _press(b: int) -> void:
-	_pressed[b] = _pressed.get(b, 0) + 1
-	if _pressed[b] == 1:
-		Input.action_press(_buttons[b].action)
+func _on_down(index: int, p: Vector2) -> void:
+	if p.distance_to(_pause_center()) <= PAUSE_RADIUS * 1.4:
+		get_tree().call_group(&"pause_menu", &"open")
+		get_viewport().set_input_as_handled()
+		return
+	if get_tree().paused:
+		return
+	if _scheme == "buttons":
+		var b := _button_at(p)
+		if b >= 0:
+			_touches[index] = {"kind": "button", "button": b}
+			_press(_buttons[b].action)
+		return
+	if p.x < size.x * 0.5:
+		var action := &"move_left" if p.x < size.x * 0.25 else &"move_right"
+		_touches[index] = {"kind": "move", "action": action}
+		_press(action)
+	else:
+		_touches[index] = {"kind": "gesture", "start": p, "pos": p, "time": Time.get_ticks_msec(), "state": "pending"}
 
 
-func _release(b: int) -> void:
-	_pressed[b] = maxi(_pressed.get(b, 0) - 1, 0)
-	if _pressed[b] == 0:
-		Input.action_release(_buttons[b].action)
+func _on_drag(index: int, p: Vector2) -> void:
+	if not _touches.has(index):
+		return
+	var t: Dictionary = _touches[index]
+	match String(t.kind):
+		"button":
+			var b := _button_at(p)
+			if b >= 0 and b != int(t.button):
+				_release(_buttons[int(t.button)].action)
+				t.button = b
+				_press(_buttons[b].action)
+		"move":
+			var action := &"move_left" if p.x < size.x * 0.25 else &"move_right"
+			if action != t.action:
+				_release(t.action)
+				t.action = action
+				_press(action)
+		"gesture":
+			t.pos = p
+			if String(t.state) != "pending":
+				return
+			var d: Vector2 = p - (t.start as Vector2)
+			if d.y < -SWIPE_DIST and absf(d.y) > absf(d.x) * 0.7:
+				t.state = "jump"
+				_press(&"jump")  # Held while the finger stays down = higher jump.
+			elif d.y > SWIPE_DIST and absf(d.y) > absf(d.x) * 0.7:
+				t.state = "slide"
+				_press(&"slide")
+				_slide_release = 2
+
+
+func _on_up(index: int, p: Vector2) -> void:
+	if not _touches.has(index):
+		return
+	var t: Dictionary = _touches[index]
+	_touches.erase(index)
+	match String(t.kind):
+		"button":
+			_release(_buttons[int(t.button)].action)
+		"move":
+			_release(t.action)
+		"gesture":
+			if String(t.state) == "jump":
+				_release(&"jump")
+			elif String(t.state) == "pending":
+				var quick := Time.get_ticks_msec() - int(t.time) <= int(TAP_TIME * 1000.0)
+				if quick and p.distance_to(t.start) <= TAP_SLOP:
+					_press(&"pulse")
+					_pulse_release = 2
+					_taps.append({"pos": p, "age": 0.0})
+
+
+func _press(action: StringName) -> void:
+	_held[action] = int(_held.get(action, 0)) + 1
+	if int(_held[action]) == 1:
+		Input.action_press(action)
+
+
+func _release(action: StringName) -> void:
+	_held[action] = maxi(int(_held.get(action, 0)) - 1, 0)
+	if int(_held[action]) == 0:
+		Input.action_release(action)
+
+
+func _release_all() -> void:
+	for a: StringName in _held:
+		if int(_held[a]) > 0:
+			Input.action_release(a)
+	_held.clear()
+	_touches.clear()
 
 
 func _notification(what: int) -> void:
 	# Never leave an action stuck down when the app loses focus.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_EXIT_TREE:
-		for b: int in _pressed:
-			if _pressed[b] > 0:
-				Input.action_release(_buttons[b].action)
-		_pressed.clear()
-		_touches.clear()
+		_release_all()
+
+
+func _pause_center() -> Vector2:
+	return Vector2(size.x, 0) + PAUSE_POS
 
 
 func _center(b: Dictionary) -> Vector2:
@@ -93,11 +207,48 @@ func _button_at(p: Vector2) -> int:
 
 
 func _draw() -> void:
+	# Pause button.
+	var pc := _pause_center()
+	draw_circle(pc, PAUSE_RADIUS, Color(0.02, 0.03, 0.05, 0.4))
+	draw_arc(pc, PAUSE_RADIUS, 0, TAU, 32, Color(accent, 0.3), 1.5, true)
+	draw_rect(Rect2(pc + Vector2(-8, -9), Vector2(5, 18)), Color(0.85, 0.93, 1.0, 0.7))
+	draw_rect(Rect2(pc + Vector2(3, -9), Vector2(5, 18)), Color(0.85, 0.93, 1.0, 0.7))
+	if _scheme == "buttons":
+		_draw_buttons()
+	else:
+		_draw_swipe_hints()
+
+
+func _draw_swipe_hints() -> void:
+	# Very faint zone hints so the screen stays clear.
+	var y := size.y - 70.0
+	var hint := Color(0.85, 0.93, 1.0, 0.16)
+	var left_on := _is_held(&"move_left")
+	var right_on := _is_held(&"move_right")
+	_draw_icon("left", Vector2(size.x * 0.125, y), 18.0, Color(accent, 0.7) if left_on else hint)
+	_draw_icon("right", Vector2(size.x * 0.375, y), 18.0, Color(accent, 0.7) if right_on else hint)
+	draw_line(Vector2(size.x * 0.25, size.y - 120), Vector2(size.x * 0.25, size.y - 24), Color(1, 1, 1, 0.05), 1.0)
+	# Swipe trails on the right half.
+	for t in _touches.values():
+		if String(t.kind) == "gesture":
+			var c := Color(accent, 0.55)
+			draw_line(t.start, t.pos, c, 3.0, true)
+			draw_circle(t.pos, 6.0, c)
+	for t in _taps:
+		var a := 1.0 - float(t.age) / 0.35
+		draw_arc(t.pos, 20.0 + 40.0 * (1.0 - a), 0, TAU, 32, Color(accent, 0.6 * a), 2.0, true)
+
+
+func _is_held(action: StringName) -> bool:
+	return int(_held.get(action, 0)) > 0
+
+
+func _draw_buttons() -> void:
 	for i in _buttons.size():
 		var b := _buttons[i]
 		var c := _center(b)
 		var r: float = b.radius
-		var down: bool = _pressed.get(i, 0) > 0
+		var down := _is_held(b.action)
 		draw_circle(c, r, Color(0.02, 0.03, 0.05, 0.38 if not down else 0.55))
 		draw_arc(c, r, 0, TAU, 48, Color(accent, 0.55 if down else 0.25), 2.0, true)
 		_draw_icon(b.icon, c, r * 0.36, Color(accent, 0.95) if down else Color(0.85, 0.93, 1.0, 0.6))

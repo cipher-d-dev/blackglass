@@ -26,6 +26,7 @@ var _respawn_at: Vector2
 
 
 func _ready() -> void:
+	GameSettings.load_settings()
 	if player == null:
 		push_error("Level: no player assigned.")
 		return

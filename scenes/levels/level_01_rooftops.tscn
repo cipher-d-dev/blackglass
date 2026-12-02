@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/levels/chase_director.gd" id="chase"]
 [ext_resource type="Script" path="res://scripts/cinematics/ending_sequence.gd" id="ending"]
 [ext_resource type="Script" path="res://scripts/environment/room_interior.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="pause"]
 [ext_resource type="Script" path="res://scripts/environment/glass_pane.gd" id="glass"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sentinel_drone.tscn" id="drone_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/chase_hunter.tscn" id="hunter_scene"]
@@ -932,9 +933,9 @@ unique_name_in_owner = true
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -260.0
+offset_left = -340.0
 offset_top = 26.0
-offset_right = -32.0
+offset_right = -104.0
 offset_bottom = 58.0
 grow_horizontal = 0
 theme_override_colors/font_color = Color(0.45, 0.9, 1, 1)
@@ -967,6 +968,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("touch")
+
+[node name="Pause" type="CanvasLayer" parent="." node_paths=PackedStringArray("level")]
+script = ExtResource("pause")
+level = NodePath("..")
 
 [node name="Debug" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("debug")

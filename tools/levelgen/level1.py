@@ -43,6 +43,7 @@ S = {k: w.ext_resource("Script", p, k) for k, p in {
     "chase": "res://scripts/levels/chase_director.gd",
     "ending": "res://scripts/cinematics/ending_sequence.gd",
     "room": "res://scripts/environment/room_interior.gd",
+    "pause": "res://scripts/ui/pause_menu.gd",
     "glass": "res://scripts/environment/glass_pane.gd",
 }.items()}
 drone_scene = w.ext_resource("PackedScene", "res://scenes/enemies/sentinel_drone.tscn", "drone_scene")
@@ -290,7 +291,7 @@ w.node("Best", "Label", "HUD", unique_name_in_owner=True, offset_left=34.0, offs
        offset_bottom=82.0, theme_override_colors__font_color="Color(0.5, 0.62, 0.72, 1)",
        theme_override_fonts__font=font_md, theme_override_font_sizes__font_size=15, text="BEST")
 w.node("Shards", "Label", "HUD", unique_name_in_owner=True, anchors_preset=1, anchor_left=1.0, anchor_right=1.0,
-       offset_left=-260.0, offset_top=26.0, offset_right=-32.0, offset_bottom=58.0, grow_horizontal=0,
+       offset_left=-340.0, offset_top=26.0, offset_right=-104.0, offset_bottom=58.0, grow_horizontal=0,
        theme_override_colors__font_color="Color(0.45, 0.9, 1, 1)", theme_override_fonts__font=font_sb,
        theme_override_font_sizes__font_size=22, text="DATA  0 / 0", horizontal_alignment=2)
 w.node("Message", "Label", "HUD", unique_name_in_owner=True, anchors_preset=5, anchor_left=0.5, anchor_right=0.5,
@@ -299,6 +300,7 @@ w.node("Message", "Label", "HUD", unique_name_in_owner=True, anchors_preset=5, a
        theme_override_font_sizes__font_size=34, horizontal_alignment=1)
 w.node("Touch", "Control", "HUD", layout_mode=3, anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0,
        grow_horizontal=2, grow_vertical=2, mouse_filter=2, script=S["touch"])
+w.node("Pause", "CanvasLayer", ".", node_paths=["level"], script=S["pause"], level='NodePath("..")')
 w.node("Debug", "CanvasLayer", ".", node_paths=["player"], script=S["debug"], player='NodePath("../Player")',
        start_visible=False)
 
