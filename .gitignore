@@ -33,3 +33,7 @@ desktop.ini
 *.swp
 .vscode/
 .idea/
+
+# Python caches (level generators)
+__pycache__/
+*.pyc
