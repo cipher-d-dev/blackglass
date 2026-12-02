@@ -169,9 +169,15 @@ func _physics_process(delta: float) -> void:
 		p.reposition(to_global(Vector2(retry_offset.x * float(direction), retry_offset.y)))
 
 
+var _clock: float = 0.0
+
+
 func _process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	_clock += delta
+	if _clock >= 1.0 / 20.0 and (Engine.is_editor_hint() or OnScreen.check(self, 500.0)):
+		_clock = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:

@@ -31,7 +31,8 @@ func _process(delta: float) -> void:
 		_burst += delta
 		if _burst > 0.45:
 			queue_free()
-	queue_redraw()
+	if _taken or Engine.is_editor_hint() or OnScreen.check(self, 200.0):
+		queue_redraw()
 
 
 func _on_body_entered(body: Node2D) -> void:

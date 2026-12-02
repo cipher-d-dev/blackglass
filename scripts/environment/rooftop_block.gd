@@ -61,7 +61,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if animate and _anim != null and (festival_banner or warning_light or wall_run_panel):
 		_time += delta
-		_anim.queue_redraw()
+		if Engine.is_editor_hint() or OnScreen.check(self, 300.0, size):
+			_anim.queue_redraw()
 
 
 func _draw() -> void:
@@ -136,7 +137,7 @@ func _draw_facade(rng: RandomNumberGenerator, w: float, h: float) -> void:
 			var col := rng.randf_range(34.0, 46.0)
 			var x := col * 0.5
 			while x < w:
-				draw_line(Vector2(x, 20), Vector2(x, depth), Color(line, 0.28), 1.0)
+				_vline(x, 20, depth, Color(line, 0.28), 1.0)
 				x += col
 			var y := 30.0
 			while y < depth:
@@ -159,49 +160,56 @@ func _draw_facade(rng: RandomNumberGenerator, w: float, h: float) -> void:
 					var win := Rect2(x, y, cw - 22, 22)
 					var lit := rng.randf() < 0.05
 					draw_rect(win, Color(lit_warm, 0.1 * a) if lit else Color(0.0, 0.0, 0.0, 0.2 * a))
-					draw_line(Vector2(win.position.x - 2, win.end.y + 2), Vector2(win.end.x + 2, win.end.y + 2), Color(line, 0.35 * a), 2.0)
+					_hline(win.position.x - 2, win.end.x + 2, win.end.y + 2, Color(line, 0.35 * a), 2.0)
 					if lit and rng.randf() < 0.5:  # Blinds.
 						for k in 3:
-							draw_line(Vector2(win.position.x, win.position.y + 6 + k * 8), Vector2(win.end.x, win.position.y + 6 + k * 8), Color(0, 0, 0, 0.25 * a), 1.0)
+							_hline(win.position.x, win.end.x, win.position.y + 6 + k * 8, Color(0, 0, 0, 0.25 * a), 1.0)
 					x += cw
 				y += 58.0
 		_: # Industrial: ribbed panels, pipes with brackets, a service ladder, vents.
 			var y := 24.0
 			while y < depth:
-				draw_line(Vector2(0, y), Vector2(w, y), Color(line, 0.12 * fadeout.call(y)), 1.0)
+				_hline(0, w, y, Color(line, 0.12 * fadeout.call(y)), 1.0)
 				y += 16.0
 			for k in rng.randi_range(1, 3):
 				var px := rng.randf_range(20.0, w - 30.0)
 				draw_rect(Rect2(px, 16, 7, depth - 16), Color(body_color.lightened(0.03), 0.9))
-				draw_line(Vector2(px + 1, 16), Vector2(px + 1, depth), Color(line, 0.35), 1.0)
+				_vline(px + 1, 16, depth, Color(line, 0.35), 1.0)
 				var by := 60.0
 				while by < depth:
 					draw_rect(Rect2(px - 3, by, 13, 4), body_color.lightened(0.05))
 					by += 120.0
 			var lx := rng.randf_range(w * 0.6, w - 40.0)
-			draw_line(Vector2(lx, 20), Vector2(lx, depth * 0.7), Color(line, 0.3), 1.5)
-			draw_line(Vector2(lx + 16, 20), Vector2(lx + 16, depth * 0.7), Color(line, 0.3), 1.5)
+			_vline(lx, 20, depth * 0.7, Color(line, 0.3), 1.5)
+			_vline(lx + 16, 20, depth * 0.7, Color(line, 0.3), 1.5)
 			var ry := 30.0
 			while ry < depth * 0.7:
-				draw_line(Vector2(lx, ry), Vector2(lx + 16, ry), Color(line, 0.25), 1.0)
+				_hline(lx, lx + 16, ry, Color(line, 0.25), 1.0)
 				ry += 12.0
 			for k in rng.randi_range(1, 3):
 				var vr := Rect2(rng.randf_range(20, w - 60), rng.randf_range(40, minf(300.0, depth - 40)), 34, 22)
 				draw_rect(vr, Color(0, 0, 0, 0.3))
 				for g in 4:
-					draw_line(vr.position + Vector2(3, 4 + g * 5), vr.position + Vector2(31, 4 + g * 5), Color(line, 0.3), 1.0)
+					_hline(vr.position.x + 3, vr.position.x + 31, vr.position.y + 4 + g * 5, Color(line, 0.3), 1.0)
 	# Facade-mounted AC units near the top on wide buildings.
 	if w > 260.0:
 		for k in rng.randi_range(0, 2):
 			var u := Rect2(rng.randf_range(20, w - 60), rng.randf_range(60, 160), 36, 24)
 			draw_rect(u, body_color.lightened(0.025))
-			draw_arc(u.get_center(), 8.0, 0, TAU, 14, Color(line, 0.35), 1.0)
-			draw_line(Vector2(u.position.x + 4, u.end.y), Vector2(u.position.x + 4, u.end.y + 10), Color(line, 0.25), 1.0)
+			_vline(u.position.x + 4, u.end.y, u.end.y + 10, Color(line, 0.25), 1.0)
 	# Grime: faint vertical streaks under the cornice.
 	for k in int(w / 70.0):
 		var gx := rng.randf_range(0, w)
-		draw_line(Vector2(gx, 20), Vector2(gx, rng.randf_range(60, 180)), Color(0, 0, 0, 0.12), rng.randf_range(2, 6))
+		_vline(gx, 20, rng.randf_range(60, 180), Color(0, 0, 0, 0.12), rng.randf_range(2, 6))
 
+
+
+func _hline(x0: float, x1: float, y: float, c: Color, width: float) -> void:
+	draw_rect(Rect2(x0, y - width * 0.5, x1 - x0, width), c)
+
+
+func _vline(x: float, y0: float, y1: float, c: Color, width: float) -> void:
+	draw_rect(Rect2(x - width * 0.5, y0, width, y1 - y0), c)
 
 func _draw_props(rng: RandomNumberGenerator, w: float) -> void:
 	var x := rng.randf_range(20.0, 60.0)

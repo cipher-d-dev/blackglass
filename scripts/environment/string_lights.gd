@@ -19,11 +19,15 @@ extends Node2D
 const COLORS: Array[Color] = [Color(1.0, 0.78, 0.4), Color(0.45, 0.88, 1.0), Color(1.0, 0.6, 0.35)]
 
 var _time: float = 0.0
+var _clock: float = 0.0
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	_clock += delta
+	if _clock >= 0.1 and (Engine.is_editor_hint() or OnScreen.check(self, 700.0)):
+		_clock = 0.0
+		queue_redraw()
 
 
 func _point(t: float) -> Vector2:

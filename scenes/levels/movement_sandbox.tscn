@@ -51,7 +51,7 @@ horizon_y = 0.76
 z_index = -5
 scroll_scale = Vector2(0.08, 0.05)
 repeat_size = Vector2(1800, 0)
-repeat_times = 3
+repeat_times = 1
 
 [node name="FarCity" type="Node2D" parent="FarParallax"]
 script = ExtResource("skyline")
@@ -77,7 +77,7 @@ sign_chance = 0.0
 z_index = -5
 scroll_scale = Vector2(0.2, 0.1)
 repeat_size = Vector2(1800, 0)
-repeat_times = 3
+repeat_times = 1
 
 [node name="MidCity" type="Node2D" parent="MidParallax"]
 script = ExtResource("skyline")
@@ -101,7 +101,7 @@ sign_chance = 0.14
 z_index = -5
 scroll_scale = Vector2(0.4, 0.2)
 repeat_size = Vector2(1800, 0)
-repeat_times = 3
+repeat_times = 1
 
 [node name="NearCity" type="Node2D" parent="NearParallax"]
 script = ExtResource("skyline")

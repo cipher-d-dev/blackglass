@@ -202,7 +202,7 @@ layers = [
         fog_height=260.0, window_size=(4, 3), window_spacing=(10, 12), lit_ratio=0.05, sign_chance=0.25)),
 ]
 for name, (sx, sy), base, props in layers:
-    w.node(f"{name}Parallax", "Parallax2D", ".", z_index=-5, scroll_scale=(sx, sy), repeat_size=(1800, 0), repeat_times=3)
+    w.node(f"{name}Parallax", "Parallax2D", ".", z_index=-5, scroll_scale=(sx, sy), repeat_size=(1800, 0), repeat_times=1)
     w.node(f"{name}City", "Node2D", f"{name}Parallax", script=S["skyline"], width=1800.0, base_y=float(base), **props)
 
 # Distant patrol drones (decoration only until Phase 4).

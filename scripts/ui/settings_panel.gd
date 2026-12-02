@@ -7,6 +7,8 @@ signal closed
 
 var _scheme_button: Button
 var _shake_button: Button
+var _gfx_button: Button
+var _fps_button: Button
 
 
 func _ready() -> void:
@@ -35,6 +37,19 @@ func _ready() -> void:
 		GameSettings.screen_shake = not GameSettings.screen_shake
 		_refresh())
 	v.add_child(UIKit.row("Screen shake", _shake_button))
+	_gfx_button = Button.new()
+	_gfx_button.custom_minimum_size = Vector2(260, 56)
+	_gfx_button.pressed.connect(func() -> void:
+		GameSettings.graphics = "quality" if GameSettings.graphics == "performance" else "performance"
+		GameSettings.apply()
+		_refresh())
+	v.add_child(UIKit.row("Graphics", _gfx_button))
+	_fps_button = Button.new()
+	_fps_button.custom_minimum_size = Vector2(260, 56)
+	_fps_button.pressed.connect(func() -> void:
+		GameSettings.show_fps = not GameSettings.show_fps
+		_refresh())
+	v.add_child(UIKit.row("Show FPS", _fps_button))
 	var back := UIKit.button("BACK", _close, 260)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(back)
@@ -54,6 +69,8 @@ func _toggle_scheme() -> void:
 func _refresh() -> void:
 	_scheme_button.text = "SWIPE" if GameSettings.control_scheme == "swipe" else "BUTTONS"
 	_shake_button.text = "ON" if GameSettings.screen_shake else "OFF"
+	_gfx_button.text = "PERFORMANCE" if GameSettings.graphics == "performance" else "QUALITY"
+	_fps_button.text = "ON" if GameSettings.show_fps else "OFF"
 
 
 func _close() -> void:

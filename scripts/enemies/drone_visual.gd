@@ -34,7 +34,8 @@ var _time: float = 0.0
 func _process(delta: float) -> void:
 	if animate:
 		_time += delta
-		queue_redraw()
+		if Engine.is_editor_hint() or OnScreen.check(self, 700.0):
+			queue_redraw()
 
 
 func _draw() -> void:

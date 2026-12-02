@@ -86,7 +86,7 @@ layers = [
         fog_height="260.0", window_size="Vector2(4, 3)", window_spacing="Vector2(10, 12)", lit_ratio="0.05", sign_chance="0.25")),
 ]
 for name, (sx, sy), base, props in layers:
-    w(f'[node name="{name}Parallax" type="Parallax2D" parent="."]\nz_index = -5\nscroll_scale = Vector2({sx}, {sy})\nrepeat_size = Vector2(1800, 0)\nrepeat_times = 3\n')
+    w(f'[node name="{name}Parallax" type="Parallax2D" parent="."]\nz_index = -5\nscroll_scale = Vector2({sx}, {sy})\nrepeat_size = Vector2(1800, 0)\nrepeat_times = 1\n')
     w(f'[node name="{name}City" type="Node2D" parent="{name}Parallax"]\nscript = ExtResource("skyline")\nwidth = 1800.0\nbase_y = {base}.0')
     for k, v in props.items():
         w(f'{k} = {v}')

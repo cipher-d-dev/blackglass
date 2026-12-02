@@ -201,14 +201,27 @@ func _draw() -> void:
 	# Far limbs sit behind the body and get no rim (they're in shadow).
 	_draw_limbs(j, "far", Color(rim_cool, rim_cool.a * 0.45), rim_cool_offset)
 	_draw_limbs(j, "far", far_color, Vector2.ZERO)
-	# Rim passes: draw the near silhouette offset in rim colours, then the body on top.
-	_draw_body(j, rim_warm, rim_warm_offset)
+	# Rim passes: the near silhouette offset in rim colours, then the body on
+	# top. The warm rim only traces the torso and head (fewer draw calls).
+	_draw_torso_rim(j, rim_warm, rim_warm_offset)
 	_draw_body(j, rim_cool, rim_cool_offset)
 	_draw_body(j, body_color, Vector2.ZERO)
 	if coat_color.a > 0.0:
 		_draw_coat(j)
 	if show_device:
 		_draw_device(j)
+
+
+func _draw_torso_rim(j: Dictionary, c: Color, o: Vector2) -> void:
+	var td: Vector2 = j.torso_dir
+	var side := Vector2(-td.y, td.x)
+	var hip: Vector2 = j.hip + o
+	var neck: Vector2 = j.neck + o
+	draw_colored_polygon(PackedVector2Array([
+		hip + side * 5.0, hip - side * 5.5,
+		neck - td * 6.0 - side * 7.5, neck - side * 4.0,
+		neck + side * 4.0, neck - td * 6.0 + side * 7.0]), c)
+	draw_circle(j.head + o, head_radius, c)
 
 
 func _draw_body(j: Dictionary, c: Color, o: Vector2) -> void:

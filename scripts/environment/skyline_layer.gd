@@ -54,26 +54,77 @@ extends Node2D
 @export var beacon_color: Color = Color(1.0, 0.22, 0.15, 1.0):
 	set(v): beacon_color = v; queue_redraw()
 @export var animate: bool = true
+## At runtime, render the static buildings once into a texture and draw
+## that instead (thousands of shapes -> one quad). Big win on phones.
+@export var bake: bool = true
 
 var _buildings: Array[Dictionary] = []
 var _time: float = 0.0
+var _static_only: bool = false   # used by the bake copy
+var _baked: Texture2D
+var _baked_offset: Vector2
+var _light_clock: float = 0.0
+const BAKE_MARGIN := 200.0
+const LIGHT_FPS := 12.0
 ## Signs and beacons animate; everything else is static. They are drawn by
 ## this child so the (expensive) static layer is only drawn once and cached.
 var _lights: Node2D
 
 
 func _ready() -> void:
-	_lights = Node2D.new()
-	_lights.name = "Lights"
-	_lights.draw.connect(_draw_lights)
-	add_child(_lights, false, Node.INTERNAL_MODE_FRONT)
+	if not _static_only:
+		_lights = Node2D.new()
+		_lights.name = "Lights"
+		_lights.draw.connect(_draw_lights)
+		add_child(_lights, false, Node.INTERNAL_MODE_FRONT)
 	_regenerate()
+	if bake and not _static_only and not Engine.is_editor_hint() and DisplayServer.get_name() != "headless":
+		_bake.call_deferred()
+
+
+func _bake() -> void:
+	var top := base_y - height_range.y - 260.0
+	var vp_size := Vector2i(int(width + BAKE_MARGIN * 2.0), int(base_y + 4.0 - top))
+	if vp_size.x > 8192 or vp_size.y > 8192 or vp_size.y <= 0:
+		return
+	var vp := SubViewport.new()
+	vp.size = vp_size
+	vp.transparent_bg = true
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var copy := SkylineLayer.new()
+	copy._static_only = true
+	copy.bake = false
+	copy.animate = false
+	for prop in ["seed_value", "width", "base_y", "height_range", "width_range", "gap_range", "body_color", "rim_color",
+			"window_cool", "window_warm", "fog_color", "fog_height", "window_size", "window_spacing", "lit_ratio",
+			"warm_ratio", "crown_chance", "sign_chance", "sign_color", "beacon_color"]:
+		copy.set(prop, get(prop))
+	copy.position = Vector2(BAKE_MARGIN, -top)
+	vp.add_child(copy)
+	add_child(vp, false, Node.INTERNAL_MODE_BACK)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	if img == null or img.is_empty():
+		return  # Keep drawing live (e.g. no GPU).
+	_baked = ImageTexture.create_from_image(img)
+	_baked_offset = Vector2(-BAKE_MARGIN, top)
+	# The bake holds alpha-premultiplied colour; draw it that way.
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	material = mat
+	queue_redraw()
 
 
 func _process(delta: float) -> void:
 	if animate and _lights != null:
 		_time += delta
-		_lights.queue_redraw()
+		_light_clock += delta
+		if _light_clock >= 1.0 / LIGHT_FPS:  # Blinks don't need 60 fps.
+			_light_clock = 0.0
+			_lights.queue_redraw()
 
 
 func _regenerate() -> void:
@@ -161,6 +212,11 @@ func _regenerate() -> void:
 
 
 func _draw() -> void:
+	if _baked != null:
+		draw_texture(_baked, _baked_offset)
+		if fog_color.a > 0.0:
+			draw_rect(Rect2(-50, base_y + 3.0, width + 100, 2000), Color(fog_color.r * fog_color.a, fog_color.g * fog_color.a, fog_color.b * fog_color.a, fog_color.a))
+		return
 	for i in _buildings.size():
 		var b: Dictionary = _buildings[i]
 		var r: Rect2 = b.rect

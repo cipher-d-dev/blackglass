@@ -31,12 +31,16 @@ extends Node2D
 	set(v): seed_value = v; queue_redraw()
 
 var _time: float = 0.0
+var _clock: float = 0.0
 
 
 func _process(delta: float) -> void:
 	if animate:
 		_time += delta
-		queue_redraw()
+		_clock += delta
+		if _clock >= 1.0 / 15.0:  # Smoke and searchlights move slowly.
+			_clock = 0.0
+			queue_redraw()
 
 
 func _draw() -> void:
@@ -50,12 +54,12 @@ func _draw() -> void:
 
 	# Emergency glow: stacked soft ellipses rising from the horizon.
 	var gx := w * glow_center_x
-	for i in 14:
-		var t := float(i) / 13.0
+	for i in 6:
+		var t := float(i) / 5.0
 		var rx := lerpf(w * 0.55, w * 0.06, t)
 		var ry := lerpf(h * 0.42, h * 0.04, t)
 		var c := glow_color
-		c.a = glow_color.a * 0.16 * (0.4 + t)
+		c.a = glow_color.a * 0.3 * (0.4 + t)
 		_ellipse(Vector2(gx, hy), Vector2(rx, ry), c)
 
 	# Smoke plumes: chains of soft puffs drifting with the wind.
@@ -64,7 +68,7 @@ func _draw() -> void:
 	for p in 3:
 		var base := Vector2(gx + rng.randf_range(-w * 0.12, w * 0.12), hy)
 		var drift := rng.randf_range(0.25, 0.55)
-		var puffs := 22
+		var puffs := 12
 		for i in puffs:
 			var t := float(i) / float(puffs - 1)
 			var y := base.y - t * h * rng.randf_range(0.55, 0.7)

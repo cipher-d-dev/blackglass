@@ -18,9 +18,15 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 
+var _clock: float = 0.0
+
+
 func _process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	_clock += delta
+	if _clock >= 0.1 and (Engine.is_editor_hint() or OnScreen.check(self, 300.0)):
+		_clock = 0.0
+		queue_redraw()
 
 
 func _on_body_entered(body: Node2D) -> void:

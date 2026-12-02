@@ -10,11 +10,15 @@ extends Node2D
 @export var seed_value: int = 3
 
 var _time: float = 0.0
+var _clock: float = 0.0
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	_clock += delta
+	if _clock >= 1.0 / 15.0 and (Engine.is_editor_hint() or OnScreen.check(self, 600.0)):
+		_clock = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:

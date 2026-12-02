@@ -23,11 +23,15 @@ const FONT := preload("res://assets/fonts/chakra_petch/ChakraPetch-Bold.ttf")
 	set(v): show_silhouette = v; queue_redraw()
 
 var _time: float = 0.0
+var _clock: float = 0.0
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	_clock += delta
+	if _clock >= 1.0 / 15.0 and (Engine.is_editor_hint() or OnScreen.check(self, 500.0)):
+		_clock = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:

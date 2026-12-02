@@ -50,9 +50,22 @@ func _ready() -> void:
 	add_child(_trick_label)
 
 
+var _fps_label: Label
+
 func _process(_delta: float) -> void:
 	if level != null:
 		_time_label.text = _fmt(level.run_time)
+	if GameSettings.show_fps:
+		if _fps_label == null:
+			_fps_label = Label.new()
+			_fps_label.position = Vector2(36, 120)
+			_fps_label.add_theme_font_size_override(&"font_size", 16)
+			_fps_label.add_theme_color_override(&"font_color", Color(0.7, 1.0, 0.75))
+			add_child(_fps_label)
+		_fps_label.visible = true
+		_fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+	elif _fps_label != null:
+		_fps_label.visible = false
 
 
 func _on_finished(t: float) -> void:
