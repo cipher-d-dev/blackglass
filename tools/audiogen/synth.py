@@ -234,7 +234,12 @@ def make_ambience():
 
 
 # ---------------------------------------------------------------- music
-BPM = 96
+# Driving sci-fi action, 132 BPM, D minor. Two stems that *layer* (the audio
+# system keeps the base playing and raises the danger stem on top), so:
+#   music_calm    = base: kick, bassline, hats, pumping chord stabs
+#   music_intense = danger-only: claps, arpeggios, tom fills (added when drones
+#                   lock on or the chase starts) -- never repeats the base.
+BPM = 132
 BEAT = 60 / BPM
 BARS = 16
 LEN = BARS * 4 * BEAT
@@ -256,48 +261,96 @@ def place(buf, start_s, sig):
     buf[s:e] += sig[: e - s]
 
 
+def kick_hit(d=0.26):
+    return mix(sweep(150, 45, d) * env(d, 0.001, 0.06),
+               lowpass(noise(0.02), 1200) * env(0.02, 0.0005, 0.006) * 0.6)
+
+
+def clap_hit(d=0.22):
+    """A layered clap: three short noise bursts at small offsets, each padded
+    to the full length before summing so the copies line up cleanly."""
+    body = highpass(noise(d), 1400)
+    n = int(d * SR)
+    layers = []
+    for off in (0.0, 0.008, 0.016):
+        o = int(off * SR)
+        layer = pad_to(body[o:], n) * env(d, 0.001, 0.03 + off)
+        layers.append(layer)
+    return mix(*layers) * 0.5
+
+
+def pump_env(n, bar_s):
+    """Sidechain-style ducking that dips on every beat, for the 'pumping' feel."""
+    t = np.arange(n) / SR
+    phase = (t % BEAT) / BEAT
+    return 0.35 + 0.65 * (1 - np.exp(-4.0 * phase))
+
+
 def make_music():
     n = int(LEN * SR)
-    pad = np.zeros(n)
+    kick = np.zeros(n)
     bass = np.zeros(n)
+    hats = np.zeros(n)
+    stabs = np.zeros(n)
+    claps = np.zeros(n)
     arp = np.zeros(n)
-    drums = np.zeros(n)
+    toms = np.zeros(n)
     bar = 4 * BEAT
     for b in range(BARS):
         chord = CHORDS[(b // 2) % len(CHORDS)]
         t0 = b * bar
-        # Pad: detuned saws, slow attack, filtered.
-        if b % 2 == 0:
-            p = sum(tone(note_freq(m), bar * 2, "saw", d) for m in chord for d in (-0.004, 0.004))
-            p = lowpass(p, 1400) * env(bar * 2, 0.6, None, 1.2)
-            place(pad, t0, p * 0.06)
-        # Bass: pulsing eighths on the root with a ducking envelope.
+        # --- BASE ---
+        # Kick: four-on-the-floor, driving.
+        for beat in range(4):
+            place(kick, t0 + beat * BEAT, kick_hit() * 0.7)
+        # Bass: sixteenth root pattern, syncopated accents.
         root = note_freq(chord[0] - 12)
+        bass_gain = [0.34, 0.0, 0.22, 0.26, 0.0, 0.24, 0.30, 0.0,
+                     0.34, 0.0, 0.22, 0.26, 0.24, 0.0, 0.28, 0.20]
+        for k in range(16):
+            if bass_gain[k] <= 0:
+                continue
+            d = BEAT / 4
+            sig = lowpass(tone(root, d * 1.1, "saw"), 520) * env(d * 1.1, 0.003, 0.05)
+            place(bass, t0 + k * (BEAT / 4), sig * bass_gain[k])
+        # Hats: closed on every eighth, accented offbeats; an open hat each bar.
         for k in range(8):
-            d = BEAT / 2
-            sig = lowpass(tone(root, d, "saw"), 500) * env(d, 0.004, 0.09)
-            place(bass, t0 + k * d, sig * (0.32 if k % 2 == 0 else 0.22))
-        # Arp: sixteenth plucks through chord tones, an octave up.
-        seq = [chord[0], chord[1], chord[2], chord[1] + 12, chord[2], chord[1], chord[0] + 12, chord[2]]
+            d = 0.04
+            hat = highpass(noise(d), 7500) * env(d, 0.001, 0.008)
+            place(hats, t0 + k * (BEAT / 2), hat * (0.16 if k % 2 else 0.09))
+        oh = highpass(noise(0.14), 6500) * env(0.14, 0.001, 0.05)
+        place(hats, t0 + 3.5 * BEAT, oh * 0.12)
+        # Pumping stabs: short detuned saw chords on the offbeats, ducked.
+        for beat in range(4):
+            d = BEAT * 0.45
+            s = sum(tone(note_freq(m), d, "saw", det)
+                    for m in chord for det in (-0.006, 0.006))
+            s = lowpass(s, 2200) * env(d, 0.004, 0.06)
+            place(stabs, t0 + beat * BEAT + BEAT / 2, s * 0.045)
+        # --- DANGER ---
+        # Claps on the backbeat (beats 2 and 4).
+        for beat in (1, 3):
+            place(claps, t0 + beat * BEAT, clap_hit() * 0.5)
+        # Arpeggio: bright sixteenth run through chord tones, two octaves up.
+        seq = [chord[0], chord[1], chord[2], chord[1] + 12,
+               chord[2], chord[2] + 12, chord[1] + 12, chord[0] + 12]
         for k in range(16):
             d = BEAT / 4
-            m = seq[k % len(seq)] + 12
-            sig = lowpass(tone(note_freq(m), d * 1.6, "square"), 2600) * env(d * 1.6, 0.002, 0.05)
-            place(arp, t0 + k * d, sig * 0.05)
-        # Drums (intensity layer).
-        for beat in range(4):
-            tb = t0 + beat * BEAT
-            if beat in (0, 2):
-                kick = sweep(120, 42, 0.25) * env(0.25, 0.001, 0.07)
-                place(drums, tb, kick * 0.55)
-            if beat in (1, 3):
-                snare = mix(highpass(noise(0.2), 1500) * env(0.2, 0.001, 0.05), tone(190, 0.1) * env(0.1, 0.001, 0.03) * 0.5)
-                place(drums, tb, snare * 0.3)
-            for h in range(2):
-                hat = highpass(noise(0.05), 7000) * env(0.05, 0.001, 0.01)
-                place(drums, tb + h * BEAT / 2, hat * (0.12 if h else 0.07))
-    calm = reverb(mix(pad, bass, arp * 0.7), 2.2, 0.3)[:n]
-    intense = reverb(mix(drums, arp * 0.9, lowpass(bass, 300) * 0.6), 1.0, 0.18)[:n]
+            m = seq[k % len(seq)] + 24
+            sig = lowpass(tone(note_freq(m), d * 1.4, "square"), 4200) * env(d * 1.4, 0.001, 0.04)
+            place(arp, t0 + k * d, sig * 0.055)
+        # Tom fill at the end of every four-bar phrase.
+        if b % 4 == 3:
+            for i, pitch in enumerate((150, 130, 110, 92, 150, 130, 110, 92)):
+                d = BEAT / 4
+                tm = mix(tone(pitch, d, "sine") * env(d, 0.002, 0.05),
+                         lowpass(noise(0.03), 1800) * env(0.03, 0.001, 0.01) * 0.4)
+                place(toms, t0 + 2 * BEAT + i * (BEAT / 4), tm * 0.4)
+    pump = pump_env(n, bar)
+    base = mix(kick, bass, hats, stabs * pump)
+    danger = mix(claps, arp * pump, toms)
+    calm = reverb(base, 0.6, 0.12)[:n]
+    intense = reverb(danger, 0.9, 0.16)[:n]
     for name, layer in (("music_calm", calm), ("music_intense", intense)):
         x = int(0.01 * SR)
         layer[:x] *= np.linspace(0, 1, x)
