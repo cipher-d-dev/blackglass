@@ -296,7 +296,7 @@ w.node("Best", "Label", "HUD", unique_name_in_owner=True, offset_left=34.0, offs
        offset_bottom=82.0, theme_override_colors__font_color="Color(0.5, 0.62, 0.72, 1)",
        theme_override_fonts__font=font_md, theme_override_font_sizes__font_size=15, text="BEST")
 w.node("Shards", "Label", "HUD", unique_name_in_owner=True, anchors_preset=1, anchor_left=1.0, anchor_right=1.0,
-       offset_left=-340.0, offset_top=26.0, offset_right=-104.0, offset_bottom=58.0, grow_horizontal=0,
+       offset_left=-360.0, offset_top=26.0, offset_right=-124.0, offset_bottom=58.0, grow_horizontal=0,
        theme_override_colors__font_color="Color(0.45, 0.9, 1, 1)", theme_override_fonts__font=font_sb,
        theme_override_font_sizes__font_size=22, text="DATA  0 / 0", horizontal_alignment=2)
 w.node("Message", "Label", "HUD", unique_name_in_owner=True, anchors_preset=5, anchor_left=0.5, anchor_right=0.5,
