@@ -5,6 +5,7 @@ extends Node2D
 
 signal run_finished(time: float)
 signal shards_changed(collected: int, total: int)
+signal player_respawned
 
 @export var player: PlayerController
 @export var camera: FollowCamera
@@ -27,6 +28,8 @@ func _ready() -> void:
 	player.respawn(_respawn_at)
 	if camera != null:
 		camera.snap()
+	if player.health != null:
+		player.health.died.connect(_on_player_died)
 	for cp in find_children("*", "Checkpoint", true, false):
 		(cp as Checkpoint).activated.connect(_on_checkpoint)
 	for sh in find_children("*", "DataShard", true, false):
@@ -41,9 +44,22 @@ func _physics_process(delta: float) -> void:
 	if running:
 		run_time += delta
 	if player.global_position.y > kill_y:
-		player.respawn(_respawn_at)
-		if camera != null:
-			camera.snap()
+		respawn_player()
+
+
+func respawn_player() -> void:
+	player.respawn(_respawn_at)
+	if camera != null:
+		camera.snap()
+	player_respawned.emit()
+
+
+func _on_player_died() -> void:
+	# Short beat so the hit reads, then back to the checkpoint.
+	player.input_enabled = false
+	await get_tree().create_timer(0.6).timeout
+	player.input_enabled = true
+	respawn_player()
 
 
 func _on_checkpoint(cp: Checkpoint) -> void:

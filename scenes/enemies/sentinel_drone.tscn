@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sentinel_drone.gd" id="1_drone"]
+[ext_resource type="Script" path="res://scripts/enemies/drone_visual.gd" id="2_visual"]
+
+[node name="SentinelDrone" type="Node2D"]
+script = ExtResource("1_drone")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("2_visual")
+beam_angle = 0.0
+beam_length = 460.0
+beam_spread = 16.0
+beam_alpha = 0.13
+auto_sweep = false

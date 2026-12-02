@@ -4,6 +4,8 @@
 [ext_resource type="Resource" path="res://resources/player/default_movement.tres" id="2_tuning"]
 [ext_resource type="Script" path="res://scripts/player/runner_rig.gd" id="3_rig"]
 [ext_resource type="Script" path="res://scripts/player/player_animator.gd" id="4_anim"]
+[ext_resource type="Script" path="res://scripts/combat/health.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/combat/pulse_ability.gd" id="6_pulse"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(26, 82)
@@ -28,3 +30,11 @@ pose_name = "idle"
 script = ExtResource("4_anim")
 player = NodePath("..")
 rig = NodePath("../Rig")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="Pulse" type="Node2D" parent="."]
+position = Vector2(0, -46)
+z_index = 5
+script = ExtResource("6_pulse")

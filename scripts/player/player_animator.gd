@@ -89,6 +89,12 @@ func _process(delta: float) -> void:
 			target = RunnerRig.POSES["climb"]
 			rate = 25.0
 
+	if player.is_hurt_locked():
+		target = RunnerRig.POSES["fall"].duplicate()
+		target["torso"] = -25.0
+		target["head"] = -20.0
+		rate = 30.0
+
 	if _bump_time > 0.0:
 		_bump_time -= delta
 		target = target.duplicate()
@@ -136,6 +142,10 @@ func _process(delta: float) -> void:
 	_y_offset = lerpf(_y_offset, target_y, place_k)
 	_x_offset = lerpf(_x_offset, target_x, place_k)
 	rig.position = Vector2(_x_offset, _y_offset)
+
+	# Blink while invulnerable after a hit.
+	var blink := player.health != null and player.health.is_invulnerable() and int(Time.get_ticks_msec() / 70) % 2 == 0
+	rig.modulate.a = 0.35 if blink else 1.0
 
 	# Scarf streams with speed; speed lines only at sprint speed.
 	var wind := clampf(v.length() / player.tuning.max_run_speed, 0.0, 1.0)

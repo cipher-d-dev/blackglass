@@ -13,6 +13,7 @@ signal vaulted
 signal ledge_grabbed
 signal respawned
 signal head_bumped
+signal hurt(remaining_hp: int)
 
 enum State { GROUND, AIR, SLIDE, ROLL, WALL_RUN, WALL_SLIDE, VAULT, LEDGE_HANG, LEDGE_CLIMB }
 
@@ -24,6 +25,9 @@ const WORLD_MASK := 1
 @export var tuning: MovementTuning
 ## Disable to freeze the player (cinematics, pause menus).
 @export var input_enabled: bool = true
+## Knockback when hit: horizontal away from the source, and upward.
+@export var hurt_knockback: Vector2 = Vector2(340.0, 380.0)
+@export var hurt_control_lock: float = 0.28
 
 var state: State = State.AIR
 var facing: int = 1
@@ -52,6 +56,9 @@ var _approach_timer: float = 0.0
 var _climb_from: Vector2
 var _climb_to: Vector2
 var _short: bool = false
+var _hurt_lock: float = 0.0
+## Optional Health child; the player is unkillable without one.
+@onready var health: Health = get_node_or_null(^"Health") as Health
 
 @onready var _collision: CollisionShape2D = $Collision
 var _shape: RectangleShape2D
@@ -101,7 +108,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _read_input(delta: float) -> void:
-	if not input_enabled:
+	if not input_enabled or _hurt_lock > 0.0:
 		input_x = 0.0
 		_jump_held = false
 		return
@@ -129,6 +136,7 @@ func _tick_timers(delta: float) -> void:
 	_hard_land = maxf(_hard_land - delta, 0.0)
 	_ledge_cooldown = maxf(_ledge_cooldown - delta, 0.0)
 	_approach_timer = maxf(_approach_timer - delta, 0.0)
+	_hurt_lock = maxf(_hurt_lock - delta, 0.0)
 	if absf(velocity.x) > 1.0 and not is_on_wall():
 		_approach_speed = absf(velocity.x)
 		_approach_dir = int(signf(velocity.x))
@@ -454,12 +462,38 @@ func _land(impact: float) -> void:
 	landed.emit(impact)
 
 
+## Take a hit from something at `source`. Returns true if it landed.
+func take_hit(source: Vector2, amount: int = 1) -> bool:
+	if health == null or not health.damage(amount):
+		return false
+	var dir := signf(global_position.x - source.x)
+	if dir == 0.0:
+		dir = float(-facing)
+	velocity = Vector2(dir * hurt_knockback.x, -hurt_knockback.y)
+	_hurt_lock = hurt_control_lock
+	_jump_buffer = 0.0
+	_jump_cut_allowed = false
+	if _short and _can_stand():
+		_set_short(false)
+	_change_state(State.AIR)
+	hurt.emit(health.hp)
+	return true
+
+
+func is_hurt_locked() -> bool:
+	return _hurt_lock > 0.0
+
+
 func respawn(at: Vector2) -> void:
 	global_position = at
 	velocity = Vector2.ZERO
 	_wall_runs_used.clear()
 	_set_short(false)
+	_hurt_lock = 0.0
 	_change_state(State.AIR)
+	if health != null:
+		health.restore()
+		health.grant_invulnerability(1.0)
 	reset_physics_interpolation()
 	respawned.emit()
 
