@@ -59,7 +59,7 @@ extends Resource
 @export var vault_max_height: float = 58.0
 @export var vault_min_height: float = 14.0
 @export var vault_clearance: float = 14.0
-@export var ledge_grab_reach: float = 26.0
+@export var ledge_grab_reach: float = 36.0
 @export var ledge_climb_time: float = 0.24
 
 @export_group("Landing")

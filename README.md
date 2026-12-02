@@ -34,7 +34,7 @@ The first open takes a minute while Godot imports assets into `.godot/`. That fo
 | Move | A / D or ← / → | D-pad / left stick |
 | Up / down | W / S or ↑ / ↓ | D-pad / left stick |
 | Jump | Space or K | A |
-| Slide | Shift or L | B |
+| Slide (while running) | Shift, L, or S / ↓ | B |
 | Pulse | J or F | X |
 | Pause | Esc or P | Start |
 | Debug overlay | F3 | — |

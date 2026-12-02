@@ -112,7 +112,8 @@ func _read_input(delta: float) -> void:
 	_jump_held = Input.is_action_pressed(&"jump")
 	if Input.is_action_just_pressed(&"jump"):
 		_jump_buffer = tuning.jump_buffer_time
-	if Input.is_action_just_pressed(&"slide"):
+	# Slide: dedicated button, or down while running (what most players try first).
+	if Input.is_action_just_pressed(&"slide") or (Input.is_action_just_pressed(&"move_down") and absf(velocity.x) >= tuning.slide_min_entry_speed):
 		_slide_buffer = 0.12
 	if _wall_lock > 0.0 and int(input_x) == _wall_lock_dir:
 		input_x = 0.0  # Ignore steering back into the wall just jumped from.
@@ -216,6 +217,9 @@ func _state_roll(delta: float) -> void:
 	velocity.y += tuning.gravity * delta
 	if _jump_buffer > 0.0 and _can_stand():
 		_jump(&"ground")
+		return
+	if _slide_buffer > 0.0:
+		_start_slide()  # Roll straight into a slide.
 		return
 	if state_time >= tuning.roll_time and _can_stand():
 		_change_state(State.GROUND)
