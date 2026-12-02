@@ -18,6 +18,9 @@ const FONT := preload("res://assets/fonts/chakra_petch/ChakraPetch-Bold.ttf")
 @export var font_size: int = 22:
 	set(v): font_size = v; queue_redraw()
 @export var seed_value: int = 1
+## Draws a person silhouette on the left of the panel (wanted notices).
+@export var show_silhouette: bool = false:
+	set(v): show_silhouette = v; queue_redraw()
 
 var _time: float = 0.0
 
@@ -65,6 +68,15 @@ func _draw() -> void:
 		while y < panel.end.y:
 			draw_line(Vector2(panel.position.x, y), Vector2(panel.end.x, y), Color(0, 0, 0, 0.18), 1.0)
 			y += 4.0
+	var text_shift := 0.0
+	if show_silhouette and not glitch and mode != 2:
+		var sc := Vector2(panel.position.x + panel.size.y * 0.5 + 6.0, panel.get_center().y + 6.0)
+		var hh := panel.size.y * 0.32
+		draw_circle(sc + Vector2(0, -hh * 0.9), hh * 0.38, Color(ink, flick * 0.9))
+		draw_colored_polygon(PackedVector2Array([
+			sc + Vector2(-hh * 0.75, hh), sc + Vector2(-hh * 0.45, -hh * 0.35),
+			sc + Vector2(hh * 0.45, -hh * 0.35), sc + Vector2(hh * 0.75, hh)]), Color(ink, flick * 0.9))
+		text_shift = panel.size.y * 0.45
 	# Text, centred line by line.
 	var n := lines.size()
 	if n == 0:
@@ -74,7 +86,7 @@ func _draw() -> void:
 	for i in n:
 		var text := lines[i]
 		var w := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		var pos := Vector2(-w * 0.5, start_y + line_h * float(i))
+		var pos := Vector2(-w * 0.5 + text_shift, start_y + line_h * float(i))
 		var c := Color(ink, flick if not glitch else 0.0)
 		if glitch:
 			continue

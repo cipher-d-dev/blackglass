@@ -71,6 +71,26 @@ const POSES: Dictionary = {
 		"thigh_near": 150.0, "shin_near": 20.0, "thigh_far": 140.0, "shin_far": 12.0,
 		"arm_near": 120.0, "fore_near": 40.0, "arm_far": 110.0, "fore_far": 30.0,
 	},
+	"slumped": {
+		"torso": -38.0, "head": 25.0,
+		"thigh_near": 88.0, "shin_near": 20.0, "thigh_far": 80.0, "shin_far": 0.0,
+		"arm_near": 30.0, "fore_near": 110.0, "arm_far": -20.0, "fore_far": 10.0,
+	},
+	"reach": {
+		"torso": -30.0, "head": 10.0,
+		"thigh_near": 88.0, "shin_near": 20.0, "thigh_far": 80.0, "shin_far": 0.0,
+		"arm_near": 95.0, "fore_near": 100.0, "arm_far": -20.0, "fore_far": 10.0,
+	},
+	"kneel": {
+		"torso": 14.0, "head": 6.0,
+		"thigh_near": 92.0, "shin_near": 0.0, "thigh_far": 10.0, "shin_far": -88.0,
+		"arm_near": 70.0, "fore_near": 85.0, "arm_far": 20.0, "fore_far": 50.0,
+	},
+	"look_up": {
+		"torso": -8.0, "head": -40.0,
+		"thigh_near": 10.0, "shin_near": 0.0, "thigh_far": -8.0, "shin_far": -10.0,
+		"arm_near": 20.0, "fore_near": 60.0, "arm_far": -10.0, "fore_far": 20.0,
+	},
 	"land": {
 		"torso": 32.0, "head": -16.0,
 		"thigh_near": 86.0, "shin_near": -8.0, "thigh_far": 58.0, "shin_far": -34.0,
@@ -78,7 +98,7 @@ const POSES: Dictionary = {
 	},
 }
 
-@export_enum("idle", "run", "leap", "slide", "wall_run", "jump", "fall", "wall_slide", "hang", "climb", "vault", "tuck", "land") var pose_name: String = "leap":
+@export_enum("idle", "run", "leap", "slide", "wall_run", "jump", "fall", "wall_slide", "hang", "climb", "vault", "tuck", "land", "slumped", "reach", "kneel", "look_up") var pose_name: String = "leap":
 	set(v): pose_name = v; _pose = POSES.get(v, POSES["idle"]).duplicate(); queue_redraw()
 
 @export_group("Proportions")
@@ -103,6 +123,14 @@ const POSES: Dictionary = {
 @export var scarf_color: Color = Color(0.86, 0.92, 0.96)
 @export var device_color: Color = Color(0.4, 0.9, 1.0)
 @export var speed_lines: bool = false
+@export_group("Outfit")
+## Courier kit: scarf, sling bag, hood. Turn off to dress other characters.
+@export var show_scarf: bool = true
+@export var show_bag: bool = true
+@export var show_hood: bool = true
+@export var show_device: bool = true
+## Optional long coat panel (e.g. the engineer's directorate coat).
+@export var coat_color: Color = Color(0, 0, 0, 0)
 ## 0 = scarf hangs (standing still), 1 = streams behind at full speed.
 @export_range(0.0, 1.0) var scarf_wind: float = 1.0
 @export var animate: bool = true
@@ -168,7 +196,8 @@ func _draw() -> void:
 	var j := _joints()
 	if speed_lines:
 		_draw_speed_lines()
-	_draw_scarf(j)
+	if show_scarf:
+		_draw_scarf(j)
 	# Far limbs sit behind the body and get no rim (they're in shadow).
 	_draw_limbs(j, "far", Color(rim_cool, rim_cool.a * 0.45), rim_cool_offset)
 	_draw_limbs(j, "far", far_color, Vector2.ZERO)
@@ -176,7 +205,10 @@ func _draw() -> void:
 	_draw_body(j, rim_warm, rim_warm_offset)
 	_draw_body(j, rim_cool, rim_cool_offset)
 	_draw_body(j, body_color, Vector2.ZERO)
-	_draw_device(j)
+	if coat_color.a > 0.0:
+		_draw_coat(j)
+	if show_device:
+		_draw_device(j)
 
 
 func _draw_body(j: Dictionary, c: Color, o: Vector2) -> void:
@@ -192,17 +224,19 @@ func _draw_body(j: Dictionary, c: Color, o: Vector2) -> void:
 	draw_circle(hip, 6.0, c)
 	# Courier bag on the back, strap across the chest.
 	var back := -side if td.x >= 0.0 else side
-	var bag_c: Vector2 = hip + td * 15.0 + back * 7.5
-	_capsule(bag_c - td * 7.0, bag_c + td * 6.0, 6.5, 5.5, c)
-	draw_line(neck - td * 3.0 + back * 4.0, hip + td * 6.0 - back * 5.0, c, 2.0)
+	if show_bag:
+		var bag_c: Vector2 = hip + td * 15.0 + back * 7.5
+		_capsule(bag_c - td * 7.0, bag_c + td * 6.0, 6.5, 5.5, c)
+		draw_line(neck - td * 3.0 + back * 4.0, hip + td * 6.0 - back * 5.0, c, 2.0)
 	# Head with a hood peaked toward the back.
 	var head: Vector2 = j.head + o
 	draw_circle(head, head_radius, c)
-	draw_colored_polygon(PackedVector2Array([
-		head + back * head_radius * 0.3 - td * head_radius * 0.9,
-		head + back * (head_radius + 5.0) + td * 1.5,
-		head + td * head_radius * 0.95 + back * 1.0,
-		head - td * 2.0 - back * 2.0]), c)
+	if show_hood:
+		draw_colored_polygon(PackedVector2Array([
+			head + back * head_radius * 0.3 - td * head_radius * 0.9,
+			head + back * (head_radius + 5.0) + td * 1.5,
+			head + td * head_radius * 0.95 + back * 1.0,
+			head - td * 2.0 - back * 2.0]), c)
 	draw_line(neck, head, c, 7.0)
 	_draw_limbs(j, "near", c, o)
 
@@ -245,6 +279,17 @@ func _draw_scarf(j: Dictionary) -> void:
 	draw_colored_polygon(outline, scarf_color.darkened(0.25))
 	# Lit top edge of the scarf.
 	draw_polyline(left, scarf_color, 1.4)
+
+
+func _draw_coat(j: Dictionary) -> void:
+	# A long coat panel hanging from the shoulders past the hips.
+	var td: Vector2 = j.torso_dir
+	var side := Vector2(-td.y, td.x)
+	var top: Vector2 = j.neck - td * 4.0
+	var low: Vector2 = j.hip - td * 14.0
+	draw_colored_polygon(PackedVector2Array([
+		top + side * 6.0, top - side * 6.0, low - side * 9.0, low + side * 9.0]), coat_color)
+	draw_line(top + side * 6.0, low + side * 9.0, Color(coat_color.lightened(0.25), 0.8), 1.2)
 
 
 func _draw_device(j: Dictionary) -> void:

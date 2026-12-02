@@ -8,6 +8,9 @@ signal shards_changed(collected: int, total: int)
 signal player_respawned
 signal trick_done(trick_name: String, total: int)
 
+## Set by the opening sequence: play the run-in handoff when the level loads.
+static var play_intro: bool = false
+
 @export var player: PlayerController
 @export var camera: FollowCamera
 @export var spawn_point: Marker2D
@@ -37,6 +40,9 @@ func _ready() -> void:
 		trick_done.emit(n, tricks_performed))
 	for cp in find_children("*", "Checkpoint", true, false):
 		(cp as Checkpoint).activated.connect(_on_checkpoint)
+	if play_intro:
+		play_intro = false
+		_intro()
 	for sh in find_children("*", "DataShard", true, false):
 		shards_total += 1
 		(sh as DataShard).collected.connect(_on_shard)
@@ -69,6 +75,33 @@ func _on_player_died() -> void:
 
 func _on_checkpoint(cp: Checkpoint) -> void:
 	_respawn_at = cp.global_position
+
+
+## Opening handoff: Castro is already running when the level appears; the
+## letterbox slides away and control arrives mid-stride.
+func _intro() -> void:
+	running = false
+	player.input_enabled = false
+	player.scripted_input_x = 1.0
+	player.velocity.x = player.tuning.max_run_speed
+	var hud := get_node_or_null(^"HUD") as CanvasLayer
+	if hud != null:
+		hud.visible = false
+	var ui := CinematicUI.new()
+	ui.allow_skip = false
+	add_child(ui)
+	await ui.letterbox(true, 0.01)
+	await ui.wait(0.7)
+	ui.letterbox(false, 0.7)
+	ui.caption("ESCAPE THE DISTRICT", "", 1.4, Color(0.75, 0.92, 1.0))
+	await ui.wait(0.5)
+	player.input_enabled = true
+	player.scripted_input_x = 0.0
+	running = true
+	if hud != null:
+		hud.visible = true
+	await ui.wait(1.6)
+	ui.queue_free()
 
 
 func _on_shard(_s: DataShard) -> void:

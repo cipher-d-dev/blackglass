@@ -26,6 +26,8 @@ const WORLD_MASK := 1
 @export var tuning: MovementTuning
 ## Disable to freeze the player (cinematics, pause menus).
 @export var input_enabled: bool = true
+## While input is disabled, cutscenes can still steer: -1, 0 or 1.
+var scripted_input_x: float = 0.0
 ## Knockback when hit: horizontal away from the source, and upward.
 @export var hurt_knockback: Vector2 = Vector2(340.0, 380.0)
 @export var hurt_control_lock: float = 0.28
@@ -117,7 +119,7 @@ func _physics_process(delta: float) -> void:
 
 func _read_input(delta: float) -> void:
 	if not input_enabled or _hurt_lock > 0.0:
-		input_x = 0.0
+		input_x = scripted_input_x if not input_enabled else 0.0
 		_jump_held = false
 		return
 	input_x = Input.get_axis(&"move_left", &"move_right")
