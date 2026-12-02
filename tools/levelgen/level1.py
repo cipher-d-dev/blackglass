@@ -42,6 +42,8 @@ S = {k: w.ext_resource("Script", p, k) for k, p in {
     "trick": "res://scripts/systems/trick_zone.gd",
     "chase": "res://scripts/levels/chase_director.gd",
     "ending": "res://scripts/cinematics/ending_sequence.gd",
+    "room": "res://scripts/environment/room_interior.gd",
+    "glass": "res://scripts/environment/glass_pane.gd",
 }.items()}
 drone_scene = w.ext_resource("PackedScene", "res://scenes/enemies/sentinel_drone.tscn", "drone_scene")
 hunter_scene = w.ext_resource("PackedScene", "res://scenes/enemies/chase_hunter.tscn", "hunter_scene")
@@ -58,6 +60,10 @@ w.sub_resource('[sub_resource type="RectangleShape2D" id="finish_shape"]\nsize =
 # ---------------------------------------------------------------------------
 # (name, x, top_y, width, height, options)
 blocks = [
+    # S0 The server room Castro bursts out of (film hand-off)
+    ("S0_RoomFloor",   -1100, -160,  480, 1000, dict(seed_value=50, props=False)),
+    ("S0_RoomCeiling", -1100,-1400,  480, 1000, dict(seed_value=51, warning_light=True)),
+    ("S0_RoomBack",    -1180,-1400,   80, 2400, dict(seed_value=52, props=False)),
     # S1 Festival rooftops
     ("S1_Start",        -600,    0, 1700,  800, dict(seed_value=3, festival_banner=True)),
     ("S1_Second",       1280,    0,  620,  800, dict(seed_value=4)),
@@ -161,7 +167,9 @@ reserved = [  # Phase 4 placeholders
     ("EncounterZone", 9700, 11400, -620),
     ("ChaseZone", 11450, 15080, -480),
 ]
-spawn = (0, 0)
+spawn = (-1000, -160)
+room = dict(pos=(-1100, -400), size=(480, 240))
+glass = dict(pos=(-632, -400), size=(12, 240))
 finish = (15700, -420)
 
 # ---------------------------------------------------------------------------
@@ -210,6 +218,7 @@ for i, (x, y, size, post) in enumerate(wanted):
 for i, ((x, y), end, sag, seed) in enumerate(string_lights):
     w.node(f"Lights{i}", "Node2D", "Dressing", position=(x, y), script=S["lights"], end_point=end, sag=float(sag), seed_value=seed)
 
+w.node("Interior", "Node2D", ".", position=room["pos"], script=S["room"], size=room["size"])
 w.node("Geometry", "Node2D", ".")
 for name, x, y, bw, bh, opts in blocks:
     w.node(name, None, "Geometry", instance=roof, position=(x, y), size=(bw, bh), **opts)
@@ -260,6 +269,7 @@ w.node("Ending", "Node", ".", node_paths=["level", "camera"], script=S["ending"]
 w.node("Finish", "Area2D", ".", position=finish, collision_layer=16, collision_mask=2, script=S["finish"])
 w.node("Shape", "CollisionShape2D", "Finish", position=(0, -200), shape='SubResource("finish_shape")')
 
+w.node("Glass", "StaticBody2D", ".", position=glass["pos"], script=S["glass"], size=glass["size"])
 w.node("Spawn", "Marker2D", ".", position=spawn)
 w.node("Player", None, ".", instance=player, position=spawn)
 w.node("Camera", "Camera2D", ".", node_paths=["target"], script=S["cam"], process_callback=0,

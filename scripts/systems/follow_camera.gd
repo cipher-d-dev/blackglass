@@ -16,7 +16,12 @@ extends Camera2D
 ## Player sits this far below screen centre (shows more sky / rooftops above).
 @export var vertical_bias: float = 110.0
 
+## Global switch for screen shake (settings menu).
+static var shake_enabled: bool = true
+
 var _lead: float = 0.0
+var _shake_time: float = 0.0
+var _shake_amount: float = 0.0
 var _focus_y: float = 0.0
 
 
@@ -53,6 +58,23 @@ func _physics_process(delta: float) -> void:
 	var desired := Vector2(p.x + _lead, _focus_y - vertical_bias)
 	global_position.x = lerpf(global_position.x, desired.x, 1.0 - exp(-follow_rate_x * delta))
 	global_position.y = lerpf(global_position.y, desired.y, 1.0 - exp(-rate * delta))
+
+
+func _process(delta: float) -> void:
+	if _shake_time > 0.0:
+		_shake_time -= delta
+		var k := clampf(_shake_time / 0.35, 0.0, 1.0)
+		offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake_amount * k
+		if _shake_time <= 0.0:
+			offset = Vector2.ZERO
+
+
+## Short, purposeful screen shake (impacts only).
+func shake(amount: float, time: float = 0.3) -> void:
+	if not shake_enabled:
+		return
+	_shake_amount = maxf(_shake_amount if _shake_time > 0.0 else 0.0, amount)
+	_shake_time = maxf(_shake_time, time)
 
 
 func _desired() -> Vector2:

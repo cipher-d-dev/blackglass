@@ -91,7 +91,16 @@ func _intro() -> void:
 	ui.allow_skip = false
 	add_child(ui)
 	await ui.letterbox(true, 0.01)
-	await ui.wait(0.7)
+	# If the level opens inside a room with a window, run through it first.
+	var glass := get_node_or_null(^"Glass") as GlassPane
+	var t := 0.0
+	if glass != null:
+		# Through the window, out over the drop, and landed on the roof below.
+		while not (glass.broken and player.global_position.x > glass.global_position.x + 60.0 and player.is_on_floor()) and t < 3.5:
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+	else:
+		await ui.wait(0.7)
 	ui.letterbox(false, 0.7)
 	ui.caption("ESCAPE THE DISTRICT", "", 1.4, Color(0.75, 0.92, 1.0))
 	await ui.wait(0.5)

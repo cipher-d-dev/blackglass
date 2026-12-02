@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://scripts/systems/trick_zone.gd" id="trick"]
 [ext_resource type="Script" path="res://scripts/levels/chase_director.gd" id="chase"]
 [ext_resource type="Script" path="res://scripts/cinematics/ending_sequence.gd" id="ending"]
+[ext_resource type="Script" path="res://scripts/environment/room_interior.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/environment/glass_pane.gd" id="glass"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sentinel_drone.tscn" id="drone_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/chase_hunter.tscn" id="hunter_scene"]
 [ext_resource type="Shader" path="res://assets/effects/shaders/screen_grade.gdshader" id="grade"]
@@ -279,7 +281,30 @@ end_point = Vector2(500.0, -30.0)
 sag = 60.0
 seed_value = 3
 
+[node name="Interior" type="Node2D" parent="."]
+position = Vector2(-1100.0, -400.0)
+script = ExtResource("room")
+size = Vector2(480.0, 240.0)
+
 [node name="Geometry" type="Node2D" parent="."]
+
+[node name="S0_RoomFloor" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(-1100.0, -160.0)
+size = Vector2(480.0, 1000.0)
+seed_value = 50
+props = false
+
+[node name="S0_RoomCeiling" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(-1100.0, -1400.0)
+size = Vector2(480.0, 1000.0)
+seed_value = 51
+warning_light = true
+
+[node name="S0_RoomBack" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(-1180.0, -1400.0)
+size = Vector2(80.0, 2400.0)
+seed_value = 52
+props = false
 
 [node name="S1_Start" parent="Geometry" instance=ExtResource("roof")]
 position = Vector2(-600.0, 0.0)
@@ -835,11 +860,16 @@ script = ExtResource("finish")
 position = Vector2(0.0, -200.0)
 shape = SubResource("finish_shape")
 
+[node name="Glass" type="StaticBody2D" parent="."]
+position = Vector2(-632.0, -400.0)
+script = ExtResource("glass")
+size = Vector2(12.0, 240.0)
+
 [node name="Spawn" type="Marker2D" parent="."]
-position = Vector2(0.0, 0.0)
+position = Vector2(-1000.0, -160.0)
 
 [node name="Player" parent="." instance=ExtResource("player")]
-position = Vector2(0.0, 0.0)
+position = Vector2(-1000.0, -160.0)
 
 [node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("cam")
