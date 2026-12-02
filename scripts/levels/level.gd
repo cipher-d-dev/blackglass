@@ -4,6 +4,7 @@ extends Node2D
 ## Checkpoints are found automatically anywhere under this node.
 
 signal run_finished(time: float)
+signal shards_changed(collected: int, total: int)
 
 @export var player: PlayerController
 @export var camera: FollowCamera
@@ -13,6 +14,8 @@ signal run_finished(time: float)
 
 var run_time: float = 0.0
 var running: bool = true
+var shards_total: int = 0
+var shards_collected: int = 0
 var _respawn_at: Vector2
 
 
@@ -26,6 +29,10 @@ func _ready() -> void:
 		camera.snap()
 	for cp in find_children("*", "Checkpoint", true, false):
 		(cp as Checkpoint).activated.connect(_on_checkpoint)
+	for sh in find_children("*", "DataShard", true, false):
+		shards_total += 1
+		(sh as DataShard).collected.connect(_on_shard)
+	shards_changed.emit.call_deferred(shards_collected, shards_total)
 
 
 func _physics_process(delta: float) -> void:
@@ -41,6 +48,11 @@ func _physics_process(delta: float) -> void:
 
 func _on_checkpoint(cp: Checkpoint) -> void:
 	_respawn_at = cp.global_position
+
+
+func _on_shard(_s: DataShard) -> void:
+	shards_collected += 1
+	shards_changed.emit(shards_collected, shards_total)
 
 
 func finish() -> void:

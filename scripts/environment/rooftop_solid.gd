@@ -1,6 +1,9 @@
 @tool
 class_name RooftopSolid
 extends StaticBody2D
+
+const WORLD_LAYER := 1
+const PLATFORM_LAYER := 64
 ## A solid building block for levels: collision + RooftopBlock visuals kept
 ## in sync from one `size`. Origin is the top-left corner of the roof.
 ## Set `wall_run` to make its side faces wall-runnable (adds the group and
@@ -23,6 +26,12 @@ extends StaticBody2D
 	set(v): festival_banner = v; _sync()
 @export var warning_light: bool = false:
 	set(v): warning_light = v; _sync()
+## Draw as a steel girder instead of a building.
+@export var girder: bool = false:
+	set(v): girder = v; _sync()
+## Jump up through from below, land on top (girders, rails, awnings).
+@export var one_way: bool = false:
+	set(v): one_way = v; _sync()
 
 
 func _ready() -> void:
@@ -41,6 +50,11 @@ func _sync() -> void:
 			col.shape = shape
 		shape.size = size
 		col.position = size * 0.5
+		col.one_way_collision = one_way
+		col.one_way_collision_margin = 8.0
+	# Jump-through platforms live on their own layer: the player collides with
+	# them, but wall / ledge / headroom sensors (world layer only) ignore them.
+	collision_layer = PLATFORM_LAYER if one_way else WORLD_LAYER
 	if vis != null:
 		vis.size = size
 		vis.seed_value = seed_value
@@ -50,6 +64,7 @@ func _sync() -> void:
 		vis.warning_light = warning_light
 		vis.wall_run_panel = wall_run
 		vis.wall_run_left = wall_run_left
+		vis.style = 1 if girder else 0
 	if not Engine.is_editor_hint():
 		if wall_run:
 			add_to_group(PlayerController.WALL_RUN_GROUP)

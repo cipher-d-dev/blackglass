@@ -25,6 +25,10 @@ extends Node2D
 @export var warn_color: Color = Color(1.0, 0.33, 0.16, 1.0):
 	set(v): warn_color = v; queue_redraw()
 
+## building = facade with roof props; girder = steel truss walkway / rail span.
+@export_enum("building", "girder") var style: int = 0:
+	set(v): style = v; queue_redraw()
+
 @export_group("Props")
 @export var props: bool = true:
 	set(v): props = v; queue_redraw()
@@ -52,6 +56,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if style == 1:
+		_draw_girder()
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var w := size.x
@@ -177,6 +184,34 @@ func _draw_banner(rng: RandomNumberGenerator, w: float, h: float) -> void:
 	draw_arc(Vector2(bx + bw * 0.5 + sway * 0.3, 14 + bh * 0.3), 11.0, 0, TAU, 24, gold, 2.0)
 	draw_arc(Vector2(bx + bw * 0.5 + sway * 0.3, 14 + bh * 0.3), 5.0, 0, TAU, 16, gold, 1.5)
 	draw_rect(Rect2(bx - 4, 10, bw + 8, 5), body_color.lightened(0.05))
+
+
+func _draw_girder() -> void:
+	# Steel truss: top and bottom chords with diagonal bracing.
+	var w := size.x
+	var h := size.y
+	var steel := body_color.lightened(0.03)
+	draw_rect(Rect2(0, 0, w, h), Color(body_color, 0.55))
+	draw_rect(Rect2(0, 0, w, 5), steel)
+	draw_rect(Rect2(0, h - 4, w, 4), steel)
+	var bay := clampf(h * 1.2, 18.0, 46.0)
+	var x := 0.0
+	var up := true
+	while x < w - 1.0:
+		var nx := minf(x + bay, w)
+		draw_line(Vector2(x, h - 2 if up else 3), Vector2(nx, 3 if up else h - 2), steel, 2.5)
+		draw_line(Vector2(x, 3), Vector2(x, h - 2), steel, 2.0)
+		x = nx
+		up = not up
+	draw_line(Vector2(w, 3), Vector2(w, h - 2), steel, 2.0)
+	_glow_line(Vector2(0, 0), Vector2(w, 0), rim_color, 1.5)
+	if warning_light:
+		var on := fmod(_time, 1.2) < 0.6
+		for px in [10.0, w - 10.0]:
+			var p := Vector2(px, -5)
+			if on:
+				draw_circle(p, 10.0, Color(warn_color, 0.18))
+			draw_circle(p, 3.0, warn_color if on else warn_color.darkened(0.6))
 
 
 func _glow_line(a: Vector2, b: Vector2, color: Color, width: float) -> void:
