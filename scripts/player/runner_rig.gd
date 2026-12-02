@@ -113,11 +113,11 @@ const POSES: Dictionary = {
 
 @export_group("Proportions")
 @export var torso_len: float = 30.0
-@export var head_radius: float = 7.2
-@export var upper_arm_len: float = 16.0
+@export var head_radius: float = 5.9
+@export var upper_arm_len: float = 15.5
 @export var fore_arm_len: float = 15.0
-@export var thigh_len: float = 22.0
-@export var shin_len: float = 22.0
+@export var thigh_len: float = 24.5
+@export var shin_len: float = 24.0
 
 @export_group("Look")
 @export var body_color: Color = Color(0.015, 0.017, 0.024)
@@ -141,6 +141,9 @@ const POSES: Dictionary = {
 @export var show_device: bool = true
 ## Optional long coat panel (e.g. the engineer's directorate coat).
 @export var coat_color: Color = Color(0, 0, 0, 0)
+## Shaped anatomy (curved torso, profiled limbs, face, hands, shoes).
+## Off = the original capsule figure.
+@export var anatomy: bool = true
 ## 0 = scarf hangs (standing still), 1 = streams behind at full speed.
 @export_range(0.0, 1.0) var scarf_wind: float = 1.0
 @export var animate: bool = true
@@ -206,6 +209,9 @@ func _draw() -> void:
 	var j := _joints()
 	if speed_lines:
 		_draw_speed_lines()
+	if anatomy:
+		_draw_v2(j)
+		return
 	if show_scarf:
 		_draw_scarf(j)
 	# Far limbs sit behind the body and get no rim (they're in shadow).
@@ -321,10 +327,11 @@ func _draw_device(j: Dictionary) -> void:
 	var h: Vector2 = j.hand_near
 	var mid := e.lerp(h, 0.62)
 	var pulse := 0.65 + 0.35 * sin(_time * 3.0)
-	draw_circle(mid, 14.0, Color(device_color, 0.05 * pulse))
-	draw_circle(mid, 7.0, Color(device_color, 0.14 * pulse))
+	var gk := 1.0 if not anatomy else 0.6
+	draw_circle(mid, 14.0 * gk, Color(device_color, 0.05 * pulse))
+	draw_circle(mid, 7.0 * gk, Color(device_color, 0.14 * pulse))
 	var d := (h - e).normalized()
-	draw_line(mid - d * 3.0, mid + d * 3.0, Color(device_color, 0.95), 3.0)
+	draw_line(mid - d * 3.0, mid + d * 3.0, Color(device_color, 0.95), 3.0 if not anatomy else 2.2)
 
 
 func _draw_speed_lines() -> void:
@@ -346,3 +353,235 @@ func _capsule(a: Vector2, b: Vector2, ra: float, rb: float, c: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([a + n * ra, b + n * rb, b - n * rb, a - n * ra]), c)
 	draw_circle(a, ra, c)
 	draw_circle(b, rb, c)
+
+# --------------------------------------------------------------------------
+# Shaped anatomy (v2). Same joints, real silhouettes: limbs follow width
+# profiles (front, back) along each bone, the torso, head, hood, hands and
+# shoes are authored outlines smoothed with Catmull-Rom curves.
+# --------------------------------------------------------------------------
+
+# [t along bone, front half-width, back half-width]
+const THIGH := [[0.0, 4.4, 5.0], [0.2, 4.8, 4.6], [0.55, 4.0, 3.7], [0.85, 3.2, 3.0], [1.0, 2.9, 2.7]]
+const SHIN := [[0.0, 2.9, 2.8], [0.18, 2.5, 3.8], [0.4, 2.3, 3.6], [0.75, 1.8, 2.1], [1.0, 1.6, 1.7]]
+const UPPER_ARM := [[0.0, 3.2, 3.4], [0.35, 2.9, 3.3], [0.8, 2.3, 2.4], [1.0, 2.1, 2.1]]
+const FOREARM := [[0.0, 2.2, 2.2], [0.28, 2.5, 2.3], [0.8, 1.8, 1.6], [1.0, 1.5, 1.5]]
+
+
+func _draw_v2(j: Dictionary) -> void:
+	if show_scarf:
+		_scarf_v2(j)
+	# Rim offsets are authored for gameplay size; in close-ups they would turn
+	# into thick doubled outlines, so keep them thin on screen.
+	var sc := absf(get_global_transform().get_scale().y)
+	var rk := 1.0 if sc <= 1.0 else pow(sc, -0.65)
+	var warm_o := rim_warm_offset * rk
+	var cool_o := rim_cool_offset * rk
+	# Far side: one tone lighter, faint cool rim, sits behind the body.
+	_limbs_v2(j, "far", Color(rim_cool, rim_cool.a * 0.4), cool_o)
+	_limbs_v2(j, "far", far_color, Vector2.ZERO)
+	# Near side: warm rim on torso/head, cool rim on everything, then the body.
+	_torso_v2(j, rim_warm, warm_o)
+	_head_v2(j, rim_warm, warm_o)
+	_body_v2(j, rim_cool, cool_o)
+	_body_v2(j, body_color, Vector2.ZERO)
+	_sole_lines(j)
+	if coat_color.a > 0.0:
+		_draw_coat(j)
+	if show_device:
+		_draw_device(j)
+
+
+func _body_v2(j: Dictionary, c: Color, o: Vector2) -> void:
+	if show_bag:
+		_bag_v2(j, c, o)
+	_torso_v2(j, c, o)
+	_head_v2(j, c, o)
+	_limbs_v2(j, "near", c, o)
+
+
+func _width_at(prof: Array, t: float, idx: int) -> float:
+	for k in range(prof.size() - 1):
+		var a: Array = prof[k]
+		var b: Array = prof[k + 1]
+		if t <= float(b[0]):
+			var f := (t - float(a[0])) / maxf(float(b[0]) - float(a[0]), 0.0001)
+			f = f * f * (3.0 - 2.0 * f)
+			return lerpf(float(a[idx]), float(b[idx]), f)
+	return float((prof[prof.size() - 1] as Array)[idx])
+
+
+## A limb segment from a to b following a width profile, with rounded ends.
+func _limb(a: Vector2, b: Vector2, prof: Array, c: Color) -> void:
+	var d := b - a
+	var length := d.length()
+	if length < 0.01:
+		return
+	d /= length
+	var front := Vector2(d.y, -d.x)
+	var pts := PackedVector2Array()
+	var n := 9
+	for i in n + 1:
+		var t := float(i) / float(n)
+		pts.append(a + d * length * t + front * _width_at(prof, t, 1))
+	# Rounded far end (front -> back around +d).
+	var wb := (_width_at(prof, 1.0, 1) + _width_at(prof, 1.0, 2)) * 0.5
+	for k in range(1, 4):
+		var ang := PI * float(k) / 4.0
+		pts.append(b + (front * cos(ang) + d * sin(ang)) * wb)
+	for i in range(n, -1, -1):
+		var t := float(i) / float(n)
+		pts.append(a + d * length * t - front * _width_at(prof, t, 2))
+	var wa := (_width_at(prof, 0.0, 1) + _width_at(prof, 0.0, 2)) * 0.5
+	for k in range(1, 4):
+		var ang := PI * float(k) / 4.0
+		pts.append(a + (-front * cos(ang) - d * sin(ang)) * wa)
+	draw_colored_polygon(pts, c)
+
+
+func _limbs_v2(j: Dictionary, s: String, c: Color, o: Vector2) -> void:
+	var hip: Vector2 = j.hip + o
+	var knee: Vector2 = j["knee_" + s] + o
+	var ankle: Vector2 = j["ankle_" + s] + o
+	var toe: Vector2 = j["toe_" + s] + o
+	_limb(hip, knee, THIGH, c)
+	_limb(knee, ankle, SHIN, c)
+	draw_circle(knee, 3.9, c)
+	_shoe(ankle, toe, c)
+	var sh: Vector2 = j.shoulder + o
+	var el: Vector2 = j["elbow_" + s] + o
+	var hd: Vector2 = j["hand_" + s] + o
+	_limb(sh, el, UPPER_ARM, c)
+	_limb(el, hd, FOREARM, c)
+	draw_circle(el, 2.9, c)
+	_hand(el, hd, c)
+
+
+func _outline(origin: Vector2, ax: Vector2, ay: Vector2, pts: Array, closed := true, subdiv := 3) -> PackedVector2Array:
+	# Map (x, y) authored points into the frame (ax, ay), then Catmull-Rom smooth.
+	var raw := PackedVector2Array()
+	for p in pts:
+		raw.append(origin + ax * float(p[0]) + ay * float(p[1]))
+	var out := PackedVector2Array()
+	var n := raw.size()
+	for i in (n if closed else n - 1):
+		var p0 := raw[(i - 1 + n) % n] if closed else raw[maxi(i - 1, 0)]
+		var p1 := raw[i]
+		var p2 := raw[(i + 1) % n]
+		var p3 := raw[(i + 2) % n] if closed else raw[mini(i + 2, n - 1)]
+		for k in subdiv:
+			var t := float(k) / float(subdiv)
+			var t2 := t * t
+			var t3 := t2 * t
+			out.append(0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3))
+	return out
+
+
+func _torso_v2(j: Dictionary, c: Color, o: Vector2) -> void:
+	var up: Vector2 = j.torso_dir
+	var fwd := Vector2(-up.y, up.x)
+	var hip: Vector2 = j.hip + o
+	# (forward, up) in torso space; hip at origin. Shoulders, chest, a waist,
+	# a slightly flared jacket hem below the hip.
+	var pts := [
+		[4.4, 0.0], [3.9, 7.0], [3.5, 12.0], [5.2, 19.0], [5.0, 24.0], [2.6, 28.5],
+		[-1.0, 30.0], [-4.2, 28.0], [-6.2, 23.0], [-4.9, 14.0], [-4.2, 6.0], [-5.6, -4.0], [4.2, -4.6]]
+	draw_colored_polygon(_outline(hip, fwd, up, pts), c)
+	draw_circle(hip - fwd * 0.8, 4.8, c)  # pelvis/glute mass under the hem
+
+
+func _head_v2(j: Dictionary, c: Color, o: Vector2) -> void:
+	var neck: Vector2 = j.neck + o
+	var head: Vector2 = j.head + o
+	var up := (head - neck).normalized()
+	var fwd := Vector2(-up.y, up.x)
+	var k := head_radius / 7.2
+	# Neck.
+	draw_colored_polygon(PackedVector2Array([neck + fwd * 2.6 - up * 2.0, head + fwd * 2.4 * k - up * 4.0 * k, head - fwd * 3.2 * k - up * 3.0 * k, neck - fwd * 3.0 - up * 2.0]), c)
+	# Face profile (forward, up) around the head centre.
+	# Skull, forehead, brow, nose, lips, chin, jaw, nape.
+	var face := [[-6.5, 1.0], [-5.0, 5.5], [-1.0, 7.4], [3.5, 6.6], [6.2, 3.6], [6.7, 1.7], [6.0, 0.7], [8.3, -1.5],
+		[6.5, -2.3], [7.0, -3.2], [6.3, -3.9], [6.8, -4.7], [6.1, -6.1], [3.4, -7.2], [0.5, -5.8], [-4.0, -4.2]]
+	draw_colored_polygon(_outline(head, fwd * k, up * k, face, true, 4), c)
+	if show_hood:
+		# Pushed back: the opening frames the forehead so the profile reads.
+		var hood := [[4.2, 6.6], [0.0, 9.4], [-6.5, 8.4], [-10.2, 3.4], [-10.4, -3.2], [-8.2, -8.2], [-3.0, -7.8],
+			[0.0, -5.0], [1.0, 2.0], [3.0, 5.0]]
+		draw_colored_polygon(_outline(head, fwd * k, up * k, hood), c)
+
+
+func _hand(elbow: Vector2, hand: Vector2, c: Color) -> void:
+	var d := (hand - elbow).normalized()
+	var front := Vector2(d.y, -d.x)
+	var mitt := [[-1.8, 2.2], [1.5, 3.0], [4.2, 2.4], [5.6, 0.8], [5.4, -1.4], [3.8, -2.6], [0.8, -2.8], [-1.8, -2.2]]
+	draw_colored_polygon(_outline(hand, d, front, mitt), c)
+	draw_colored_polygon(_outline(hand, d, front, [[0.6, 2.4], [2.6, 4.4], [4.0, 3.6], [2.4, 2.0]]), c)
+
+
+func _shoe(ankle: Vector2, toe: Vector2, c: Color) -> void:
+	var fd := (toe - ankle).normalized()
+	var up := Vector2(fd.y, -fd.x)
+	var shoe := [[-3.0, 2.0], [-3.6, -1.0], [-3.0, -3.0], [4.0, -3.2], [10.5, -2.8], [11.6, -1.2], [10.4, 1.0], [5.0, 2.6], [0.5, 3.6]]
+	draw_colored_polygon(_outline(ankle, fd, up, shoe), c)
+
+
+func _sole_lines(j: Dictionary) -> void:
+	# A faint lit sole edge on the near shoe: reads at close range.
+	var ankle: Vector2 = j.ankle_near
+	var toe: Vector2 = j.toe_near
+	var fd := (toe - ankle).normalized()
+	var up := Vector2(fd.y, -fd.x)
+	draw_line(ankle + fd * -3.0 + up * -2.6, ankle + fd * 10.4 + up * -2.4, Color(rim_cool, 0.55), 1.0)
+
+
+func _bag_v2(j: Dictionary, c: Color, o: Vector2) -> void:
+	var up: Vector2 = j.torso_dir
+	var fwd := Vector2(-up.y, up.x)
+	var hip: Vector2 = j.hip + o
+	var neck: Vector2 = j.neck + o
+	var bag := [[-4.6, 8.0], [-5.0, 17.0], [-7.8, 18.5], [-11.4, 16.0], [-11.8, 8.5], [-9.2, 6.0]]
+	draw_colored_polygon(_outline(hip, fwd, up, bag), c)
+	# Strap across the chest.
+	draw_line(neck + fwd * 3.0 - up * 3.0, hip + up * 9.0 - fwd * 6.0, c, 2.2)
+
+
+func _scarf_v2(j: Dictionary) -> void:
+	var up: Vector2 = j.torso_dir
+	var fwd := Vector2(-up.y, up.x)
+	var neck: Vector2 = j.neck
+	var lit := scarf_color
+	var shade := scarf_color.darkened(0.3)
+	# Wrap around the neck.
+	var wrap := [[3.0, -1.0], [2.5, 2.0], [-1.0, 2.6], [-3.9, 1.2], [-4.0, -2.2], [-0.6, -3.2]]
+	draw_colored_polygon(_outline(neck, fwd, up, wrap), shade)
+	# Two tails streaming back, the second shorter and out of phase.
+	for tail in 2:
+		var pts := PackedVector2Array()
+		var start := neck - fwd * 3.5 - up * (1.0 + float(tail) * 1.5)
+		var p := start
+		var seg := 7.0 - float(tail) * 1.2
+		var count := 9 - tail * 2
+		for i in count:
+			pts.append(p)
+			var t := float(i) / float(count - 1)
+			var wave := sin(_time * lerpf(3.0, 14.0, scarf_wind) - float(i) * 0.9 - float(tail) * 1.7) * (2.0 + t * 7.0) * lerpf(0.25, 1.0, scarf_wind)
+			var step := Vector2(-seg, -1.4 + wave * 0.35).lerp(Vector2(-2.0 + wave * 0.2, seg * 0.85), 1.0 - scarf_wind)
+			p += step
+			p.y += wave * 0.25 * scarf_wind
+		var left := PackedVector2Array()
+		var right := PackedVector2Array()
+		for i in pts.size():
+			var t := float(i) / float(pts.size() - 1)
+			var half := lerpf(3.4 - float(tail) * 0.6, 1.1, t)
+			var tangent := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+			var nrm := Vector2(-tangent.y, tangent.x)
+			left.append(pts[i] + nrm * half)
+			right.append(pts[i] - nrm * half)
+		# Frayed end.
+		var last := pts[pts.size() - 1]
+		right.reverse()
+		var outline := left
+		outline.append(last + (left[left.size() - 1] - last) * 0.2 + (pts[pts.size() - 1] - pts[pts.size() - 2]) * 0.35)
+		outline.append(last + (pts[pts.size() - 1] - pts[pts.size() - 2]) * 0.15)
+		outline.append_array(right)
+		draw_colored_polygon(outline, shade if tail == 1 else shade.lerp(lit, 0.2))
+		draw_polyline(left, lit, 1.2)
