@@ -80,22 +80,28 @@ One ability for the first release: a short-range **pulse / EMP** that stuns and 
 
 **First enemy [PROPOSED]:** an autonomous security drone that patrols, locks on with a visible telegraph (red beam), and fires or charges. The pulse stuns it; good movement avoids it.
 
-## 5. Level 1 — rooftop escape [AGREED scope, PROPOSED details]
+## 5. Level 1 — rooftop escape (graybox built, Phase 3)
 
-The opening cinematic flows directly into control. The route runs across festival-district rooftops under lockdown:
+Scene: `scenes/levels/level_01_rooftops.tscn`, generated from `tools/levelgen/level1.py` while in graybox. Main route ≈ 15,000 px; a bot finishes it in ~39 s, so a first-time player should take roughly 1.5–3 minutes.
 
-1. **Teach:** run, jump and slide with no threat.
-2. **Build:** wall-runs, vertical climbs, the first checkpoint.
-3. **Encounter:** the first drone; teaches the pulse plus movement together.
-4. **Chase:** Sentinel pursuit through existing geometry (no separate game mode).
-5. **Destination:** a story hook / ending sequence.
+| Section | Purpose | What's there |
+|---|---|---|
+| S1 Festival rooftops | Teach, no threat | Gaps, step-up, drop, slide under a fallen sign, "UNITY FESTIVAL" and lockdown screens |
+| S2 Festival Avenue | First **route choice** | Run under a hanging tank, **or** wall-run its cyan face onto a girder walkway (shard) |
+| S3 Transit line | Rhythm on the sealed elevated rail | Gantry slide, collapsed gaps, barrier vault, slide-jump gap with a lower **fallback roof** (miss = detour, not death); shard over the gap |
+| S4 The climb | Vertical | Wall-jump shaft up a tower block; shard on top of the shaft wall (ledge grab) |
+| S5 Open roof | **Reserved: Phase 4 drone encounter** | Wide roof with low cover, raised girder (shard), vent tower |
+| S6 Descent | **Reserved: Phase 4 chase** | Downhill flow: drops, slide beam, vault, gaps; shard over the last gap |
+| S7 District wall | Destination | Climb the checkpoint booth, wall-run the sealed district wall, drop outside → finish |
 
-Environmental storytelling: festival banners, sealed transit, checkpoint lights, broadcasts.
+Readability: cyan rim = walkable, cyan chevrons = wall-run, red = Sentinel/danger. Hints appear only at first-time mechanics.
+
+**[PROPOSED, needs owner OK]** The level's destination is getting **over the sealed district wall**: a physical goal that fits "escape the lockdown" without deciding where he goes next. Screen texts are generic lockdown notices ("BLACKOUT PROTOCOL / REMAIN INDOORS", "TRANSIT SUSPENDED", "SENTINEL ACTIVE / REPORT UNCLEARED PERSONS", "DISTRICT SEALED"), so they add no new story canon.
 
 ### Replay features [AGREED]
 
 - Run timer and best time (saved locally).
-- Hidden **data shards** on harder optional routes.
+- Hidden **data shards** on harder optional routes (5 in Level 1; implemented, counted in the HUD and results).
 - End-of-run rank based on time and shards.
 
 ## 6. Art direction [AGREED: "must look good, not slop"; style PROPOSED]

@@ -65,6 +65,14 @@ If behind schedule, cut in this order: ledge grab → ending cinematic polish �
 - Accept: responsive, no getting stuck in geometry, reliable transitions, smooth camera, fun to replay.
 
 ### Phase 3 — Level 1 graybox
+- [x] Seven-section route with beginning, middle and end; 7 checkpoints; finish at the district wall.
+- [x] Route choice (S2), fallback roof (S3), 5 data shards on optional routes.
+- [x] Story set dressing: lockdown/festival screens, string lights, sky drones, banners.
+- [x] New pieces: girder walkways, jump-through platforms (own physics layer), billboards, string lights, data shards.
+- [x] Encounter and chase spaces reserved for Phase 4 (`Reserved/EncounterZone`, `Reserved/ChaseZone`).
+- [x] Title screen now starts Level 1.
+- [x] Validated: bot completes the main route (38.5 s, 0 deaths); all 4 optional routes reachable; movement tests and sandbox bot still pass.
+- [ ] Human play-test (keyboard + phone): owner.
 - Rooftop escape with gaps, slides, wall-runs, vertical sections, at least one checkpoint, a clear destination, environmental storytelling.
 - First pass of parallax and camera composition.
 - Accept: beginning/middle/end, completable, readable, no collision holes, parkour clearly central.
@@ -123,12 +131,21 @@ If behind schedule, cut in this order: ledge grab → ending cinematic polish �
 - **2 Dec:** Phase 0 + 1 complete up to the device test. Godot project created and validated headless; boot screen renders correctly at 20:9 (screenshot under Xvfb); debug APK (arm64-v8a + armeabi-v7a, targetSdk 36, landscape, no permissions) exported and signed. **Waiting on:** owner installs APK on a phone.
 - **2 Dec:** Style frame: procedural sky (fire glow, smoke, searchlights), 3 skyline depth layers, foreground rooftops with readability language (cyan rim = walkable, cyan chevrons = wall-run, red = danger), runner rig with rim lighting and signature scarf, Sentinel drone, rain, vignette/grain grade, HUD font sample. Rendered at 16:9 and 20:9. **Waiting on:** owner approval of the look.
 - **2 Dec:** Phase 2 implemented. Validated: all scripts compile, 12/12 movement tests pass, bot completes the sandbox in 17.9 s with no falls. Title screen rebuilt in the style-frame look and now starts the sandbox. Debug APK v0.2.0 exported. Performance on a real phone is **unknown** (the cloud container renders on CPU only). **Waiting on:** owner play-test (keyboard + phone).
+- **2 Dec:** Phase 3 implemented. Level 1 graybox built and validated by bot and route tests. Controller fixes found while building it: down = slide while running, roll → slide, slide/standstill vaults, vault → wall-run chaining, wall-run approach-speed memory, slide-jump carries momentum, ledge reach 26 → 36 px. APK v0.3.0. **Waiting on:** owner play-test.
 
 ## Running the tests
 
 ```bash
 godot --headless --path . --fixed-fps 60 --script res://tests/movement_tests.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/sandbox_bot.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/level01_bot.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/level01_routes.gd
 ```
 
-Both exit with code 0 on success.
+All exit with code 0 on success.
+
+Regenerate a graybox level after editing its layout (graybox phase only):
+
+```bash
+cd tools/levelgen && python3 level1.py ../../scenes/levels/level_01_rooftops.tscn
+```
