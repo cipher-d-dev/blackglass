@@ -12,6 +12,7 @@ signal restored(value: int)
 
 var hp: int
 var _invuln: float = 0.0
+var _since_hit: float = INF
 
 
 func _ready() -> void:
@@ -20,6 +21,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_invuln = maxf(_invuln - delta, 0.0)
+	_since_hit += delta
 
 
 func is_invulnerable() -> bool:
@@ -36,15 +38,23 @@ func damage(amount: int = 1) -> bool:
 		return false
 	hp = maxi(hp - amount, 0)
 	_invuln = invulnerable_time
+	_since_hit = 0.0
 	damaged.emit(amount, hp)
 	if hp == 0:
 		died.emit()
 	return true
 
 
+## True during the post-hit invulnerability window (for the hurt blink),
+## not during invulnerability granted by tricks or respawns.
+func recently_hit() -> bool:
+	return _since_hit < invulnerable_time
+
+
 func restore() -> void:
 	hp = max_hp
 	_invuln = 0.0
+	_since_hit = INF
 	restored.emit(hp)
 
 

@@ -173,7 +173,7 @@ func _process(delta: float) -> void:
 	rig.position = Vector2(_x_offset, _y_offset)
 
 	# Blink while invulnerable after a hit.
-	var blink := player.health != null and player.health.is_invulnerable() and int(Time.get_ticks_msec() / 70) % 2 == 0
+	var blink := player.health != null and player.health.recently_hit() and int(Time.get_ticks_msec() / 70) % 2 == 0
 	rig.modulate.a = 0.35 if blink else 1.0
 
 	# Scarf streams with speed; speed lines only at sprint speed.

@@ -1,0 +1,54 @@
+class_name HudStatus
+extends Control
+## Health pips + pulse readiness ring, drawn under the run timer.
+## Reads the player each frame; no gameplay logic here.
+
+@export var player: PlayerController
+
+const CYAN := Color(0.45, 0.9, 1.0)
+const RED := Color(1.0, 0.33, 0.22)
+
+var _flash: float = 0.0
+var _last_hp: int = -1
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = Vector2(220, 40)
+
+
+func _process(delta: float) -> void:
+	if player == null:
+		return
+	var hp := player.health.hp if player.health != null else 0
+	if _last_hp >= 0 and hp < _last_hp:
+		_flash = 0.5
+	_last_hp = hp
+	_flash = maxf(_flash - delta, 0.0)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if player == null or player.health == null:
+		return
+	# Health: angled pips.
+	var hp := player.health.hp
+	for i in player.health.max_hp:
+		var x := 4.0 + float(i) * 26.0
+		var pts := PackedVector2Array([Vector2(x + 6, 6), Vector2(x + 22, 6), Vector2(x + 16, 22), Vector2(x, 22)])
+		var full := i < hp
+		var c := CYAN if full else Color(0.25, 0.3, 0.36, 0.7)
+		if _flash > 0.0 and i == hp:
+			c = RED.lerp(c, 1.0 - _flash * 2.0)
+		draw_colored_polygon(pts, Color(c, 0.9 if full else 0.5))
+	# Pulse: ring fills as the cooldown recovers.
+	var pulse := player.get_node_or_null(^"Pulse") as PulseAbility
+	if pulse == null:
+		return
+	var center := Vector2(112, 14)
+	var ready := pulse.is_ready()
+	var frac := 1.0 - pulse.cooldown_ratio()
+	draw_arc(center, 10.0, 0, TAU, 32, Color(0.25, 0.3, 0.36, 0.7), 2.0, true)
+	draw_arc(center, 10.0, -PI * 0.5, -PI * 0.5 + TAU * frac, 32, Color(CYAN, 1.0 if ready else 0.6), 3.0, true)
+	if ready:
+		draw_circle(center, 4.0, CYAN)

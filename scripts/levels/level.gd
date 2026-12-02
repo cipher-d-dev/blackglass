@@ -6,6 +6,7 @@ extends Node2D
 signal run_finished(time: float)
 signal shards_changed(collected: int, total: int)
 signal player_respawned
+signal trick_done(trick_name: String, total: int)
 
 @export var player: PlayerController
 @export var camera: FollowCamera
@@ -17,6 +18,7 @@ var run_time: float = 0.0
 var running: bool = true
 var shards_total: int = 0
 var shards_collected: int = 0
+var tricks_performed: int = 0
 var _respawn_at: Vector2
 
 
@@ -30,6 +32,9 @@ func _ready() -> void:
 		camera.snap()
 	if player.health != null:
 		player.health.died.connect(_on_player_died)
+	player.trick_performed.connect(func(n: String) -> void:
+		tricks_performed += 1
+		trick_done.emit(n, tricks_performed))
 	for cp in find_children("*", "Checkpoint", true, false):
 		(cp as Checkpoint).activated.connect(_on_checkpoint)
 	for sh in find_children("*", "DataShard", true, false):
