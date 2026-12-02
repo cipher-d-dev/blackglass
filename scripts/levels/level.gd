@@ -27,6 +27,8 @@ var _respawn_at: Vector2
 
 func _ready() -> void:
 	GameSettings.load_settings()
+	Audio.music(true)
+	Audio.set_intensity(0.0)
 	if player == null:
 		push_error("Level: no player assigned.")
 		return
@@ -55,6 +57,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if running:
 		run_time += delta
+	_update_music_intensity()
 	if player.global_position.y > kill_y:
 		respawn_player()
 
@@ -72,6 +75,21 @@ func _on_player_died() -> void:
 	await get_tree().create_timer(0.6).timeout
 	player.input_enabled = true
 	respawn_player()
+
+
+## Music rises while a drone is locked on or a chase is running.
+func _update_music_intensity() -> void:
+	var danger := false
+	for n in get_tree().get_nodes_in_group(&"sentinels"):
+		var d := n as SentinelDrone
+		if d == null:
+			continue
+		if d is ChaseHunter:
+			if (d as ChaseHunter).active:
+				danger = true
+		elif d.state == SentinelDrone.State.ALERT or d.state == SentinelDrone.State.COOLDOWN:
+			danger = true
+	Audio.set_intensity(1.0 if danger else 0.0)
 
 
 func _on_checkpoint(cp: Checkpoint) -> void:

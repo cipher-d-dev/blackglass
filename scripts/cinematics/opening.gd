@@ -33,6 +33,8 @@ func _ready() -> void:
 	ui = CinematicUI.new()
 	add_child(ui)
 	ui.fade(1.0, 0.01)
+	Audio.music(true)
+	Audio.set_intensity(0.0)
 	_build_festival()
 	_build_alley()
 	cam = Camera2D.new()
@@ -236,6 +238,7 @@ func _play() -> void:
 	# The attack.
 	pan.kill()
 	blast.detonate()
+	Audio.sfx(&"explosion")
 	await ui.flash(0.5)
 	_shake(0.7, 14.0)
 	fireworks.stop()

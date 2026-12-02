@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_animator.gd" id="4_anim"]
 [ext_resource type="Script" path="res://scripts/combat/health.gd" id="5_health"]
 [ext_resource type="Script" path="res://scripts/combat/pulse_ability.gd" id="6_pulse"]
+[ext_resource type="Script" path="res://scripts/player/player_audio.gd" id="7_audio"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(26, 82)
@@ -38,3 +39,6 @@ script = ExtResource("5_health")
 position = Vector2(0, -46)
 z_index = 5
 script = ExtResource("6_pulse")
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("7_audio")

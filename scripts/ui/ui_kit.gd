@@ -68,6 +68,7 @@ static func button(text: String, on_press: Callable, min_width: float = 360.0) -
 	b.text = text
 	b.custom_minimum_size = Vector2(min_width, 62)
 	b.focus_mode = Control.FOCUS_ALL
+	b.pressed.connect(func() -> void: Audio.sfx(&"ui_click"))
 	b.pressed.connect(on_press)
 	return b
 

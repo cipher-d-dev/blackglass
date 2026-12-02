@@ -56,6 +56,7 @@ func _refresh() -> void:
 
 
 func _close() -> void:
+	Audio.sfx(&"ui_back")
 	GameSettings.save()
 	closed.emit()
 	queue_free()

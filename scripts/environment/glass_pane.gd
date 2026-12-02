@@ -76,6 +76,8 @@ func shatter(impact: Vector2 = Vector2(400, 0)) -> void:
 			"age": 0.0,
 		})
 	_flash = 1.0
+	if not Engine.is_editor_hint():
+		Audio.sfx(&"glass", global_position + size * 0.5)
 	shattered.emit()
 	if not Engine.is_editor_hint() and slow_motion:
 		_slow_mo()

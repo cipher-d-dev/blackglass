@@ -76,6 +76,8 @@ func _play(run_time: float) -> void:
 	var dev := DeviceReadout.new()
 	ui.add_child(dev)
 	dev.show_device()
+	Audio.set_intensity(0.0)
+	Audio.sfx(&"device_beep")
 	await ui.wait(3.4)
 	var fade := create_tween()
 	fade.tween_property(dev, "modulate:a", 0.0, 0.5)

@@ -18,6 +18,8 @@ var _menu: VBoxContainer
 
 func _ready() -> void:
 	GameSettings.load_settings()
+	Audio.music(true)
+	Audio.set_intensity(0.0)
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	_version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")

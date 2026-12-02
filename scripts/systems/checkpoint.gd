@@ -27,6 +27,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if active or not body is PlayerController:
 		return
 	active = true
+	Audio.sfx(&"checkpoint", global_position)
 	activated.emit(self)
 
 

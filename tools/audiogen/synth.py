@@ -1,0 +1,312 @@
+"""BLACKGLASS sound synthesizer: every sound effect and the music, made from
+scratch (noise, oscillators, FFT filters, a convolution reverb). Original and
+licence-free.
+
+Usage:  python3 tools/audiogen/synth.py            (writes assets/audio/**.ogg)
+Needs:  numpy, ffmpeg (libvorbis)
+"""
+import os
+import subprocess
+import tempfile
+import wave
+
+import numpy as np
+
+SR = 44100
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SFX_DIR = os.path.join(ROOT, "assets", "audio", "sfx")
+MUSIC_DIR = os.path.join(ROOT, "assets", "audio", "music")
+rng = np.random.default_rng(2026)
+
+
+# ---------------------------------------------------------------- primitives
+def t_axis(dur):
+    return np.arange(int(dur * SR)) / SR
+
+
+def noise(dur):
+    return rng.uniform(-1, 1, int(dur * SR))
+
+
+def env(dur, attack=0.005, decay=None, curve=4.0):
+    """Attack then exponential-ish decay over the remaining time."""
+    n = int(dur * SR)
+    a = max(1, int(attack * SR))
+    e = np.ones(n)
+    e[:a] = np.linspace(0, 1, a)
+    rest = n - a
+    if rest > 0:
+        e[a:] = np.exp(-curve * np.linspace(0, 1, rest)) if decay is None else np.exp(-np.arange(rest) / (decay * SR))
+    return e
+
+
+def sweep(f0, f1, dur, shape="sine"):
+    t = t_axis(dur)
+    f = np.geomspace(max(f0, 1), max(f1, 1), len(t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    if shape == "square":
+        return np.sign(np.sin(ph)) * 0.6
+    if shape == "saw":
+        return 2 * ((ph / (2 * np.pi)) % 1.0) - 1
+    return np.sin(ph)
+
+
+def tone(freq, dur, shape="sine", detune=0.0):
+    return sweep(freq * (1 + detune), freq * (1 + detune), dur, shape)
+
+
+def fft_filter(x, lo=0.0, hi=None, soft=0.15):
+    """Band-pass via FFT mask with soft edges (lo/hi in Hz)."""
+    n = len(x)
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(n, 1 / SR)
+    m = np.ones_like(f)
+    if lo > 0:
+        m *= 1 / (1 + np.exp(-(f - lo) / (lo * soft + 1)))
+    if hi is not None:
+        m *= 1 / (1 + np.exp((f - hi) / (hi * soft + 1)))
+    return np.fft.irfft(X * m, n)
+
+
+def lowpass(x, hi):
+    return fft_filter(x, 0, hi)
+
+
+def highpass(x, lo):
+    return fft_filter(x, lo, None)
+
+
+def reverb(x, seconds=1.2, mix=0.25, bright=6000):
+    ir = noise(seconds) * np.exp(-np.linspace(0, 6, int(seconds * SR)))
+    ir = lowpass(ir, bright)
+    ir /= np.sqrt(np.sum(ir ** 2)) + 1e-9
+    wet = np.fft.irfft(np.fft.rfft(x, len(x) + len(ir)) * np.fft.rfft(ir, len(x) + len(ir)))[: len(x) + len(ir)]
+    out = np.zeros(len(wet))
+    out[: len(x)] += x * (1 - mix)
+    out += wet * mix
+    return out
+
+
+def pad_to(x, n):
+    return np.pad(x, (0, max(0, n - len(x))))[:n]
+
+
+def mix(*parts):
+    n = max(len(p) for p in parts)
+    return sum(pad_to(p, n) for p in parts)
+
+
+def normalize(x, peak=0.89):
+    m = np.max(np.abs(x)) + 1e-9
+    return x / m * peak
+
+
+def fade(x, fin=0.002, fout=0.02):
+    x = x.copy()
+    a, b = int(fin * SR), int(fout * SR)
+    if a:
+        x[:a] *= np.linspace(0, 1, a)
+    if b:
+        x[-b:] *= np.linspace(1, 0, b)
+    return x
+
+
+# ---------------------------------------------------------------- writing
+def write_ogg(path, data, quality=4):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    data = np.clip(data, -1, 1)
+    stereo = data.ndim == 2
+    pcm = (data * 32767).astype(np.int16)
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        wav_path = tmp.name
+    with wave.open(wav_path, "wb") as w:
+        w.setnchannels(2 if stereo else 1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-c:a", "libvorbis", "-q:a", str(quality), path], check=True)
+    os.remove(wav_path)
+    print("wrote", os.path.relpath(path, ROOT), f"{len(pcm) / SR:.2f}s")
+
+
+def sfx(name, x, peak=0.85):
+    write_ogg(os.path.join(SFX_DIR, name + ".ogg"), fade(normalize(x, peak)))
+
+
+# ---------------------------------------------------------------- effects
+def footstep(seed_shift):
+    global rng
+    rng = np.random.default_rng(100 + seed_shift)
+    d = 0.09
+    click = lowpass(noise(d), 1800 + seed_shift * 300) * env(d, 0.001, 0.018)
+    thump = tone(70 + seed_shift * 8, d) * env(d, 0.002, 0.03)
+    return mix(click * 0.8, thump * 0.7)
+
+
+def whoosh(d, lo=300, hi=2600, peak_at=0.5):
+    n = noise(d)
+    parts = []
+    steps = 10
+    seg = len(n) // steps
+    for i in range(steps):
+        k = i / (steps - 1)
+        c = lo + (hi - lo) * np.exp(-((k - peak_at) ** 2) / 0.08)
+        s = fft_filter(n[i * seg:(i + 1) * seg + 64], c * 0.6, c * 1.5)
+        parts.append(s[:seg])
+    w = np.concatenate(parts)
+    t = np.linspace(0, 1, len(w))
+    return w * np.sin(np.pi * t) ** 1.5
+
+
+def make_sfx():
+    for i in range(3):
+        sfx(f"step_{i}", footstep(i), 0.5)
+    sfx("jump", mix(whoosh(0.2, 600, 2600, 0.35) * 0.8, lowpass(noise(0.05), 900) * env(0.05, 0.001, 0.01) * 0.5), 0.6)
+    sfx("land", mix(tone(55, 0.18) * env(0.18, 0.002, 0.05), lowpass(noise(0.12), 1200) * env(0.12, 0.001, 0.03) * 0.8), 0.75)
+    sfx("land_hard", mix(tone(45, 0.3) * env(0.3, 0.002, 0.08), lowpass(noise(0.25), 1600) * env(0.25, 0.001, 0.05)), 0.9)
+    s = lowpass(noise(0.5), 2400) * env(0.5, 0.03, 0.18)
+    s *= 0.7 + 0.3 * np.sin(2 * np.pi * 38 * t_axis(0.5))
+    sfx("slide", s, 0.55)
+    sfx("whoosh", whoosh(0.32, 350, 2800), 0.65)
+    sfx("trick", mix(whoosh(0.4, 400, 3200, 0.4) * 0.8,
+                     sum(tone(f, 0.5) * env(0.5, 0.005, 0.12) for f in (1568, 2093, 2637)) * 0.25), 0.75)
+    sfx("head_bump", mix(tone(90, 0.12) * env(0.12, 0.001, 0.03), lowpass(noise(0.06), 700) * env(0.06, 0.001, 0.012)), 0.6)
+    # Pulse: a sub drop, a zap and a ringing tail.
+    d = 0.7
+    sub = sweep(220, 40, d) * env(d, 0.003, 0.18)
+    zap = sweep(3200, 300, 0.2, "saw") * env(0.2, 0.001, 0.05) * 0.4
+    ring = tone(1180, d) * env(d, 0.01, 0.2) * 0.25
+    crackle = highpass(noise(0.3), 3000) * env(0.3, 0.001, 0.06) * 0.35
+    sfx("pulse", reverb(mix(sub, zap, ring, crackle), 0.8, 0.25), 0.9)
+    sfx("bolt_fire", reverb(sweep(2600, 260, 0.18, "square") * env(0.18, 0.001, 0.05), 0.5, 0.2), 0.55)
+    sfx("bolt_pop", highpass(noise(0.08), 1500) * env(0.08, 0.001, 0.015), 0.45)
+    lock = np.concatenate([tone(880, 0.07, "square") * env(0.07, 0.002, 0.03), np.zeros(int(0.05 * SR)),
+                           tone(1320, 0.09, "square") * env(0.09, 0.002, 0.04)])
+    sfx("lock_on", lowpass(lock, 4000), 0.4)
+    glitch = noise(0.3)
+    glitch = np.round(glitch * 6) / 6  # crude bit-crush
+    sfx("hurt", mix(tone(70, 0.3) * env(0.3, 0.002, 0.07), lowpass(glitch, 3000) * env(0.3, 0.002, 0.08) * 0.6), 0.85)
+    boom = lowpass(noise(0.9), 900) * env(0.9, 0.002, 0.22)
+    sparks = highpass(noise(0.6), 4000) * env(0.6, 0.002, 0.1) * 0.4
+    sfx("drone_down", reverb(mix(boom, sparks, sweep(600, 80, 0.5) * env(0.5, 0.002, 0.12) * 0.5), 1.0, 0.25), 0.85)
+    chime = sum(tone(f, 0.9) * env(0.9, 0.002, 0.25 + i * 0.05) for i, f in enumerate((1318.5, 1975.5, 2637.0, 3951.0)))
+    sfx("shard", reverb(chime, 1.2, 0.35), 0.6)
+    cp = np.concatenate([tone(660, 0.16) * env(0.16, 0.005, 0.08), tone(990, 0.3) * env(0.3, 0.005, 0.12)])
+    sfx("checkpoint", reverb(cp, 1.0, 0.3), 0.5)
+    # Glass: a bright crash plus many tiny tinkles.
+    d = 1.1
+    crash = highpass(noise(d), 2500) * env(d, 0.001, 0.12)
+    tinkles = np.zeros(int(d * SR))
+    for _ in range(70):
+        start = int(rng.uniform(0, d - 0.12) * SR)
+        f = rng.uniform(3000, 7500)
+        p = tone(f, 0.1) * env(0.1, 0.0005, 0.02) * rng.uniform(0.2, 0.6)
+        tinkles[start:start + len(p)] += p
+    sfx("glass", reverb(mix(crash, tinkles, tone(80, 0.25) * env(0.25, 0.001, 0.06) * 0.6), 0.9, 0.2), 0.9)
+    d = 3.2
+    sfx("explosion", reverb(mix(lowpass(noise(d), 700) * env(d, 0.005, 0.7), sweep(90, 30, 1.5) * env(1.5, 0.005, 0.4)), 2.0, 0.3), 0.95)
+    sfx("ui_click", tone(2200, 0.035) * env(0.035, 0.001, 0.008), 0.35)
+    sfx("ui_back", tone(1300, 0.05) * env(0.05, 0.001, 0.012), 0.3)
+    sfx("device_beep", np.concatenate([tone(1200, 0.05) * env(0.05, 0.002, 0.02), np.zeros(int(0.07 * SR)), tone(1600, 0.07) * env(0.07, 0.002, 0.03)]), 0.35)
+    sfx("death", reverb(mix(sweep(300, 40, 0.8, "saw") * env(0.8, 0.005, 0.25) * 0.5, lowpass(noise(0.6), 1500) * env(0.6, 0.005, 0.15)), 1.0, 0.3), 0.8)
+
+
+# ---------------------------------------------------------------- ambience
+def make_ambience():
+    d = 24.0
+    rain = fft_filter(noise(d), 1800, 9000) * 0.25
+    drops = np.zeros(int(d * SR))
+    for _ in range(1400):
+        s = int(rng.uniform(0, d - 0.02) * SR)
+        p = highpass(noise(0.012), 3000) * env(0.012, 0.0005, 0.003) * rng.uniform(0.1, 0.5)
+        drops[s:s + len(p)] += p
+    wind = lowpass(noise(d), 350) * (0.6 + 0.4 * np.sin(2 * np.pi * t_axis(d) / 8.0))
+    siren_t = t_axis(d)
+    siren = np.sin(2 * np.pi * np.cumsum(700 + 180 * np.sin(2 * np.pi * siren_t / 3.0)) / SR) * 0.035
+    siren *= 0.5 + 0.5 * np.sin(2 * np.pi * siren_t / d)  # comes and goes
+    amb = mix(rain, drops * 0.6, wind * 0.9, lowpass(siren, 2000))
+    # Seamless loop: crossfade the tail into the head.
+    x = int(1.5 * SR)
+    amb[:x] = amb[:x] * np.linspace(0, 1, x) + amb[-x:] * np.linspace(1, 0, x)
+    amb = amb[:-x]
+    st = np.stack([amb, np.roll(amb, 2205)], axis=1)
+    write_ogg(os.path.join(SFX_DIR, "ambience_rain.ogg"), normalize(st, 0.5), 3)
+
+
+# ---------------------------------------------------------------- music
+BPM = 96
+BEAT = 60 / BPM
+BARS = 16
+LEN = BARS * 4 * BEAT
+
+
+def note_freq(n):  # MIDI note number -> Hz
+    return 440.0 * 2 ** ((n - 69) / 12)
+
+
+CHORDS = [  # D minor: i - VI - III - VII, then i - VI - iv - V
+    [50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55],
+    [50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52],
+]
+
+
+def place(buf, start_s, sig):
+    s = int(start_s * SR)
+    e = min(len(buf), s + len(sig))
+    buf[s:e] += sig[: e - s]
+
+
+def make_music():
+    n = int(LEN * SR)
+    pad = np.zeros(n)
+    bass = np.zeros(n)
+    arp = np.zeros(n)
+    drums = np.zeros(n)
+    bar = 4 * BEAT
+    for b in range(BARS):
+        chord = CHORDS[(b // 2) % len(CHORDS)]
+        t0 = b * bar
+        # Pad: detuned saws, slow attack, filtered.
+        if b % 2 == 0:
+            p = sum(tone(note_freq(m), bar * 2, "saw", d) for m in chord for d in (-0.004, 0.004))
+            p = lowpass(p, 1400) * env(bar * 2, 0.6, None, 1.2)
+            place(pad, t0, p * 0.06)
+        # Bass: pulsing eighths on the root with a ducking envelope.
+        root = note_freq(chord[0] - 12)
+        for k in range(8):
+            d = BEAT / 2
+            sig = lowpass(tone(root, d, "saw"), 500) * env(d, 0.004, 0.09)
+            place(bass, t0 + k * d, sig * (0.32 if k % 2 == 0 else 0.22))
+        # Arp: sixteenth plucks through chord tones, an octave up.
+        seq = [chord[0], chord[1], chord[2], chord[1] + 12, chord[2], chord[1], chord[0] + 12, chord[2]]
+        for k in range(16):
+            d = BEAT / 4
+            m = seq[k % len(seq)] + 12
+            sig = lowpass(tone(note_freq(m), d * 1.6, "square"), 2600) * env(d * 1.6, 0.002, 0.05)
+            place(arp, t0 + k * d, sig * 0.05)
+        # Drums (intensity layer).
+        for beat in range(4):
+            tb = t0 + beat * BEAT
+            if beat in (0, 2):
+                kick = sweep(120, 42, 0.25) * env(0.25, 0.001, 0.07)
+                place(drums, tb, kick * 0.55)
+            if beat in (1, 3):
+                snare = mix(highpass(noise(0.2), 1500) * env(0.2, 0.001, 0.05), tone(190, 0.1) * env(0.1, 0.001, 0.03) * 0.5)
+                place(drums, tb, snare * 0.3)
+            for h in range(2):
+                hat = highpass(noise(0.05), 7000) * env(0.05, 0.001, 0.01)
+                place(drums, tb + h * BEAT / 2, hat * (0.12 if h else 0.07))
+    calm = reverb(mix(pad, bass, arp * 0.7), 2.2, 0.3)[:n]
+    intense = reverb(mix(drums, arp * 0.9, lowpass(bass, 300) * 0.6), 1.0, 0.18)[:n]
+    for name, layer in (("music_calm", calm), ("music_intense", intense)):
+        x = int(0.01 * SR)
+        layer[:x] *= np.linspace(0, 1, x)
+        layer[-x:] *= np.linspace(1, 0, x)
+        st = np.stack([layer, np.roll(layer, 441)], axis=1)
+        write_ogg(os.path.join(MUSIC_DIR, name + ".ogg"), normalize(st, 0.7), 4)
+
+
+if __name__ == "__main__":
+    make_sfx()
+    make_ambience()
+    make_music()

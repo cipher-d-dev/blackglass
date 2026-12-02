@@ -86,6 +86,7 @@ func _patrol(delta: float) -> void:
 	visual.alert = move_toward(visual.alert, 0.0, delta * 2.0)
 	if _can_see_target(true):
 		_enter(State.ALERT)
+		Audio.sfx(&"lock_on", global_position)
 		spotted_player.emit()
 
 
@@ -195,6 +196,7 @@ func _fire() -> void:
 	b.set(&"speed", bolt_speed)
 	get_parent().add_child(b)
 	b.global_position = _eye() + dir * 18.0
+	Audio.sfx(&"bolt_fire", global_position)
 
 
 func pulse_hit(origin: Vector2) -> void:
@@ -207,6 +209,7 @@ func pulse_hit(origin: Vector2) -> void:
 		visual.beam_enabled = false
 		remove_from_group(PulseAbility.TARGET_GROUP)
 		_enter(State.DISABLED)
+		Audio.sfx(&"drone_down", global_position)
 		disabled.emit()
 		return
 	# Small shove only: the drone must stay reachable for a finishing pulse.

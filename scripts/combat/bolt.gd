@@ -49,6 +49,7 @@ func pulse_hit(_origin: Vector2) -> void:
 
 func _pop() -> void:
 	_dead = true
+	Audio.sfx(&"bolt_pop", global_position)
 	set_deferred(&"monitoring", false)
 	var tw := create_tween()
 	tw.tween_property(self, "scale", Vector2(2.2, 2.2), 0.12)

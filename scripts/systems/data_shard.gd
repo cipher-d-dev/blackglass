@@ -38,6 +38,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if _taken or not body is PlayerController:
 		return
 	_taken = true
+	Audio.sfx(&"shard")
 	set_deferred(&"monitoring", false)
 	collected.emit(self)
 
