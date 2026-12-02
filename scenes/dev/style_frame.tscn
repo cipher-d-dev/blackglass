@@ -1,0 +1,218 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/sky_backdrop.gd" id="1_sky"]
+[ext_resource type="Script" path="res://scripts/environment/skyline_layer.gd" id="2_skyline"]
+[ext_resource type="Script" path="res://scripts/environment/rooftop_block.gd" id="3_roof"]
+[ext_resource type="Script" path="res://scripts/player/runner_rig.gd" id="4_runner"]
+[ext_resource type="Script" path="res://scripts/enemies/drone_visual.gd" id="5_drone"]
+[ext_resource type="Script" path="res://scripts/environment/rain_layer.gd" id="6_rain"]
+[ext_resource type="Shader" path="res://assets/effects/shaders/screen_grade.gdshader" id="7_grade"]
+[ext_resource type="FontFile" path="res://assets/fonts/chakra_petch/ChakraPetch-SemiBold.ttf" id="8_semibold"]
+[ext_resource type="FontFile" path="res://assets/fonts/chakra_petch/ChakraPetch-Medium.ttf" id="9_medium"]
+[ext_resource type="FontFile" path="res://assets/fonts/chakra_petch/ChakraPetch-Bold.ttf" id="10_bold"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grade"]
+shader = ExtResource("7_grade")
+shader_parameter/vignette_strength = 0.6
+shader_parameter/vignette_radius = 0.9
+shader_parameter/shadow_tint = Color(0, 0.015, 0.05, 1)
+shader_parameter/grain_amount = 0.03
+
+[sub_resource type="Gradient" id="Gradient_street"]
+colors = PackedColorArray(0.16, 0.1, 0.1, 1, 0.05, 0.04, 0.05, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_street"]
+gradient = SubResource("Gradient_street")
+width = 1
+height = 64
+fill_to = Vector2(0, 1)
+
+[node name="StyleFrame" type="Node2D"]
+
+[node name="Sky" type="Node2D" parent="."]
+script = ExtResource("1_sky")
+size = Vector2(1800, 720)
+horizon_color = Color(0.24, 0.12, 0.11, 1)
+glow_color = Color(1, 0.38, 0.16, 0.9)
+glow_center_x = 0.5
+horizon_y = 0.74
+
+[node name="FarCity" type="Node2D" parent="."]
+script = ExtResource("2_skyline")
+seed_value = 41
+width = 1800.0
+base_y = 560.0
+height_range = Vector2(170, 360)
+width_range = Vector2(28, 80)
+gap_range = Vector2(0, 8)
+body_color = Color(0.13, 0.11, 0.135, 1)
+rim_color = Color(0.4, 0.5, 0.65, 0.18)
+window_cool = Color(0.55, 0.8, 1, 0.45)
+window_warm = Color(1, 0.7, 0.45, 0.45)
+fog_color = Color(0.3, 0.15, 0.13, 0.8)
+fog_height = 180.0
+window_size = Vector2(2, 2)
+window_spacing = Vector2(5, 6)
+lit_ratio = 0.06
+crown_chance = 0.5
+sign_chance = 0.0
+
+[node name="MidCity" type="Node2D" parent="."]
+script = ExtResource("2_skyline")
+seed_value = 7
+width = 1800.0
+base_y = 620.0
+height_range = Vector2(120, 300)
+width_range = Vector2(50, 130)
+gap_range = Vector2(4, 20)
+body_color = Color(0.075, 0.075, 0.1, 1)
+rim_color = Color(0.45, 0.65, 0.8, 0.25)
+window_cool = Color(0.55, 0.85, 1, 0.65)
+fog_color = Color(0.17, 0.1, 0.1, 0.85)
+fog_height = 150.0
+window_size = Vector2(3, 2)
+window_spacing = Vector2(7, 8)
+lit_ratio = 0.08
+sign_chance = 0.14
+
+[node name="NearCity" type="Node2D" parent="."]
+script = ExtResource("2_skyline")
+seed_value = 1234
+width = 1800.0
+base_y = 690.0
+height_range = Vector2(90, 230)
+width_range = Vector2(80, 180)
+gap_range = Vector2(10, 40)
+body_color = Color(0.045, 0.05, 0.068, 1)
+rim_color = Color(0.45, 0.75, 0.9, 0.3)
+fog_color = Color(0.16, 0.1, 0.1, 0.97)
+fog_height = 240.0
+window_size = Vector2(4, 3)
+window_spacing = Vector2(10, 12)
+lit_ratio = 0.05
+sign_chance = 0.25
+
+[node name="Street" type="Sprite2D" parent="."]
+position = Vector2(900, 700)
+scale = Vector2(1800, 1.2)
+texture = SubResource("GradientTexture2D_street")
+
+[node name="DroneFar" type="Node2D" parent="."]
+position = Vector2(300, 170)
+scale = Vector2(0.55, 0.55)
+script = ExtResource("5_drone")
+beam_angle = 25.0
+beam_length = 520.0
+beam_alpha = 0.08
+
+[node name="RoofA" type="Node2D" parent="."]
+position = Vector2(-20, 520)
+script = ExtResource("3_roof")
+size = Vector2(560, 240)
+seed_value = 5
+railing = false
+festival_banner = true
+
+[node name="RoofB" type="Node2D" parent="."]
+position = Vector2(760, 455)
+script = ExtResource("3_roof")
+size = Vector2(1100, 320)
+seed_value = 9
+wall_run_panel = true
+warning_light = true
+
+[node name="Runner" type="Node2D" parent="."]
+position = Vector2(642, 418)
+scale = Vector2(1.35, 1.35)
+script = ExtResource("4_runner")
+speed_lines = true
+
+[node name="Drone" type="Node2D" parent="."]
+position = Vector2(1010, 250)
+scale = Vector2(1.2, 1.2)
+script = ExtResource("5_drone")
+beam_angle = -32.0
+beam_length = 360.0
+
+[node name="Rain" type="Node2D" parent="."]
+script = ExtResource("6_rain")
+area = Vector2(1800, 760)
+count = 220
+
+[node name="Grade" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Overlay" type="ColorRect" parent="Grade"]
+material = SubResource("ShaderMaterial_grade")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Timer" type="Label" parent="HUD"]
+offset_left = 36.0
+offset_top = 24.0
+offset_right = 300.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("8_semibold")
+theme_override_font_sizes/font_size = 34
+text = "00:42.18"
+
+[node name="Best" type="Label" parent="HUD"]
+offset_left = 38.0
+offset_top = 64.0
+offset_right = 300.0
+offset_bottom = 86.0
+theme_override_colors/font_color = Color(0.5, 0.62, 0.72, 1)
+theme_override_fonts/font = ExtResource("9_medium")
+theme_override_font_sizes/font_size = 15
+text = "BEST  00:39.60"
+
+[node name="Objective" type="Label" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 28.0
+offset_right = 260.0
+offset_bottom = 52.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.75, 0.88, 0.95, 0.85)
+theme_override_fonts/font = ExtResource("9_medium")
+theme_override_font_sizes/font_size = 16
+text = "ESCAPE THE FESTIVAL DISTRICT"
+horizontal_alignment = 1
+
+[node name="ObjectiveRule" type="ColorRect" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -40.0
+offset_top = 56.0
+offset_right = 40.0
+offset_bottom = 58.0
+grow_horizontal = 2
+color = Color(0.4, 0.88, 1, 0.8)
+
+[node name="Shards" type="Label" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 28.0
+offset_right = -36.0
+offset_bottom = 60.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.45, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 22
+text = "DATA  3 / 5"
+horizontal_alignment = 2

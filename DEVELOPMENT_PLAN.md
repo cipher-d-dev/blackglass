@@ -106,8 +106,11 @@ If behind schedule, cut in this order: ledge grab â†’ ending cinematic polish â†
 | 2 Dec | Art must be genuinely good; silhouette + procedural cutout rig style | Owner / engineering |
 | 2 Dec | APK only; no web build for now | Owner |
 | 2 Dec | Run timer, best time, data shards, rank: in scope after core level | Owner |
+| 2 Dec | Style frame built before Phase 2 to lock the visual bar (`scenes/dev/style_frame.tscn`) | Owner |
+| 2 Dec | UI/HUD font: Chakra Petch (OFL) | Engineering |
 | 2 Dec | Package id `com.cipherd.blackglass` (cannot change after public release without breaking updates) | Engineering, owner to confirm |
 
 ## Progress
 
 - **2 Dec:** Phase 0 + 1 complete up to the device test. Godot project created and validated headless; boot screen renders correctly at 20:9 (screenshot under Xvfb); debug APK (arm64-v8a + armeabi-v7a, targetSdk 36, landscape, no permissions) exported and signed. **Waiting on:** owner installs APK on a phone.
+- **2 Dec:** Style frame: procedural sky (fire glow, smoke, searchlights), 3 skyline depth layers, foreground rooftops with readability language (cyan rim = walkable, cyan chevrons = wall-run, red = danger), runner rig with rim lighting and signature scarf, Sentinel drone, rain, vignette/grain grade, HUD font sample. Rendered at 16:9 and 20:9. **Waiting on:** owner approval of the look.

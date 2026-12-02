@@ -5,6 +5,7 @@ Every third-party asset (art, audio, fonts, shaders, code) must be listed here *
 | Asset | File(s) | Author | Source URL | Licence | Notes |
 |---|---|---|---|---|---|
 | Godot Engine | — | Godot Engine contributors | https://godotengine.org | MIT | Engine |
-| Godot default theme font (Open Sans) | — | Bundled with Godot | https://godotengine.org | OFL 1.1 | Temporary; used until a custom font is chosen |
+| Godot default theme font (Open Sans) | — | Bundled with Godot | https://godotengine.org | OFL 1.1 | Fallback only |
+| Chakra Petch (Medium, SemiBold, Bold) | `assets/fonts/chakra_petch/` | The Chakra Petch Project Authors (Cadson Demak) | https://github.com/google/fonts/tree/main/ofl/chakrapetch | OFL 1.1 (licence text included) | Title, HUD and UI font |
 
 Original assets created by the team need no entry, but put the creator in the file name or commit message where useful.
