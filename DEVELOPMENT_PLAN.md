@@ -82,15 +82,18 @@ If behind schedule, cut in this order: extra optional trick spots → ending cin
 ### Phase 4 — Enemy, combat, tricks, chase
 Build order (each step tested before the next):
 1. [x] Playtest fixes: W/↑ also jump; collision box matches the drawn body (82 px); head-bump reaction instead of the head sinking into ceilings.
-2. [ ] Player health (3 hits), damage knockback, brief invulnerability, death → checkpoint respawn with full health.
-3. [ ] Pulse / EMP: short-range burst with cooldown; stuns Sentinel drones, a second hit on a stunned drone disables it; destroys bolts.
-4. [ ] Sentinel drone: patrol → spot (searchlight cone + line of sight, so cover works) → telegraph (beam locks) → fire bolt → cooldown; stunned/disabled states.
-5. [ ] Drone encounter in S5 (open roof) using cover, movement and the pulse together.
-6. [ ] **Trick system** (added 2 Dec on owner request): marked trick spots; a matching gesture inside a timing window triggers a dedicated parkour move (see GAME_DESIGN §3a). 5 trick types; ~5–6 spots in Level 1, 2 mandatory with a soft fail.
-7. [ ] Chase in S6: a hunter drone pursues using existing geometry; fair telegraphed shots; resets on respawn; ends at the district wall. Uses tricks.
-8. [ ] HUD: health pips, pulse cooldown, trick popup.
-9. [ ] Tests: combat/drone unit tests, trick tests, level bot updated to fight, trick and survive the chase.
+2. [x] Player health (3 hits), damage knockback, brief invulnerability, death → checkpoint respawn with full health.
+3. [x] Pulse / EMP: short-range burst with cooldown; stuns Sentinel drones, a second hit on a stunned drone disables it; destroys bolts.
+4. [x] Sentinel drone: patrol → spot (searchlight cone + line of sight, so cover works) → telegraph (beam locks) → fire bolt → cooldown; stunned/disabled states.
+5. [x] Drone encounter in S5 (open roof) using cover, movement and the pulse together.
+6. [x] **Trick system** (added 2 Dec on owner request): marked trick spots; a matching gesture inside a timing window triggers a dedicated parkour move (see GAME_DESIGN §3a). 5 trick types; ~5–6 spots in Level 1, 2 mandatory with a soft fail.
+7. [x] Chase in S6: a hunter drone pursues using existing geometry; fair telegraphed shots; resets on respawn; ends at the district wall. Uses tricks.
+8. [x] HUD: health pips, pulse cooldown, trick popup.
+9. [x] Tests: combat/drone unit tests, trick tests, level bot updated to fight, trick and survive the chase.
 - Accept: encounter understandable, enemy consistent, pulse works, damage/recovery correct, tricks trigger reliably on the right gesture, chase completable, movement stays primary.
+- Level 1 trick spots: S1 dive roll through a window (**mandatory**), S2 speed vault, S3 rail grind, S5 speed vault, S6 bar swing over a 560 px gap (**mandatory**), S7 wall flip onto the booth.
+- Fairness fixes found by the bot: the S5 vent tower lowered (players were pinned mid-ledge-grab under fire); the hunter flies higher so roof corners stop blocking its shots, and holds a charged shot until its line clears.
+- [ ] Human play-test (keyboard + phone): owner.
 
 ### Phase 5 — Cinematics and story
 - Motion-comic opening (festival → attack → hostile SENTINEL → engineer → device → escape) flowing into control.
@@ -147,11 +150,14 @@ Build order (each step tested before the next):
 - **2 Dec:** Style frame: procedural sky (fire glow, smoke, searchlights), 3 skyline depth layers, foreground rooftops with readability language (cyan rim = walkable, cyan chevrons = wall-run, red = danger), runner rig with rim lighting and signature scarf, Sentinel drone, rain, vignette/grain grade, HUD font sample. Rendered at 16:9 and 20:9. **Waiting on:** owner approval of the look.
 - **2 Dec:** Phase 2 implemented. Validated: all scripts compile, 12/12 movement tests pass, bot completes the sandbox in 17.9 s with no falls. Title screen rebuilt in the style-frame look and now starts the sandbox. Debug APK v0.2.0 exported. Performance on a real phone is **unknown** (the cloud container renders on CPU only). **Waiting on:** owner play-test (keyboard + phone).
 - **2 Dec:** Phase 3 implemented. Level 1 graybox built and validated by bot and route tests. Controller fixes found while building it: down = slide while running, roll → slide, slide/standstill vaults, vault → wall-run chaining, wall-run approach-speed memory, slide-jump carries momentum, ledge reach 26 → 36 px. APK v0.3.0. **Waiting on:** owner play-test.
+- **2 Dec:** Phase 4 implemented. Health, pulse, Sentinel drones, chase hunter, trick system (5 tricks, 6 spots), HUD. Validated: 13 movement + 6 combat + 7 trick tests pass; bot finishes Level 1 in 37.4 s performing all 6 tricks, fighting the drones and surviving the chase; all optional routes reachable. APK v0.4.0. **Waiting on:** owner play-test.
 
 ## Running the tests
 
 ```bash
 godot --headless --path . --fixed-fps 60 --script res://tests/movement_tests.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/combat_tests.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/trick_tests.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/sandbox_bot.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/level01_bot.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/level01_routes.gd

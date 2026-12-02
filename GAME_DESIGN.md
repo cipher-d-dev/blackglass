@@ -91,7 +91,13 @@ Default: **swipe gestures**. Left half of the screen: hold left/right side to ru
 
 One ability for the first release: a short-range **pulse / EMP** that stuns and knocks back Sentinel units, with a cooldown. It's meant to clear a path, not to farm kills. Future equipment (kinetic boots, pulse gauntlet, grapple, energy blade, pulse pistol) is out of scope.
 
-**First enemy [PROPOSED]:** an autonomous security drone that patrols, locks on with a visible telegraph (red beam), and fires or charges. The pulse stuns it; good movement avoids it.
+**Pulse (built):** short-range EMP (190 px, 1.1 s cooldown). Stuns a drone; a second pulse on a stunned drone disables it; destroys bolts.
+
+**Health (built):** 3 hits; knockback and a short control lock on hit; 1 s invulnerability; death returns you to the last checkpoint with full health.
+
+**Sentinel drone (built):** patrols with a sweeping searchlight; needs the player in its cone *and* a clear line of sight (tall cover works); locks on with a charging red telegraph line, then fires a bolt that leads the target slightly. Running or jumping at the right moment always dodges it; standing still never does.
+
+**Chase hunter (built):** a heavier drone that follows behind and above, closes in when the player slows, fires on a rhythm and holds its shot until it has a clear line. The pulse staggers it but can't destroy it. It peels away at the district wall.
 
 ## 5. Level 1 — rooftop escape (graybox built, Phase 3)
 
@@ -99,13 +105,13 @@ Scene: `scenes/levels/level_01_rooftops.tscn`, generated from `tools/levelgen/le
 
 | Section | Purpose | What's there |
 |---|---|---|
-| S1 Festival rooftops | Teach, no threat | Gaps, step-up, drop, slide under a fallen sign, "UNITY FESTIVAL" and lockdown screens |
-| S2 Festival Avenue | First **route choice** | Run under a hanging tank, **or** wall-run its cyan face onto a girder walkway (shard) |
-| S3 Transit line | Rhythm on the sealed elevated rail | Gantry slide, collapsed gaps, barrier vault, slide-jump gap with a lower **fallback roof** (miss = detour, not death); shard over the gap |
+| S1 Festival rooftops | Teach, no threat | Gaps, **mandatory dive-roll trick** through a window in a wall, step-up, drop, slide under a fallen sign, festival and lockdown screens |
+| S2 Festival Avenue | First **route choice** | Run under a hanging tank, **or** wall-run its cyan face onto a girder walkway (shard); speed-vault trick over the plaza barrier |
+| S3 Transit line | Rhythm on the sealed elevated rail | Gantry slide, collapsed gaps, **rail-grind trick** for speed, then the long gap (grind or slide-jump) with a lower **fallback roof**; shard over the gap |
 | S4 The climb | Vertical | Wall-jump shaft up a tower block; shard on top of the shaft wall (ledge grab) |
-| S5 Open roof | **Reserved: Phase 4 drone encounter** | Wide roof with low cover, raised girder (shard), vent tower |
-| S6 Descent | **Reserved: Phase 4 chase** | Downhill flow: drops, slide beam, vault, gaps; shard over the last gap |
-| S7 District wall | Destination | Climb the checkpoint booth, wall-run the sealed district wall, drop outside → finish |
+| S5 Open roof | Drone encounter | 3 patrolling drones, low and tall cover, raised girder (shard), speed-vault trick spot |
+| S6 Descent | Chase | Hunter drone pursues downhill: drops, slide beam, vault, gaps, **mandatory bar swing** over a 560 px gap |
+| S7 District wall | Destination | Wall-flip trick (or climb) onto the checkpoint booth (shard), wall-run the sealed district wall, drop outside → finish |
 
 Readability: cyan rim = walkable, cyan chevrons = wall-run, red = Sentinel/danger. Hints appear only at first-time mechanics.
 
