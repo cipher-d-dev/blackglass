@@ -14,6 +14,8 @@ signal ledge_grabbed
 signal respawned
 signal head_bumped
 signal hurt(remaining_hp: int)
+## A locked skill was attempted: result is "bought", "field" or "need".
+signal skill_unlocked(skill_id: String, result: String)
 signal trick_performed(trick_name: String)
 signal glide_changed(active: bool)
 
@@ -45,6 +47,14 @@ var state_time: float = 0.0
 var wall_dir: int = 0
 
 var _jump_buffer: float = 0.0
+## Gear (Store): Kinetic Boots give one air jump; the Jet Pack thrusts
+## while JUMP is held in the air, on fuel that refills on the ground.
+var has_boots: bool = false
+var has_jet: bool = false
+var _air_jumps: int = 0
+const JET_FUEL := 0.9
+var jet_fuel: float = JET_FUEL
+var jetting: bool = false
 var _slide_buffer: float = 0.0
 var _coyote: float = 0.0
 var _wall_coyote: float = 0.0
@@ -101,6 +111,31 @@ func _ready() -> void:
 	floor_snap_length = 10.0
 	floor_constant_speed = true
 	floor_max_angle = deg_to_rad(50.0)
+	_apply_gear()
+	_refuel()
+
+
+## What the courier bought in the store.
+func _apply_gear() -> void:
+	has_boots = Store.equipped("gear_kinetic_boots")
+	has_jet = Store.equipped("gear_jet_pack")
+	if Store.equipped("gear_jacket") and health != null:
+		health.max_hp = 4
+		health.restore()
+	var pulse := get_node_or_null(^"Pulse") as PulseAbility
+	if pulse != null and Store.equipped("gear_pulse_gauntlet"):
+		pulse.cooldown = 0.7
+		pulse.radius = 250.0
+	var model := get_node_or_null(^"Model") as SilhouetteModel
+	if model != null:
+		model.rim_color = Store.rim_color()
+		model.set_colors(model.body_color, model.rim_color)
+		if (has_boots or has_jet) and get_node_or_null(^"GearFX") == null:
+			var fx := GearFX.new()
+			fx.name = "GearFX"
+			fx.player = self
+			fx.model = model
+			add_child(fx)
 
 
 # --------------------------------------------------------------------------
@@ -171,6 +206,15 @@ func _check_trick_gesture() -> void:
 		return
 	if not zone.can_trigger(self):
 		return
+	# Locked skill: attempting it buys it on the spot (a required one the
+	# courier can't afford is unlocked anyway; an optional one isn't).
+	var sid := Store.skill_for_trick(zone.trick)
+	if sid != "" and not Store.owns(sid):
+		var result := Store.field_unlock(sid, zone.mandatory)
+		zone.play_unlock(result)
+		skill_unlocked.emit(sid, result)
+		if result == "need":
+			return
 	_jump_buffer = 0.0
 	_slide_buffer = 0.0
 	_start_trick(zone)
@@ -311,10 +355,28 @@ func _state_air(delta: float) -> void:
 		if _wall_coyote > 0.0:
 			_wall_jump(_wall_coyote_dir)
 			return
+		if has_boots and _air_jumps > 0:
+			_air_jumps -= 1
+			_jump(&"double")
+			velocity.y = -tuning.jump_velocity() * 0.9
+			return
+		if has_jet and jet_fuel > 0.1 and not jetting:
+			_jump_buffer = 0.0
+			jetting = true
+			jumped.emit(&"jet")
+	if jetting:
+		if Input.is_action_pressed(&"jump") and jet_fuel > 0.0:
+			jet_fuel = maxf(jet_fuel - delta, 0.0)
+			# Thrust: arrest the fall, climb a little, push forward.
+			velocity.y = move_toward(velocity.y, -300.0, 2600.0 * delta)
+			velocity.x = move_toward(velocity.x, float(facing) * maxf(absf(velocity.x), tuning.max_run_speed * 1.15), 900.0 * delta)
+		else:
+			jetting = false
 	_run(delta, tuning.air_accel, tuning.air_decel, tuning.air_turn_accel, tuning.air_decel * 0.05)
 	_face_input()
 	_apply_jump_cut()
-	_apply_gravity(delta, 1.0)
+	# The pack carries him: no gravity while it thrusts.
+	_apply_gravity(delta, 0.0 if jetting else 1.0)
 	if is_on_wall_only() or _wall_near() != 0:
 		_on_wall_contact()
 
@@ -596,7 +658,14 @@ func _state_glide(delta: float) -> void:
 		end_glide()
 
 
+func _refuel() -> void:
+	_air_jumps = 1
+	jet_fuel = JET_FUEL
+	jetting = false
+
+
 func _land(impact: float) -> void:
+	_refuel()
 	_wall_runs_used.clear()
 	_jump_cut_allowed = false
 	if impact >= tuning.roll_land_speed and input_x != 0.0:
@@ -651,6 +720,7 @@ func reposition(at: Vector2) -> void:
 ## Put the player at `at`, ready to run. `heal` refills health (level
 ## start); checkpoint respawns after a fall keep it.
 func respawn(at: Vector2, heal: bool = true) -> void:
+	_refuel()
 	freefall = false
 	visible = true
 	vehicle = null
@@ -713,6 +783,8 @@ func _change_state(new_state: State) -> void:
 	var old := state
 	state = new_state
 	state_time = 0.0
+	if new_state != State.AIR:
+		jetting = false
 	state_changed.emit(old, new_state)
 	if old == State.GLIDE or new_state == State.GLIDE:
 		glide_changed.emit(new_state == State.GLIDE)

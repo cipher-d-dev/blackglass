@@ -13,6 +13,12 @@ const SAVE_PATH := "user://best_times.cfg"
 @onready var _shards: Label = get_node_or_null(^"%Shards") as Label
 
 var _best: float = -1.0
+var _wallet: WalletChip
+var _banner: Control
+var _banner_t: float = -1.0
+var _banner_title: String = ""
+var _banner_kicker: String = ""
+var _banner_col: Color = Color(0.45, 0.92, 1.0)
 var _trick_label: Label
 var _trick_tween: Tween
 const FONT_BOLD := preload("res://assets/fonts/chakra_petch/ChakraPetch-Bold.ttf")
@@ -28,6 +34,9 @@ func _ready() -> void:
 		level.run_finished.connect(_on_finished)
 		level.shards_changed.connect(_on_shards)
 		level.trick_done.connect(_on_trick)
+		level.data_earned_changed.connect(func(_e: int) -> void: _wallet.refresh())
+		if level.player != null:
+			level.player.skill_unlocked.connect(_on_skill_unlocked)
 		# Health + pulse status under the timer.
 		var status := HudStatus.new()
 		status.player = level.player
@@ -48,11 +57,60 @@ func _ready() -> void:
 	_trick_label.offset_bottom = 230.0
 	_trick_label.modulate.a = 0.0
 	add_child(_trick_label)
+	# The DATA wallet, under the run's shard tally.
+	_wallet = WalletChip.new()
+	_wallet.font_size = 20
+	_wallet.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_wallet.offset_left = -250.0
+	_wallet.offset_right = -124.0
+	_wallet.offset_top = 60.0
+	_wallet.offset_bottom = 92.0
+	add_child(_wallet)
+	# Skill-unlock banner (centre top).
+	_banner = Control.new()
+	_banner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.draw.connect(_draw_banner)
+	add_child(_banner)
+
+
+func _on_skill_unlocked(sid: String, result: String) -> void:
+	if result == "need":
+		return
+	_banner_title = str(Store.ITEMS.get(sid, {}).get("name", sid))
+	_banner_kicker = "FIELD UNLOCK" if result == "field" else "SKILL UNLOCKED"
+	_banner_col = Color(1.0, 0.82, 0.4) if result == "field" else Color(0.45, 0.92, 1.0)
+	_banner_t = 0.0
+	_wallet.refresh()
+
+
+func _draw_banner() -> void:
+	if _banner_t < 0.0:
+		return
+	# A toast under the wallet (top right), clear of the hint blimp.
+	var t := _banner_t
+	var a := clampf(t / 0.15, 0.0, 1.0) * clampf((2.2 - t) / 0.4, 0.0, 1.0)
+	var grow := 1.0 - pow(1.0 - clampf(t / 0.35, 0.0, 1.0), 3.0)
+	var bw := 330.0 * grow
+	var r := Rect2(_banner.size.x - 124.0 - bw, 100.0, bw, 66.0)
+	_banner.draw_rect(r, Color(0.02, 0.03, 0.05, 0.82 * a))
+	_banner.draw_rect(Rect2(r.position.x, r.position.y, 3, r.size.y), Color(_banner_col, a))
+	var k := clampf(t / 0.6, 0.0, 1.0)
+	_banner.draw_rect(Rect2(r.position.x + (bw - 26.0) * k, r.position.y, 26, r.size.y), Color(1, 1, 1, 0.18 * (1.0 - k)))
+	if bw < 200.0:
+		return
+	_banner.draw_string(FONT_BOLD, r.position + Vector2(18, 22), _banner_kicker, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(_banner_col, a))
+	_banner.draw_string(FONT_BOLD, r.position + Vector2(18, 52), _banner_title, HORIZONTAL_ALIGNMENT_LEFT, bw - 30.0, 26, Color(1, 1, 1, a))
 
 
 var _fps_label: Label
 
 func _process(_delta: float) -> void:
+	if _banner_t >= 0.0:
+		_banner_t += _delta
+		if _banner_t > 2.2:
+			_banner_t = -1.0
+		_banner.queue_redraw()
 	if level != null:
 		_time_label.text = _fmt(level.run_time)
 	if GameSettings.show_fps:
@@ -76,7 +134,7 @@ func _on_finished(t: float) -> void:
 		_update_best()
 	_message.text = ("NEW BEST  %s" if record else "RUN COMPLETE  %s") % _fmt(t)
 	if level != null and level.shards_total > 0:
-		_message.text += "\nDATA  %d / %d" % [level.shards_collected, level.shards_total]
+		_message.text += "\nSHARDS  %d / %d" % [level.shards_collected, level.shards_total]
 	if level != null and level.tricks_performed > 0:
 		_message.text += "   TRICKS  %d" % level.tricks_performed
 	_message.visible = true
@@ -99,7 +157,7 @@ func _on_shards(got: int, total: int) -> void:
 	if _shards == null:
 		return
 	_shards.visible = total > 0
-	_shards.text = "DATA  %d / %d" % [got, total]
+	_shards.text = "SHARDS  %d / %d" % [got, total]
 
 
 func _update_best() -> void:

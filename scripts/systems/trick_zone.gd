@@ -42,6 +42,10 @@ const NAMES := {
 var _player: PlayerController
 var _time: float = 0.0
 var _used_recently: float = 0.0
+## Unlock effect clock (-1 = idle) and what happened ("bought", "field", "need").
+var _fx_t: float = -1.0
+var _fx_result: String = ""
+const FX_TIME := 1.6
 
 
 func _ready() -> void:
@@ -137,6 +141,23 @@ func can_trigger(p: PlayerController) -> bool:
 		PlayerController.State.SLIDE, PlayerController.State.ROLL, PlayerController.State.VAULT]
 
 
+## A locked skill was attempted here (see Store.field_unlock).
+func play_unlock(result: String) -> void:
+	_fx_t = 0.0
+	_fx_result = result
+	if result == "need":
+		Audio.sfx(&"ui_back", global_position, 0.0)
+	else:
+		Audio.sfx(&"lock_on", global_position, 2.0)
+		Audio.sfx(&"shard", global_position, 0.0)
+		Audio.sfx(&"pulse", global_position, -6.0)
+	queue_redraw()
+
+
+func skill_id() -> String:
+	return Store.skill_for_trick(trick)
+
+
 func notify_performed() -> void:
 	_used_recently = 0.5
 	performed.emit(self)
@@ -175,6 +196,12 @@ var _clock: float = 0.0
 func _process(delta: float) -> void:
 	_time += delta
 	_clock += delta
+	if _fx_t >= 0.0:
+		_fx_t += delta
+		if _fx_t > FX_TIME:
+			_fx_t = -1.0
+		queue_redraw()
+		return
 	if _clock >= 1.0 / 30.0 and (Engine.is_editor_hint() or OnScreen.check(self, 500.0)):
 		_clock = 0.0
 		queue_redraw()
@@ -198,7 +225,18 @@ func _draw() -> void:
 		var ahead := to_local(_player.global_position).x * float(direction)
 		alpha = clampf(1.0 - (ahead - span.x - 40.0) / 200.0, 0.0, 1.0)
 	var hot := 1.0 if near else 0.0
-	SkillCard.draw_card(self, Vector2(-40.0 * float(direction), -215.0), CARD_KIND[trick], _time, hot, mandatory, alpha, Vector2(0, -2))
+	var card := Vector2(-40.0 * float(direction), -215.0)
+	var sid := "" if Engine.is_editor_hint() else skill_id()
+	var lock := 0.0 if sid == "" or Store.owns(sid) else 1.0
+	if _fx_t >= 0.0 and _fx_result != "need":
+		lock = 1.0 - clampf(_fx_t / 0.55, 0.0, 1.0)
+		alpha = maxf(alpha, 1.0 - clampf((_fx_t - 1.0) / 0.6, 0.0, 1.0))
+	if _fx_t >= 0.0 and _fx_result == "need":
+		card.x += sin(_fx_t * 60.0) * 8.0 * maxf(0.0, 1.0 - _fx_t * 2.5)
+	SkillCard.draw_card(self, card, CARD_KIND[trick], _time, hot, mandatory, alpha, Vector2(0, -2), lock,
+		Store.price(sid) if sid != "" else -1)
+	if _fx_t >= 0.0:
+		_draw_unlock_fx(card)
 	var path := local_path()
 	for i in range(path.size() - 1):
 		var a := Vector2(path[i].x * float(direction), path[i].y - 44.0)
@@ -207,3 +245,50 @@ func _draw() -> void:
 		for k in n:
 			if k % 2 == 0:
 				draw_circle(a.lerp(b, float(k) / float(maxi(n, 1))), 1.6, Color(cyan, (0.18 + 0.12 * pulse) * alpha))
+
+
+## Unlock burst over the card: white flash, an expanding ring, sparks, and
+## the result rising above it. Denied: a red "NEED n DATA".
+func _draw_unlock_fx(card: Vector2) -> void:
+	var t := _fx_t
+	var sz := SkillCard.SIZE
+	if _fx_result == "need":
+		var a := clampf(1.0 - (t - 1.0) / 0.6, 0.0, 1.0)
+		var txt := "NEED %d DATA" % Store.price(skill_id())
+		_tag(card + Vector2(0, -sz.y * 0.5 - 30.0), txt, Color(1.0, 0.35, 0.3), a)
+		return
+	var cyan := Color(0.45, 0.92, 1.0)
+	var gold := Color(1.0, 0.82, 0.4)
+	var col := gold if _fx_result == "field" else cyan
+	# Flash over the card.
+	var fa := clampf(1.0 - t / 0.35, 0.0, 1.0)
+	if fa > 0.0:
+		draw_rect(Rect2(card - sz * 0.5, sz), Color(1, 1, 1, 0.55 * fa))
+	# Ring and sparks.
+	var k := clampf(t / 0.7, 0.0, 1.0)
+	var e := 1.0 - pow(1.0 - k, 3.0)
+	draw_arc(card, 40.0 + 150.0 * e, 0, TAU, 48, Color(col, 0.8 * (1.0 - k)), 4.0 * (1.0 - k) + 1.0, true)
+	draw_arc(card, 20.0 + 90.0 * e, 0, TAU, 40, Color(1, 1, 1, 0.6 * (1.0 - k)), 2.0, true)
+	for i in 18:
+		var ang := TAU * float(i) / 18.0 + 0.3 * sin(float(i) * 7.1)
+		var d := Vector2(cos(ang), sin(ang))
+		var r0 := 30.0 + 170.0 * e * (0.7 + 0.3 * fmod(float(i) * 0.37, 1.0))
+		draw_line(card + d * r0, card + d * (r0 + 14.0 * (1.0 - k)), Color(col, 0.9 * (1.0 - k)), 2.0)
+	# Result text rising.
+	var ta := clampf(t / 0.2, 0.0, 1.0) * clampf((FX_TIME - t) / 0.5, 0.0, 1.0)
+	var y := -sz.y * 0.5 - 34.0 - 20.0 * e
+	if _fx_result == "field":
+		_tag(card + Vector2(0, y), "FIELD UNLOCK", gold, ta)
+	else:
+		_tag(card + Vector2(0, y), "UNLOCKED   -%d" % Store.price(skill_id()), cyan, ta, true)
+
+
+func _tag(at: Vector2, text: String, col: Color, a: float, diamond: bool = false) -> void:
+	var f := SkillCard.FONT
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + (22.0 if diamond else 0.0)
+	var r := Rect2(at - Vector2(w * 0.5 + 14.0, 18.0), Vector2(w + 28.0, 30.0))
+	draw_rect(r, Color(0.02, 0.03, 0.05, 0.85 * a))
+	draw_rect(Rect2(r.position.x, r.end.y - 2.0, r.size.x, 2.0), Color(col, a))
+	draw_string(f, Vector2(r.position.x + 14.0, at.y + 3.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, a))
+	if diamond:
+		SkillCard.draw_diamond(self, Vector2(r.end.x - 22.0, at.y - 3.0), 6.0, Color(col, a))

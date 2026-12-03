@@ -177,6 +177,16 @@ Readability: cyan rim = walkable, cyan chevrons = wall-run, red = Sentinel/dange
 - Hidden **data shards** on harder optional routes (5 in Level 1; implemented, counted in the HUD and results).
 - End-of-run rank based on time and shards.
 
+### DATA economy and the store [AGREED 3 Dec: owner's idea; prices PROPOSED]
+
+Data shards are the currency (**DATA**). A shard pays 1 the first time it is ever collected; shards already taken show as ghosts and pay nothing, so a level can't be farmed. A level's first clear pays 3 and its first S rank 5. The results screen shows DATA EARNED; the HUD shows the wallet under the shard tally.
+
+- **Skills.** Speed Vault and Dive Roll are open from the start. Bar Swing (3), Rail Grind (6) and Wall Flip (10) must be bought. A locked skill's card is see-through with a padlock and its price. Attempting a locked trick in its zone buys it on the spot (flash, rings, sparks, the padlock springs open, the wallet counts down). If the courier can't afford a **required** trick it is unlocked for free ("FIELD UNLOCK"), so the story can never be blocked; an unaffordable optional trick shakes and says how much DATA is needed.
+- **Gear** (switch on/off in the store): Kinetic Boots 30 (one mid-air jump with a flip and a shock ring), Jet Pack 45 (hold jump in the air to thrust; ~0.9 s of fuel, refuels on landing; drawn on his back from the mocap spine), Pulse Gauntlet 20 (faster recharge, longer reach), Shard Magnet 15 (pulls nearby shards in), Reinforced Jacket 25 (a fourth health bar).
+- **Styles:** a coloured rim light on Kael's silhouette: Cyan, Ember, Violet (8 each), Gold (20). Previewed live on the mocap idle in the store.
+
+Saved locally with the rest of the progress (`Store`, scripts/systems/store.gd). Mechanics tests set `Store.unlock_all` (everything owned, nothing saved); tests/store_tests.gd covers the economy.
+
 ## 6. Art direction [AGREED: "must look good, not slop"; style PROPOSED]
 
 - **Silhouette-forward.** Dark, strongly shaped foreground (player and architecture) against layered, atmospheric, lit backgrounds. This is our own look, not a copy of any reference game.

@@ -6,9 +6,16 @@ extends Area2D
 
 signal collected(shard: DataShard)
 
+## Collected on an earlier run: drawn as a ghost; still counts for the
+## rank, but pays no DATA.
+var known: bool = false
 var _time: float = 0.0
 var _taken: bool = false
 var _burst: float = 0.0
+var _magnet: bool = false
+var _player: Node2D
+var _pull: float = 0.0
+const MAGNET_RANGE := 190.0
 
 
 func _ready() -> void:
@@ -23,6 +30,21 @@ func _ready() -> void:
 		add_child(cs, false, Node.INTERNAL_MODE_FRONT)
 	if not Engine.is_editor_hint():
 		body_entered.connect(_on_body_entered)
+		_magnet = Store.equipped("gear_shard_magnet")
+
+
+func _physics_process(delta: float) -> void:
+	# Shard Magnet: once Kael is close, the shard flies to him.
+	if not _magnet or _taken or Engine.is_editor_hint():
+		return
+	if _player == null:
+		_player = get_tree().get_first_node_in_group(&"player") as Node2D
+		if _player == null:
+			return
+	var to := _player.global_position + Vector2(0, -46) - global_position
+	if _pull > 0.0 or to.length() < MAGNET_RANGE:
+		_pull += delta
+		global_position += to.normalized() * minf(to.length(), (300.0 + 2400.0 * _pull) * delta)
 
 
 func _process(delta: float) -> void:
@@ -46,6 +68,8 @@ func _on_body_entered(body: Node2D) -> void:
 
 func _draw() -> void:
 	var cyan := Color(0.45, 0.92, 1.0)
+	if known and not _taken:
+		cyan = Color(0.45, 0.92, 1.0, 0.45)
 	if _taken:
 		# Quick expanding ring, then gone.
 		var t := clampf(_burst / 0.45, 0.0, 1.0)
@@ -59,5 +83,5 @@ func _draw() -> void:
 	# A thin rotating glass diamond.
 	var w := 8.0 * absf(cos(spin)) + 2.0
 	var pts := PackedVector2Array([c + Vector2(0, -13), c + Vector2(w, 0), c + Vector2(0, 13), c + Vector2(-w, 0)])
-	draw_colored_polygon(pts, Color(0.75, 0.96, 1.0, 0.95))
+	draw_colored_polygon(pts, Color(0.75, 0.96, 1.0, 0.3 if known else 0.95))
 	draw_polyline(pts + PackedVector2Array([pts[0]]), cyan, 1.5)

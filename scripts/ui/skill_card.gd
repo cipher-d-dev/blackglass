@@ -41,10 +41,14 @@ static func texture(kind: String) -> Texture2D:
 ## Draw a card centred on `center` (local to `ci`). `hot` 0..1 = the player
 ## is in the window (brighter, slightly larger); `alpha` fades it out once
 ## passed; `ground` = where the projection beam lands (local).
+## `lock` 1 = locked (see-through card, padlock, price), easing to 0 as it
+## unlocks (the shackle lifts and the padlock fades). `price` < 0 hides it.
 static func draw_card(ci: CanvasItem, center: Vector2, kind: String, time: float, hot: float, mandatory: bool,
-		alpha: float = 1.0, ground: Vector2 = Vector2(NAN, NAN)) -> void:
+		alpha: float = 1.0, ground: Vector2 = Vector2(NAN, NAN), lock: float = 0.0, price: int = -1) -> void:
 	if alpha <= 0.01:
 		return
+	var lock_alpha := alpha
+	alpha *= 1.0 - 0.55 * clampf(lock, 0.0, 1.0)
 	var bob := sin(time * 1.7) * 3.0
 	var scale := 1.0 + 0.06 * hot
 	var c := center + Vector2(0, bob)
@@ -101,7 +105,44 @@ static func draw_card(ci: CanvasItem, center: Vector2, kind: String, time: float
 		ci.draw_polyline(PackedVector2Array([gc + Vector2(-5, -d * 2.5), gc + Vector2(0, d * 3.5), gc + Vector2(5, -d * 2.5)]), Color(1, 1, 1, alpha), 2.0, true)
 	if mandatory:
 		ci.draw_string(FONT_MED, Vector2(r.position.x + 8, r.position.y - 6), "REQUIRED", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(accent, 0.9 * alpha))
+	if lock > 0.01:
+		# Padlock over the still: the shackle lifts open as `lock` falls.
+		var open := 1.0 - lock
+		var la := lock_alpha * clampf(lock * 1.6, 0.0, 1.0)
+		draw_padlock(ci, img.get_center() + Vector2(0, 6), 1.0 + 0.25 * open, open, Color(1, 1, 1, la))
+		if price >= 0 and lock > 0.99:
+			var tag := Rect2(r.position.x + 8, r.end.y + 6, r.size.x - 16, 22)
+			_panel(ci, tag, Color(0.02, 0.03, 0.05, 0.85 * lock_alpha), Color(accent, 0.6 * lock_alpha), 1)
+			if price == 0 or mandatory:
+				ci.draw_string(FONT_MED, tag.position + Vector2(0, 16), "TRY IT TO UNLOCK", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 11, Color(1, 1, 1, 0.9 * lock_alpha))
+			else:
+				draw_diamond(ci, tag.position + Vector2(tag.size.x * 0.5 - 22, 11), 6.0, Color(CYAN, lock_alpha))
+				ci.draw_string(FONT, tag.position + Vector2(tag.size.x * 0.5 - 12, 17), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, lock_alpha))
 	ci.draw_set_transform(Vector2.ZERO)
+
+
+## A padlock icon: body plus a shackle that lifts and swings as `open` -> 1.
+static func draw_padlock(ci: CanvasItem, c: Vector2, size: float, open: float, col: Color) -> void:
+	var bw := 26.0 * size
+	var bh := 20.0 * size
+	var body := Rect2(c - Vector2(bw * 0.5, 0), Vector2(bw, bh))
+	var lift := 9.0 * size * open
+	var sc := c + Vector2(4.0 * size * open, -lift)
+	var sr := 8.0 * size
+	ci.draw_arc(sc, sr, PI, TAU, 16, col, 3.5 * size, true)
+	ci.draw_line(sc + Vector2(-sr, 0), sc + Vector2(-sr, lift + 2.0 * size * (1.0 - open)), col, 3.5 * size)
+	ci.draw_line(sc + Vector2(sr, 0), sc + Vector2(sr, 2.0 * size), col, 3.5 * size)
+	ci.draw_rect(body, col)
+	ci.draw_circle(c + Vector2(0, bh * 0.42), 3.0 * size, Color(0, 0, 0, col.a * 0.8))
+	ci.draw_rect(Rect2(c + Vector2(-1.2 * size, bh * 0.42), Vector2(2.4 * size, 6.0 * size)), Color(0, 0, 0, col.a * 0.8))
+
+
+## The DATA currency mark: a cut glass diamond.
+static func draw_diamond(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array([c + Vector2(0, -r * 1.3), c + Vector2(r, 0), c + Vector2(0, r * 1.3), c + Vector2(-r, 0)])
+	ci.draw_colored_polygon(pts, Color(col, col.a * 0.35))
+	ci.draw_polyline(pts + PackedVector2Array([pts[0]]), col, 1.5, true)
+	ci.draw_line(pts[0], pts[2], Color(1, 1, 1, col.a * 0.5), 1.0)
 
 
 static func _panel(ci: CanvasItem, r: Rect2, bg: Color, border: Color, width: int) -> void:

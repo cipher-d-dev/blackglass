@@ -7,6 +7,8 @@ signal run_finished(time: float)
 signal shards_changed(collected: int, total: int)
 signal player_respawned
 signal trick_done(trick_name: String, total: int)
+## DATA paid into the wallet this run (new shards, unlocks are separate).
+signal data_earned_changed(earned: int)
 
 ## Set by the opening sequence: play the run-in handoff when the level loads.
 static var play_intro: bool = false
@@ -28,6 +30,7 @@ var running: bool = true
 var shards_total: int = 0
 var shards_collected: int = 0
 var tricks_performed: int = 0
+var data_earned: int = 0
 var _respawn_at: Vector2
 var _stuck: float = 0.0
 
@@ -57,9 +60,12 @@ func _ready() -> void:
 			_intro()
 		else:
 			_drop_in()
+	var lid := level_id()
 	for sh in find_children("*", "DataShard", true, false):
 		shards_total += 1
 		(sh as DataShard).collected.connect(_on_shard)
+		# Already taken on an earlier run: a ghost that pays nothing.
+		(sh as DataShard).known = Store.shard_known(lid, sh.name)
 	shards_changed.emit.call_deferred(shards_collected, shards_total)
 
 
@@ -287,9 +293,21 @@ func _fly_in(ui: CinematicUI, zoom: Vector2, bias: float) -> void:
 	player.scripted_input_x = 0.0
 
 
-func _on_shard(_s: DataShard) -> void:
+func _on_shard(s: DataShard) -> void:
 	shards_collected += 1
 	shards_changed.emit(shards_collected, shards_total)
+	var paid := Store.collect_shard(level_id(), s.name)
+	if paid > 0:
+		data_earned += paid
+		data_earned_changed.emit(data_earned)
+
+
+## This level's id ("level_04"), from its HUD.
+func level_id() -> String:
+	var hud := get_node_or_null(^"HUD")
+	if hud != null and "level_id" in hud:
+		return str(hud.get("level_id"))
+	return name.to_lower()
 
 
 func finish() -> void:

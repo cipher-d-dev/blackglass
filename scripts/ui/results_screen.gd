@@ -27,6 +27,8 @@ var par: Vector3 = Vector3(45, 60, 80)
 var continue_text: String = "CONTINUE"
 ## This run opened the next level: say so in the footer.
 var unlocked_next: bool = false
+## DATA paid this run (new shards + first-clear / first-S bonuses).
+var data_earned: int = 0
 
 var _time: float = 0.0
 var _rank_label: Label
@@ -84,8 +86,9 @@ func _ready() -> void:
 	_row(stats, "TIME", RunHUD._fmt(run_time), run_time, func(v: float) -> String: return RunHUD._fmt(v))
 	_row(stats, "BEST", RunHUD._fmt(best_time) if best_time >= 0.0 else "--:--.--", -1.0, Callable())
 	if shards_total > 0:
-		_row(stats, "DATA SHARDS", "%d / %d" % [shards, shards_total], float(shards), func(v: float) -> String: return "%d / %d" % [int(v), shards_total])
+		_row(stats, "SHARDS", "%d / %d" % [shards, shards_total], float(shards), func(v: float) -> String: return "%d / %d" % [int(v), shards_total])
 	_row(stats, "TRICKS", str(tricks), float(tricks), func(v: float) -> String: return str(int(v)))
+	_row(stats, "DATA EARNED", "+%d" % data_earned, float(data_earned), func(v: float) -> String: return "+%d" % int(v))
 	_record_tag = _label("NEW RECORD", FONT_BOLD, 22, GOLD)
 	_record_tag.modulate.a = 0.0
 	stats.add_child(_record_tag)

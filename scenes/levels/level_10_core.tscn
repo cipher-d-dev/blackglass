@@ -584,7 +584,7 @@ position = Vector2(25480.0, -760.0)
 script = ExtResource("trick")
 trick = 1
 span = Vector2(190.0, 230.0)
-mandatory = false
+mandatory = true
 
 [node name="SwingBar0" type="Line2D" parent="Tricks"]
 points = PackedVector2Array(9490, -540, 9750, -540)

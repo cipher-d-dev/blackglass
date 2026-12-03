@@ -97,7 +97,7 @@ func _build_hero() -> void:
 	world.add_child(roof)
 	var kael := SilhouetteModel.new()
 	kael.start_clip = "idle"
-	kael.rim_color = Color(0.45, 0.92, 1.0, 0.55)
+	kael.rim_color = Store.rim_color() if Store.rim_color().a > 0.1 else Color(0.45, 0.92, 1.0, 0.55)
 	var vs := get_viewport_rect().size
 	kael.position = Vector2(vs.x * 0.74, vs.y * 0.8)
 	kael.scale = Vector2.ONE * 2.1
@@ -133,6 +133,7 @@ func _build_menu() -> void:
 		play_text = "CONTINUE  ·  %s %s" % [Progress.LEVELS[_continue_i].num, Progress.LEVELS[_continue_i].title]
 	_menu.add_child(UIKit.button(play_text, _play, 400))
 	_menu.add_child(UIKit.button("LEVELS", func() -> void: _go(SELECT_SCENE), 400))
+	_menu.add_child(UIKit.button("STORE", _store, 400))
 	_menu.add_child(UIKit.button("SETTINGS", _settings, 400))
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
 		_menu.add_child(UIKit.button("QUIT", func() -> void: get_tree().quit(), 400))
@@ -166,6 +167,16 @@ func _go(path: String) -> void:
 			push_error("Boot screen: missing scene %s" % path))
 
 
+func _store() -> void:
+	_menu.visible = false
+	var s := StoreScreen.new()
+	add_child(s)
+	move_child(s, _fade.get_index())
+	s.closed.connect(func() -> void:
+		_menu.visible = true
+		(_menu.get_child(2) as Button).grab_focus())
+
+
 func _settings() -> void:
 	_menu.visible = false
 	var s := SettingsPanel.new()
@@ -173,4 +184,4 @@ func _settings() -> void:
 	move_child(s, _fade.get_index())
 	s.closed.connect(func() -> void:
 		_menu.visible = true
-		(_menu.get_child(2) as Button).grab_focus())
+		(_menu.get_child(3) as Button).grab_focus())

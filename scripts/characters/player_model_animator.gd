@@ -19,6 +19,7 @@ const AIR_HIPS_Y := -44.0
 ## name -> [clip, start, end, speed, hold]
 const SEG := {
 	"jump": ["jump", 0.1, 0.62, 1.0, true],
+	"double": ["flip", 0.5, 1.4, 2.0, true],
 	"roll": ["roll", 0.32, 1.0, 2.1, true],
 	"slide": ["slide", 0.25, 0.8, 1.0, true],
 	"vault": ["vault_1", 0.3, 0.95, 1.4, true],
@@ -64,7 +65,11 @@ func _ready() -> void:
 		return
 	if rig != null:
 		rig.visible = false
-	player.jumped.connect(func(_k: StringName) -> void: _start("jump", true))
+	player.jumped.connect(func(k: StringName) -> void:
+		if k == &"double":
+			_start("double", true)
+		elif k != &"jet":
+			_start("jump", true))
 	player.hurt.connect(func(_hp: int) -> void: _overlay("hit", 0.4))
 	var pulse := player.get_node_or_null(^"Pulse")
 	if pulse != null and pulse.has_signal(&"pulsed"):
@@ -127,10 +132,16 @@ func _process(delta: float) -> void:
 				# Skydive: belly-down, arms out (Mixamo "Falling").
 				_loop("sky_fall", 1.0, 0.25)
 				airborne = true
+			S.AIR when player.jetting:
+				# Jet Pack: flying forward, body out flat.
+				_loop("sky_fall", 1.0, 0.18)
+				airborne = true
 			S.AIR:
 				airborne = true
 				if _seg_name == "jump" and model.anim.current_animation_position < 0.6:
 					pass  # Let the jump play out.
+				elif _seg_name == "double" and model.anim.current_animation_position < 1.35:
+					pass  # The kinetic flip.
 				elif v.y > 120.0 or _seg_name != "jump":
 					_loop("fall", 1.0, 0.25)
 			S.VEHICLE:

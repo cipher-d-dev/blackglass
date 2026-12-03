@@ -124,6 +124,7 @@ func _show_results(run_time: float, countdown: float) -> void:
 	rs.par = par
 	var rank := ResultsScreen.rank_for(run_time, rs.shards, rs.shards_total, par)
 	rs.unlocked_next = Progress.complete(level_id, rank)
+	rs.data_earned = level.data_earned + Store.reward_level(level_id, rank)
 	var next := Progress.next_scene(level_id)
 	rs.continue_text = "NEXT LEVEL" if next != "" else "LEVELS"
 	ui.add_child(rs)

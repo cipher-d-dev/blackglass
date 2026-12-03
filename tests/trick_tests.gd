@@ -13,6 +13,7 @@ var _tricks: Array = []
 
 
 func _init() -> void:
+	Store.unlock_all = true  # Mechanics, not the economy.
 	# These tests drive the classic controls.
 	GameSettings.load_settings()
 	GameSettings.control_scheme = "swipe"
