@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn134pqohqb1o"
-path="res://.godot/imported/bg_scan.jpg-6be27bbdcfedc55ae9c05532d4a0d31b.ctex"
+uid="uid://bsjh003cqcbrm"
+path="res://.godot/imported/adaptive_foreground_432.png-6a9ec6d0c9353f66dc856e508a89696a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/opening/bg_scan.jpg"
-dest_files=["res://.godot/imported/bg_scan.jpg-6be27bbdcfedc55ae9c05532d4a0d31b.ctex"]
+source_file="res://assets/branding/adaptive_foreground_432.png"
+dest_files=["res://.godot/imported/adaptive_foreground_432.png-6a9ec6d0c9353f66dc856e508a89696a.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.82
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://jnjp7wsju2om"
-path="res://.godot/imported/ch_castro_watch.png-e1648ccc20ad637e2168a82fe611ceb8.ctex"
+uid="uid://cv7ocgp82ryxh"
+path="res://.godot/imported/icon_192.png-9347244adf44c865d0acbaead00d240e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/opening/cutouts/ch_castro_watch.png"
-dest_files=["res://.godot/imported/ch_castro_watch.png-e1648ccc20ad637e2168a82fe611ceb8.ctex"]
+source_file="res://assets/branding/icon_192.png"
+dest_files=["res://.godot/imported/icon_192.png-9347244adf44c865d0acbaead00d240e.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.82
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

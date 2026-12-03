@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://croflm7m3v1xm"
-path="res://.godot/imported/bg_festival.jpg-8137696c01592fecbab93f0eef82a689.ctex"
+uid="uid://c1ae813jx71rj"
+path="res://.godot/imported/adaptive_monochrome_432.png-2371ed6df6505b4ea1b7ae6d1207c1dc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/opening/source/bg_festival.jpg"
-dest_files=["res://.godot/imported/bg_festival.jpg-8137696c01592fecbab93f0eef82a689.ctex"]
+source_file="res://assets/branding/adaptive_monochrome_432.png"
+dest_files=["res://.godot/imported/adaptive_monochrome_432.png-2371ed6df6505b4ea1b7ae6d1207c1dc.ctex"]
 
 [params]
 
