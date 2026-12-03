@@ -1,4 +1,4 @@
-# BLACKGLASS — Development Plan
+# HALCYON — Development Plan
 
 **Deadline:** Sunday 6 December 2026, 11:59 PM WAT. **Target submission:** Sunday afternoon, not the last hour.
 **Team:** 2 (project owner + teammate). One submission for the team.
@@ -96,7 +96,7 @@ Build order (each step tested before the next):
 - [ ] Human play-test (keyboard + phone): owner.
 
 ### Phase 5 — Cinematics and story
-- [x] Story names agreed: Castro, Engineer Iris Vale, Halcyon.
+- [x] Story names agreed: Kael, Engineer Iris Vale, Halcyon.
 - [x] Reusable cinematic layer: letterbox, captions, typewriter dialogue, fades, flash, hold-to-skip (every step skips cleanly).
 - [x] Story pieces: crowd that panics, fireworks, explosion, rig outfits (Iris's coat, no courier kit) and story poses, RigActor puppet with the gameplay run cycle.
 - [x] Opening motion comic (~60 s): festival → attack → blackout and SENTINEL turns → handover → run, flowing directly into Level 1's intro run.
@@ -147,7 +147,7 @@ Build order (each step tested before the next):
 | 2 Dec | Trick gesture must **match** the trick (up = flips/vaults, down = dives/grinds), generous window; 2 mandatory trick spots in Level 1 with soft fail | Engineering default (owner didn't pick; can change) |
 | 2 Dec | Demo video: 2–3 min, 720p, ~30 MB; also uploaded to YouTube/Drive as a fallback link (max allowed 5 min) | From hackathon group |
 | 2 Dec | Tracker never runs in editor, tests or bot recordings (Mavuly flags automated play); INTERNET permission only when the tracker is added | Engineering |
-| 2 Dec | Names: Castro, Engineer Iris Vale, Halcyon | Owner |
+| 2 Dec | Names: Kael, Engineer Iris Vale, Halcyon | Owner |
 | 2 Dec | Level 1 ending hook: wanted screens + device Stage 2 countdown | Owner delegated → engineering |
 | 2 Dec | Commits now authored as the owner (cipher-d-dev); Claude stays as co-author | Owner |
 | 2 Dec | Package id `com.cipherd.blackglass` (cannot change after public release without breaking updates) | Engineering, owner to confirm |

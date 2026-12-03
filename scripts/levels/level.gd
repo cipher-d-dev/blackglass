@@ -19,7 +19,7 @@ static var play_intro: bool = false
 ## Title card for the drop-in intro (levels without the film hand-off).
 @export var intro_title: String = ""
 @export var intro_sub: String = ""
-## How Castro arrives in the drop-in intro: running in, skydiving with a
+## How Kael arrives in the drop-in intro: running in, skydiving with a
 ## parachute, or flying in on a glider.
 @export_enum("run", "parachute", "glider") var entrance: int = 0
 
@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 		return  # Game over is showing; nothing more to do here.
 	if player.global_position.y > kill_y:
 		respawn_player()
-	# Simple controls: if Castro is pinned against a wall he can't get over,
+	# Simple controls: if Kael is pinned against a wall he can't get over,
 	# put him back at the checkpoint instead of running in place forever.
 	if PlayerController.auto_run and running and player.input_enabled \
 			and player.state == PlayerController.State.GROUND and absf(player.velocity.x) < 15.0:
@@ -129,7 +129,7 @@ func _on_checkpoint(cp: Checkpoint) -> void:
 		player.health.heal(1)
 
 
-## Opening handoff, continuing the film: the camera starts tight on Castro
+## Opening handoff, continuing the film: the camera starts tight on Kael
 ## inside the server room (letterboxed), he sprints and smashes through the
 ## glass, and the camera pulls out to the gameplay framing as he lands;
 ## control arrives mid-stride.
@@ -187,7 +187,7 @@ func _intro() -> void:
 	ui.queue_free()
 
 
-## Intro for levels 2 and 3: letterboxed title card over a tight shot, Castro
+## Intro for levels 2 and 3: letterboxed title card over a tight shot, Kael
 ## already running; the camera pulls out and control arrives mid-stride.
 func _drop_in() -> void:
 	running = false
@@ -213,7 +213,7 @@ func _drop_in() -> void:
 	ui.fade(0.0, 0.6)
 	if entrance != 0:
 		# The title waits for touchdown: during the flight the camera sits on
-		# Castro and his canopy, right where the centred title would go.
+		# Kael and his canopy, right where the centred title would go.
 		await _fly_in(ui, zoom, bias)
 		ui.letterbox(false, 0.6)
 		ui.caption(intro_title, intro_sub, 2.2, Color(0.75, 0.92, 1.0))

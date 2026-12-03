@@ -1,6 +1,6 @@
 class_name FlightGear
 extends Node2D
-## The glider wing or parachute canopy over Castro while he flies (GLIDE),
+## The glider wing or parachute canopy over Kael while he flies (GLIDE),
 ## drawn in the game's language: a black silhouette with a cool rim light.
 ## The control bar / risers hang from his actual hand bones (the mocap
 ## "hang" clip), so the lines always meet his hands. Unfolds on deploy,

@@ -12,7 +12,7 @@ const SCENES := {
 }
 
 @export var character: String = "castro"
-## On-screen pixels per metre (Castro is ~1.83 m tall).
+## On-screen pixels per metre (Kael is ~1.83 m tall).
 @export var px_per_unit: float = 46.0
 ## Metres covered by the square render (fits flips and long vaults).
 @export var view_units: float = 3.2

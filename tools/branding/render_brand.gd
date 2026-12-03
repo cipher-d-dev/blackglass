@@ -1,5 +1,5 @@
 extends SceneTree
-## Renders BLACKGLASS branding from in-game art: Castro (the real mocap
+## Renders HALCYON branding from in-game art: Kael (the real mocap
 ## model) smashing through a pane of black glass, a red SENTINEL eye behind.
 ## Run (needs a display):
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/branding/render_brand.gd
@@ -216,7 +216,7 @@ func _run() -> void:
 	var m5 := _hero(v5, 1080.0, Vector2(140, 0), true, true, true)
 	var word := Node2D.new()
 	word.draw.connect(func() -> void:
-		var t := "BLACKGLASS"
+		var t := "HALCYON"
 		var fsz := 132
 		var w := FONT.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
 		var x := 1880.0 - w

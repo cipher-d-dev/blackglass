@@ -1,6 +1,6 @@
 class_name EndingSequence
 extends Node
-## Level ending, played when the run finishes: Castro runs out and stops,
+## Level ending, played when the run finishes: Kael runs out and stops,
 ## the screens ahead switch to wanted notices, (Level 1 only) the device
 ## wakes with the Stage 2 countdown, a title card, then the results.
 ## CONTINUE goes to the next level, or to level select after the last.
@@ -11,7 +11,7 @@ const FONT_MED := preload("res://assets/fonts/chakra_petch/ChakraPetch-Medium.tt
 
 @export var level: Level
 @export var camera: FollowCamera
-## Where Castro stops running.
+## Where Kael stops running.
 @export var stop_x: float = 15950.0
 ## Camera focus while the screens light up.
 @export var look_at: Vector2 = Vector2(16200, -620)
@@ -22,9 +22,9 @@ const FONT_MED := preload("res://assets/fonts/chakra_petch/ChakraPetch-Medium.tt
 ## Level 1: the device wakes with the Stage 2 countdown.
 @export var device: bool = true
 @export var kicker: String = "DISTRICT 01  ·  CENTRAL"
-@export var outro_title: String = "BLACKGLASS"
+@export var outro_title: String = "HALCYON"
 @export var outro_sub: String = "NEXT  ·  THE TRANSIT YARDS"
-## Camera move while the screens light up, relative to Castro.
+## Camera move while the screens light up, relative to Kael.
 @export var camera_offset: Vector2 = Vector2(260, -230)
 ## Rank thresholds in seconds: S under x, A under y, B under z.
 @export var par: Vector3 = Vector3(45, 60, 80)

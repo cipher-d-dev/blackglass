@@ -93,7 +93,7 @@ func _run() -> void:
 			screens_on = false
 	_check("ending switches screens to wanted notices and finishes",
 		"" if (ending.finished and screens_on) else "finished=%s screens=%s" % [ending.finished, screens_on])
-	_check("Castro stops near the end point", "" if absf(lvl2.player.global_position.x - ending.stop_x) < 120.0 else "x=%.0f" % lvl2.player.global_position.x)
+	_check("Kael stops near the end point", "" if absf(lvl2.player.global_position.x - ending.stop_x) < 120.0 else "x=%.0f" % lvl2.player.global_position.x)
 
 	print("\n%d passed, %d failed" % [_passes, _fails.size()])
 	for f in _fails:

@@ -1,4 +1,4 @@
-"""BLACKGLASS sound synthesizer: every sound effect and the music, made from
+"""HALCYON sound synthesizer: every sound effect and the music, made from
 scratch (noise, oscillators, FFT filters, a convolution reverb). Original and
 licence-free.
 

@@ -1,4 +1,4 @@
-# BLACKGLASS — Game Design
+# HALCYON — Game Design
 
 Status markers used below:
 
@@ -21,9 +21,10 @@ In truth, an internal faction in the security directorate staged the attack to j
 
 **Protagonist:** a young underground courier and rooftop runner. He is not a soldier or a superhero; his edge is knowing the rooftops, shortcuts, service passages and infrastructure. A critically injured engineer hands him a device holding evidence of PROJECT BLACKGLASS, its control architecture, and an authentication key for an emergency failsafe. He has to escape the lockdown and reach somewhere that can transmit the failsafe.
 
-### Names [AGREED 2 Dec]
+### Names [AGREED 2 Dec; renamed 3 Dec]
 
-- Protagonist: **Castro**, a young rooftop courier.
+- Game: **HALCYON** (renamed from BLACKGLASS on 3 Dec). The city's name is the title; *Project Blackglass* stays as the conspiracy.
+- Protagonist: **Kael**, a young rooftop courier (renamed from Castro on 3 Dec).
 - The injured engineer: **Engineer Iris Vale**.
 - The city: **Halcyon**.
 
@@ -37,14 +38,14 @@ In truth, an internal faction in the security directorate staged the attack to j
 4. The blast: the central tower erupts; fireworks die.
 5. Blackout: screens flip to BLACKOUT PROTOCOL; red beams; the crowd runs.
 6. SENTINEL takes the sky: a red-eyed drone formation over the burning city.
-7. Castro backlit on a rooftop (title card), turns, runs.
+7. Kael backlit on a rooftop (title card), turns, runs.
 8. Tracking on his legs; the city streaks past.
 9. Wide: he leaps a rooftop gap and lands in a roll.
 10. Iris alone in the server room, hurt, clutching the device as a red light passes.
-11. Castro runs in and kneels by her.
-**The call [AGREED 3 Dec]:** Iris sends her SOS out on every courier channel: the evidence has to be carried out of a sealed city, and couriers are the people who move things across it. Every courier hears it; in the middle of the lockdown only Castro answers. In the room: IRIS *"You came. No one else answered."* / CASTRO *"I'm here. Can you stand?"*
+11. Kael runs in and kneels by her.
+**The call [AGREED 3 Dec]:** Iris sends her SOS out on every courier channel: the evidence has to be carried out of a sealed city, and couriers are the people who move things across it. Every courier hears it; in the middle of the lockdown only Kael answers. In the room: IRIS *"You came. No one else answered."* / KAEL *"I'm here. Can you stand?"*
 
-Castro's lines are reactions only (his motivation and what he knows stay open): on the roof, *"Server Hall 7... Hold on."*; kneeling by her, *"I'm here. Can you stand?"*; and, cut off, *"Planned it? Who—"*.
+Kael's lines are reactions only (his motivation and what he knows stay open): on the roof, *"Server Hall 7... Hold on."*; kneeling by her, *"I'm here. Can you stand?"*; and, cut off, *"Planned it? Who—"*.
 
 12. Close-up: the device passes hand to hand. IRIS: *"It wasn't an attack. They planned it."* / *"The proof is all on there. And the key."*
 13. Found: a red searchlight floods the room. IRIS: *"Don't let them scan you. Run!"*
@@ -54,9 +55,9 @@ Film dialogue is typed out in the bottom letterbox bar (Courier Prime) under a n
 
 ### Level 1 ending (built, Phase 5) [PROPOSED by engineering at the owner's request]
 
-Castro drops over the district wall. Every screen in the next district switches to *UNCLEARED PERSON / REPORT ON SIGHT* with a silhouette. The device wakes: *BLACKGLASS, AUTHENTICATION KEY LINKED, NEXT STAGE OF OPERATION IN, STAGE 2 05:59:59*, counting down. Title card *BLACKGLASS / TO BE CONTINUED*, then results.
+Kael drops over the district wall. Every screen in the next district switches to *UNCLEARED PERSON / REPORT ON SIGHT* with a silhouette. The device wakes: *BLACKGLASS, AUTHENTICATION KEY LINKED, NEXT STAGE OF OPERATION IN, STAGE 2 05:59:59*, counting down. Title card *BLACKGLASS / TO BE CONTINUED*, then results.
 
-Deliberately **not** decided by these scenes: where Castro goes next, what the failsafe does, who in the directorate is behind it, Iris's own role or fate, and Castro's personal motivation.
+Deliberately **not** decided by these scenes: where Kael goes next, what the failsafe does, who in the directorate is behind it, Iris's own role or fate, and Kael's personal motivation.
 
 ### First-build story scope [AGREED]
 
@@ -66,7 +67,7 @@ Only: the attack → the engineer's handover → the protagonist becomes a targe
 
 Do not invent canon for these without the owner:
 
-- Castro's personal motivation and connection to the events.
+- Kael's personal motivation and connection to the events.
 - Iris Vale's role in the programme and what happens to her after the handover.
 - Relationship between the independent radio station and the Central Relay Spire.
 - How the failsafe works and what it does.

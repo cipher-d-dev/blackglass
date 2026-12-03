@@ -1,10 +1,10 @@
-# BLACKGLASS
+# HALCYON
 
 An original 2D cinematic parkour action-adventure for Android, built for the **Mavuly Hackathon 2026** (submission deadline: Sunday 6 December 2026, 11:59 PM WAT).
 
 Halcyon, Unity Festival night. The city's autonomous defense network, SENTINEL, turns its drones on the crowd, the central spire is bombed, and every screen switches to **BLACKOUT PROTOCOL**: districts sealed, anyone without clearance treated as hostile. The official story calls it an attack.
 
-In Server Hall 7, engineer **Iris Vale**, badly hurt, has pulled the files on **PROJECT BLACKGLASS** onto a device. She needs someone to carry it out of a sealed city, so she sends an SOS across every courier channel in Halcyon. Every courier hears it. Only one answers: **Castro**, a young rooftop courier. She presses the device into his hand: *"It wasn't an attack. They planned it. The proof is all on there. And the key."* Then SENTINEL finds the room: *"Don't let them scan you. Run!"*
+In Server Hall 7, engineer **Iris Vale**, badly hurt, has pulled the files on **PROJECT BLACKGLASS** onto a device. She needs someone to carry it out of a sealed city, so she sends an SOS across every courier channel in Halcyon. Every courier hears it. Only one answers: **Kael**, a young rooftop courier. She presses the device into his hand: *"It wasn't an attack. They planned it. The proof is all on there. And the key."* Then SENTINEL finds the room: *"Don't let them scan you. Run!"*
 
 The game is his escape across six sealed districts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry and the Skyway. He has no weapons and no armour, only speed and the routes over the city he knows better than anyone. Who planned the attack and what the key unlocks are left open for later chapters.
 
@@ -16,7 +16,7 @@ The game is his escape across six sealed districts: the Rooftops, the Transit Ya
 |---|---|
 | ![Halcyon on Unity Festival night](docs/screenshots/01_festival.jpg) | ![The central spire is bombed](docs/screenshots/02_blast.jpg) |
 | *Opening film: Halcyon, Unity Festival night* | *The spire is bombed* |
-| ![Iris hands Castro the device](docs/screenshots/03_handoff.jpg) | ![District 01, the rooftops](docs/screenshots/04_rooftops.jpg) |
+| ![Iris hands Kael the device](docs/screenshots/03_handoff.jpg) | ![District 01, the rooftops](docs/screenshots/04_rooftops.jpg) |
 | *"It wasn't an attack. They planned it."* | *District 01: tips on the blimp, skill cards at the marks* |
 | ![SENTINEL drones lock on](docs/screenshots/05_sentinels.jpg) | ![Parachute drop into District 03](docs/screenshots/06_parachute.jpg) |
 | *SENTINEL drones: stun them with a pulse or stay out of the beam* | *District 03 opens with a parachute drop* |
@@ -27,7 +27,7 @@ The game is his escape across six sealed districts: the Rooftops, the Transit Ya
 
 ## How it plays
 
-Castro runs on his own (Simple mode); you time the moves. Swipe up to jump, vault and wall-run; swipe down to slide, dive and grind; tap to pulse and stun a drone. Skill marks show a glass card with the move before you reach it. Some districts throw in a glider or a parachute.
+Kael runs on his own (Simple mode); you time the moves. Swipe up to jump, vault and wall-run; swipe down to slide, dive and grind; tap to pulse and stun a drone. Skill marks show a glass card with the move before you reach it. Some districts throw in a glider or a parachute.
 
 Three health bars. A SENTINEL hit costs one, a new checkpoint gives one back. Falling sends you back to the last checkpoint but doesn't heal you. Lose all three and you've been **scanned**: the run is over and the district restarts from the beginning.
 
@@ -68,7 +68,7 @@ The first open takes a minute while Godot imports assets into `.godot/`. That fo
 | Pause | Esc or P | Start |
 | Debug overlay | F3 | — |
 
-On a phone the game is played with touch: in **Simple** mode Castro runs on his own and you swipe up to jump and down to slide; the classic modes let you steer yourself, with swipes or on-screen buttons. Mouse clicks emulate touch so both can be tested on desktop.
+On a phone the game is played with touch: in **Simple** mode Kael runs on his own and you swipe up to jump and down to slide; the classic modes let you steer yourself, with swipes or on-screen buttons. Mouse clicks emulate touch so both can be tested on desktop.
 
 ## Building the Android APK
 

@@ -1,6 +1,6 @@
 class_name GameOverScreen
 extends CanvasLayer
-## Shown when the last health bar goes: SENTINEL has scanned Castro. Time
+## Shown when the last health bar goes: SENTINEL has scanned Kael. Time
 ## slows, the screen bleeds red, a scan bar sweeps down and tracking brackets
 ## close on him; then SCANNED with RESTART LEVEL / QUIT TO TITLE.
 ## The level has already stopped the run; this only presents it.
@@ -98,7 +98,7 @@ func _draw_fx() -> void:
 		var sy := ease(k, 0.6) * vs.y
 		_fx.draw_rect(Rect2(0, sy - 40, vs.x, 40), Color(RED, 0.08))
 		_fx.draw_line(Vector2(0, sy), Vector2(vs.x, sy), Color(1, 0.55, 0.45, 0.9), 2.0)
-	# Tracking brackets closing on Castro, then a lock tag.
+	# Tracking brackets closing on Kael, then a lock tag.
 	var close := ease(clampf(_t / 0.8, 0.0, 1.0), 0.4)
 	var half := lerpf(220.0, 58.0, close)
 	var c := _target
@@ -113,4 +113,4 @@ func _draw_fx() -> void:
 			var font := CinematicUI.FONT_SEMI
 			var pct := minf(97.0 + (_t - 0.8) * 8.0, 99.8)
 			_fx.draw_string(font, c + Vector2(half + 10, -half * 1.3 + 14), "MATCH %.1f%%" % pct, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, col)
-			_fx.draw_string(font, c + Vector2(half + 10, -half * 1.3 + 34), "CASTRO · UNCLEARED", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(col, 0.8))
+			_fx.draw_string(font, c + Vector2(half + 10, -half * 1.3 + 34), "KAEL · UNCLEARED", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(col, 0.8))

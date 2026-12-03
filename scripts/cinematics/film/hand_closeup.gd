@@ -1,7 +1,7 @@
 class_name HandCloseup
 extends Node2D
 ## Extreme close-up: Iris's hand (from the right) presses the device into
-## Castro's hand (from the left); `progress` 0..1 drives the pass, then the
+## Kael's hand (from the left); `progress` 0..1 drives the pass, then the
 ## device locks onto his wrist with a cyan surge. Silhouettes on a lit back.
 
 @export var device_color: Color = Color(0.45, 0.92, 1.0)
@@ -39,7 +39,7 @@ func _draw() -> void:
 	# Rim pass first (offset up), then the black silhouette on top.
 	_hand(Vector2(-520, 116), 1.0, 0.4 + 0.6 * t, rim)
 	_hand(Vector2(520, 56 + 30.0 * t), -1.0, 1.0 - 0.7 * t, rim)
-	_hand(Vector2(-520, 120), 1.0, 0.4 + 0.6 * t, black)                 # Castro, receiving
+	_hand(Vector2(-520, 120), 1.0, 0.4 + 0.6 * t, black)                 # Kael, receiving
 	_hand(Vector2(520, 60 + 30.0 * t), -1.0, 1.0 - 0.7 * t, black)        # Iris, giving
 	var from := Vector2(170, 40)
 	var to := Vector2(-190, 70)

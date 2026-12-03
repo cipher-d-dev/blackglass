@@ -15,8 +15,8 @@ static var screen_shake: bool = true
 ## "performance" renders at 720p and scales up (default on phones);
 ## "quality" renders at full screen resolution.
 static var show_fps: bool = false
-## "wide" (see more of the city) or "close" (Castro bigger on screen).
-static var camera_view: String = "wide"
+## "wide" (see more of the city) or "close" (Kael bigger on screen).
+static var camera_view: String = "close"
 static var graphics: String = "performance" if OS.has_feature("mobile") else "quality"
 static var _loaded: bool = false
 

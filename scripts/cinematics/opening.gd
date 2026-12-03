@@ -8,10 +8,10 @@ extends Node2D
 ##   mid-film), cities are baked to textures, hidden shots don't render;
 ## - the camera only ever moves with eased tweens.
 ##
-## Ends on Iris's "Run." -> black -> Level 1, which opens tight on Castro in
+## Ends on Iris's "Run." -> black -> Level 1, which opens tight on Kael in
 ## the server room: he smashes through the glass and the camera pulls out
 ## into gameplay.
-## Story canon (owner-approved): Castro, Engineer Iris Vale, Halcyon.
+## Story canon (owner-approved): Kael, Engineer Iris Vale, Halcyon.
 
 const NEXT_SCENE := "res://scenes/levels/level_01_rooftops.tscn"
 const MENU_SCENE := "res://scenes/main/boot_screen.tscn"
@@ -22,8 +22,8 @@ static var played_this_launch: bool = false
 const RED := Color(1.0, 0.28, 0.16)
 const CYAN := Color(0.45, 0.92, 1.0)
 const GOLD := Color(1.0, 0.8, 0.5)
-## Dialogue name plates: Castro in his rim-light cyan, Iris in amber.
-const CASTRO_CYAN := Color(0.5, 0.9, 1.0)
+## Dialogue name plates: Kael in his rim-light cyan, Iris in amber.
+const KAEL_CYAN := Color(0.5, 0.9, 1.0)
 const INK := Color(0.016, 0.018, 0.028)
 
 ## Palettes for the painted city.
@@ -474,7 +474,7 @@ func _build_all() -> void:
 		d.swarm_drones.append([dv, depth, rng.randf_range(0.0, 1.0)])
 	d.swarm = swarm
 
-	# 7. Castro on the rooftop, backlit by the burning district.
+	# 7. Kael on the rooftop, backlit by the burning district.
 	s = _shot("castro")
 	var roof := RooftopBlock.new()
 	roof.position = Vector2(-400, 600)
@@ -502,7 +502,7 @@ func _build_all() -> void:
 		s.add_child(b)
 	d.gap_castro = _model(s, "castro", Vector2(-120, 540), 78.0, Color(1.0, 0.55, 0.3, 0.6), 1.5)
 
-	# The server room (Iris's extraction, Castro's arrival, the handover,
+	# The server room (Iris's extraction, Kael's arrival, the handover,
 	# found). One room design; each shot has its own copy.
 	for name in ["iris", "room", "hands", "found"]:
 		s = _shot(name)
@@ -731,7 +731,7 @@ func _shot_iris() -> void:
 	await ui.wait(2.4)
 
 
-## 8. Castro on a rooftop, backlit by the fire. His courier wrist unit
+## 8. Kael on a rooftop, backlit by the fire. His courier wrist unit
 ## lights up with her SOS. Every courier heard it; he is the one who goes.
 func _shot_castro() -> void:
 	_show("castro", "alarm")
@@ -742,7 +742,7 @@ func _shot_castro() -> void:
 	cam.position = Vector2(520, 420)
 	cam.zoom = Vector2.ONE * 1.05
 	_camera(Vector2(540, 440), 1.18, 5.0)
-	ui.caption("CASTRO", "", 2.2, Color(1.0, 0.92, 0.85))
+	ui.caption("KAEL", "", 2.2, Color(1.0, 0.92, 0.85))
 	await ui.wait(1.6)
 	Audio.sfx(&"device_beep")
 	wrist.ping = 0.0
@@ -750,7 +750,7 @@ func _shot_castro() -> void:
 	ui.dialogue("", "COURIER SOS: IRIS VALE, SERVER HALL 7", 0.4)
 	await ui.wait(1.5)
 	c.facing = 1
-	ui.dialogue("CASTRO", "Server Hall 7... Hold on.", 0.8, CASTRO_CYAN)
+	ui.dialogue("KAEL", "Server Hall 7... Hold on.", 0.8, KAEL_CYAN)
 	c.play("sprint", 0.25, 1.1)
 	Audio.sfx(&"whoosh", null, -4.0)
 	_move(c, "position:x", 1500.0, 1.3, Tween.TRANS_QUAD, Tween.EASE_IN)
@@ -784,7 +784,7 @@ func _shot_gap() -> void:
 	await ui.wait(0.95)
 
 
-## 10. Castro runs in and kneels by her.
+## 10. Kael runs in and kneels by her.
 func _shot_room() -> void:
 	_show("room")
 	var iris: SilhouetteModel = d.room_iris
@@ -799,7 +799,7 @@ func _shot_room() -> void:
 	c.segment("kneel", 0.9, 2.3, 1.5, 0.15)
 	await ui.wait(0.3)
 	await ui.dialogue("IRIS", "You came. No one else answered.", 0.5)
-	await ui.dialogue("CASTRO", "I'm here. Can you stand?", 0.4, CASTRO_CYAN)
+	await ui.dialogue("KAEL", "I'm here. Can you stand?", 0.4, KAEL_CYAN)
 
 
 ## 11. Close two-shot: the device passes from her hand to his.
@@ -817,7 +817,7 @@ func _shot_hands() -> void:
 	_camera(Vector2(660, 480), 1.3, 4.6)
 	await ui.dialogue("IRIS", "It wasn't an attack. They planned it.", 0.7)
 	# Cut off: she talks over him before his line can fade.
-	ui.dialogue("CASTRO", "Planned it? Who—", 1.0, CASTRO_CYAN)
+	ui.dialogue("KAEL", "Planned it? Who—", 1.0, KAEL_CYAN)
 	await ui.wait(0.75)
 	_move(d.hand_device, "travel", 1.0, 1.8)
 	ui.dialogue("IRIS", "The proof is all on there. And the key.", 1.0)

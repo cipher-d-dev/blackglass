@@ -35,7 +35,7 @@ var scripted_input_x: float = 0.0
 
 var state: State = State.AIR
 var facing: int = 1
-## Simple controls: Castro runs forward on his own; the player only jumps
+## Simple controls: Kael runs forward on his own; the player only jumps
 ## and slides. Airborne he keeps going the way he faces (no steering), so
 ## wall jumps between two walls still work; ledges climb automatically.
 static var auto_run: bool = false

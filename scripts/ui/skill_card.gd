@@ -2,7 +2,7 @@
 class_name SkillCard
 extends RefCounted
 ## Glossy glass card floating over a skill spot: a still of the move
-## (pre-rendered from Castro's mocap, tools/ui/render_skill_cards.gd), its
+## (pre-rendered from Kael's mocap, tools/ui/render_skill_cards.gd), its
 ## name and the gesture, all inside one rounded glass panel, projected from
 ## a small pad at the take-off point like a hologram.
 

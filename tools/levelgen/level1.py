@@ -65,7 +65,7 @@ w.sub_resource('[sub_resource type="RectangleShape2D" id="finish_shape"]\nsize =
 # ---------------------------------------------------------------------------
 # (name, x, top_y, width, height, options)
 blocks = [
-    # S0 The server room Castro bursts out of (film hand-off)
+    # S0 The server room Kael bursts out of (film hand-off)
     ("S0_RoomFloor",   -1100, -160,  480, 1000, dict(seed_value=50, props=False)),
     ("S0_RoomCeiling", -1100,-1400,  480, 1000, dict(seed_value=51, warning_light=True)),
     ("S0_RoomBack",    -1180,-1400,   80, 2400, dict(seed_value=52, props=False)),
@@ -132,7 +132,7 @@ billboards = [
 wanted = [  # x, roof_y, size, post
     (15600, -420, (250, 76), 120),
     (16140, -420, (320, 96), 100),
-    (15870, -420, (360, 110), 330),   # tall one, high above Castro
+    (15870, -420, (360, 110), 330),   # tall one, high above Kael
 ]
 ending = dict(stop_x=15950, look_at=(15900, -640))
 

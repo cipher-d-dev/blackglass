@@ -1,5 +1,5 @@
 extends SceneTree
-## Renders the still previews for the glass skill cards from Castro's real
+## Renders the still previews for the glass skill cards from Kael's real
 ## mocap: a multi-exposure "chronophoto" of each move (earlier poses fainter),
 ## white on transparent, so the card can tint it. Writes
 ## assets/ui/skills/<skill>.png (360x200).

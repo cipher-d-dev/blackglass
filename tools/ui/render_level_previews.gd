@@ -1,6 +1,6 @@
 extends SceneTree
 ## Snapshots of each level for the level-select cards: the real level at a
-## characteristic spot (HUD hidden), Castro in frame. Writes
+## characteristic spot (HUD hidden), Kael in frame. Writes
 ## assets/ui/levels/<level_id>.png (640x360).
 ##
 ## xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \

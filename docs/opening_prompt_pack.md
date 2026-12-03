@@ -5,7 +5,7 @@ The opening is built in the game engine from still illustrations: depth layers, 
 ## How to use Gemini for this
 
 1. In the Gemini app, ask it to create an image and paste a prompt from below. Add the **style block** to the end of *every* prompt.
-2. **Make `CH1` (the Castro reference sheet) first.** For every later prompt that shows Castro, **attach the CH1 image** and start with: *"Using the attached character as reference, keep his face, outfit and scarf identical."* Do the same with `CH5` for Iris if she appears twice.
+2. **Make `CH1` (the Kael reference sheet) first.** For every later prompt that shows Kael, **attach the CH1 image** and start with: *"Using the attached character as reference, keep his face, outfit and scarf identical."* Do the same with `CH5` for Iris if she appears twice.
 3. Ask for **16:9 widescreen landscape** for backgrounds. Character cut-outs can be any shape.
 4. Regenerate until it's right. Things to reject:
    - any text or logos in the image
@@ -28,24 +28,24 @@ The opening is built in the game engine from still illustrations: depth layers, 
 ## Characters (make these first)
 
 **CH1_castro_sheet.png**: the reference sheet
-> Character reference sheet of Castro, a 19-year-old rooftop courier, slim and athletic, a young Black man with short dark hair. Dark charcoal hooded jacket (hood down), a long pale off-white scarf, a dark cross-body courier sling bag, dark slim cargo trousers, worn dark running shoes. Three views side by side: front, side, back. Neutral standing pose. Plain light grey background.
+> Character reference sheet of Kael, a 19-year-old rooftop courier, slim and athletic, a young Black man with short dark hair. Dark charcoal hooded jacket (hood down), a long pale off-white scarf, a dark cross-body courier sling bag, dark slim cargo trousers, worn dark running shoes. Three views side by side: front, side, back. Neutral standing pose. Plain light grey background.
 
-*(Castro's look is a default proposal. Change any detail you like **before** generating; everything later is matched to this sheet.)*
+*(Kael's look is a default proposal. Change any detail you like **before** generating; everything later is matched to this sheet.)*
 
 **CH2_castro_watch.png** (attach CH1)
-> Castro standing at the edge of a rooftop seen from the side, facing right, scarf moving in the wind, looking out at fireworks, relaxed. Strong warm rim light from the right.
+> Kael standing at the edge of a rooftop seen from the side, facing right, scarf moving in the wind, looking out at fireworks, relaxed. Strong warm rim light from the right.
 
 **CH3_castro_run.png** (attach CH1)
-> Castro sprinting, side view facing right, mid-stride, leaning forward, scarf streaming behind him, determined.
+> Kael sprinting, side view facing right, mid-stride, leaning forward, scarf streaming behind him, determined.
 
 **CH4_castro_kneel.png** (attach CH1)
-> Castro kneeling on one knee, side view facing right, leaning forward with one hand reaching out to help someone, worried expression.
+> Kael kneeling on one knee, side view facing right, leaning forward with one hand reaching out to help someone, worried expression.
 
 **CH5_iris.png**
 > Engineer Iris Vale, a woman in her forties, short dark hair, a long dark grey technical coat with a small glowing cyan ID badge, dust-covered and hurt but determined. She sits slumped against a wall, side view facing left, holding out a small slim black-glass device glowing with a single cyan line.
 
 **CH6_castro_leap.png** (attach CH1)
-> Castro mid-leap, side view facing right, body stretched forward, arms up in front of his face as if about to crash through glass, scarf whipping behind, a slim black device glowing cyan on his left forearm. Dynamic action pose.
+> Kael mid-leap, side view facing right, body stretched forward, arms up in front of his face as if about to crash through glass, scarf whipping behind, a slim black device glowing cyan on his left forearm. Dynamic action pose.
 
 **DR1_drone.png**
 > A SENTINEL security drone: angular matte-black hovering drone, compact hull with two rotor pods, a single large glowing red eye at the front, a faint red searchlight cone. Side view.
@@ -85,7 +85,7 @@ The opening is built in the game engine from still illustrations: depth layers, 
 | 2 Being watched | BG2 | *Every street watched by SENTINEL* |
 | 3 The blast | BG3 (+ in-engine flash, shake, glass) | — |
 | 4 Lockdown | BG4 + DR1 | *BLACKOUT PROTOCOL* |
-| 5 Castro | BG5 + CH2 → CH3 | **CASTRO** |
+| 5 Kael | BG5 + CH2 → CH3 | **CASTRO** |
 | 6 Handover | BG6 + CH4 + CH5 | *"It wasn't an attack. They planned it."* |
 | 7 Found | BG7 + DR1 | *"Evidence, and the key. Don't let them scan you. Run."* |
 | 8 The jump | BG7 + CH6 → in-game glass shatter | (gameplay begins) |
