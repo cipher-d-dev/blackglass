@@ -208,7 +208,7 @@ func _go(path: String) -> void:
 	_leaving = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.35)
-	tw.tween_callback(func() -> void: get_tree().change_scene_to_file(path))
+	tw.tween_callback(func() -> void: SceneLoader.go(get_tree(), path))
 
 
 func _draw_card(art: Control, b: Button, i: int, open: bool) -> void:

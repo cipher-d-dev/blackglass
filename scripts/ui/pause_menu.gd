@@ -106,4 +106,4 @@ func _settings() -> void:
 
 func _quit() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(TITLE_SCENE)
+	SceneLoader.go(get_tree(), TITLE_SCENE)

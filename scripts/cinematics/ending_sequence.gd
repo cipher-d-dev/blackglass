@@ -131,7 +131,7 @@ func _show_results(run_time: float, countdown: float) -> void:
 		await ui.fade(1.0, 0.5)
 		if next != "":
 			Level.play_intro = true
-			get_tree().change_scene_to_file(next)
+			SceneLoader.go(get_tree(), next)
 		else:
-			get_tree().change_scene_to_file(SELECT_SCENE))
+			SceneLoader.go(get_tree(), SELECT_SCENE))
 	await rs.reveal()

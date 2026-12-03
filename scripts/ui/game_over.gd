@@ -74,7 +74,7 @@ func _restart() -> void:
 func _quit() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
-	get_tree().change_scene_to_file(TITLE_SCENE)
+	SceneLoader.go(get_tree(), TITLE_SCENE)
 
 
 func _notification(what: int) -> void:

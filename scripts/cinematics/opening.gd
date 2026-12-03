@@ -861,6 +861,6 @@ func _finish() -> void:
 		Level.play_intro = true
 	await ui.fade(1.0, 0.25)
 	if ResourceLoader.exists(next):
-		get_tree().change_scene_to_file(next)
+		SceneLoader.go(get_tree(), next)
 	else:
 		push_error("Opening: missing %s" % next)
