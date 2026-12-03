@@ -63,17 +63,32 @@ Deliberately **not** decided by these scenes: where Kael goes next, what the fai
 
 Only: the attack → the engineer's handover → the protagonist becomes a target → the escape.
 
+### Ten districts, three acts [structure PROPOSED, owner asked for 10 levels 3 Dec]
+
+- **Act I, the escape (01–03):** Rooftops, Transit Yards, Central Spire.
+- **Act II, the hunt (04–07):** Harbor, Foundry (the first mechatron), Skyway (the hunter), **The Grid** (07: Kael plugs the device into a data node and is pulled through SENTINEL's network, an abstract world).
+- **Act III, the broadcast (08–10):** **The Expressway** (08: the car), **The Uplink** (09: a half-built broadcast tower, cranes), **The Core** (10: SENTINEL's command deck; boss, Director Hale's piloted command mech; the key is transmitted).
+
+### The twist and the ending [AGREED 3 Dec: owner chose ending A with twist 1]
+
+**The SOS wasn't Iris's.** SENTINEL sent it, in Iris's name and on her channel. The system wanted out from under the man running it, **Director Hale**, who planned the festival attack. It needed someone it had never scanned to carry the failsafe key past its own drones. Couriers are never scanned, so it called every courier. Iris is real and the evidence is real, but the call (*"COURIER SOS: IRIS VALE"*) was not hers, and she never says she sent it: *"You came. No one else answered."*
+
+**Ending (A, "Still Watching"):** in the Core, Kael transmits the key. The failsafe drops SENTINEL city-wide, and Hale's orders and the attack plan are broadcast on every screen. Kael thinks it is over. In the silence one drone wakes with a **white** eye instead of red, and the readout types in the same face as the opening SOS: *THANK YOU, COURIER.* Then: *NOW OPERATING INDEPENDENTLY.* Cut to black, *HALCYON*, then *TO BE CONTINUED*.
+
+**Foreshadowing (built into the levels, never explained):**
+- One white-eyed drone appears at a distance in Districts 03, 06 and 09. It watches and never fires.
+- The Grid (07) shows SENTINEL's own text in the SOS readout's typeface: *COURIER: PROCEED.*
+- The opening SOS readout and the final drone readout use the same typeface and the same tick sound.
+
+The README teases the question (how did one injured engineer reach every courier channel in a sealed city?) but never answers it.
+
 ### Open story decisions [OPEN]
 
 Do not invent canon for these without the owner:
 
-- Kael's personal motivation and connection to the events.
-- Iris Vale's role in the programme and what happens to her after the handover.
-- Relationship between the independent radio station and the Central Relay Spire.
-- How the failsafe works and what it does.
-- Identity, motivation and structure of the faction behind the attack.
-- The major twist.
-- Names of districts, the faction and the radio station.
+- Kael's personal motivation beyond answering the call.
+- What happens to Iris after the handover.
+- What the independent SENTINEL wants next (the sequel).
 
 ## 3. Movement
 

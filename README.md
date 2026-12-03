@@ -6,7 +6,9 @@ Halcyon, Unity Festival night. The city's autonomous defense network, SENTINEL, 
 
 In Server Hall 7, engineer **Iris Vale**, badly hurt, has pulled the files on **PROJECT BLACKGLASS** onto a device. She needs someone to carry it out of a sealed city, so she sends an SOS across every courier channel in Halcyon. Every courier hears it. Only one answers: **Kael**, a young rooftop courier. She presses the device into his hand: *"It wasn't an attack. They planned it. The proof is all on there. And the key."* Then SENTINEL finds the room: *"Don't let them scan you. Run!"*
 
-The game is his escape across six sealed districts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry and the Skyway. He has no weapons and no armour, only speed and the routes over the city he knows better than anyone. Who planned the attack and what the key unlocks are left open for later chapters.
+The game is his run across ten districts of a sealed city, from the rooftops where it starts to the core of SENTINEL itself. He has no weapons and no armour, only speed, the routes over the city he knows better than anyone, and whatever he can drive. The proof has to reach a transmitter, and the key has to go into the one machine that can stop SENTINEL.
+
+But one question never gets asked: in a city under blackout, with every channel locked down, **how did one injured engineer reach every courier in Halcyon?**
 
 **Download:** the latest APK is on the [Releases page](https://github.com/cipher-d-dev/blackglass/releases/latest) (Android 7.0+, sideload).
 
@@ -31,7 +33,7 @@ Kael runs on his own (Simple mode); you time the moves. Swipe up to jump, vault 
 
 Three health bars. A SENTINEL hit costs one, a new checkpoint gives one back. Falling sends you back to the last checkpoint but doesn't heal you. Lose all three and you've been **scanned**: the run is over and the district restarts from the beginning.
 
-Six districts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry and the Skyway. Each is ranked on time, and finishing one opens the next.
+Ten districts in three acts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry, the Skyway, the Grid, the Expressway, the Uplink and the Core. On the way: SENTINEL drones, a hunter that chases you, mechatrons that shake the roofs, a car across the expressway, a crane ride up the Uplink, and a boss at the Core. Each district is ranked on time, and finishing one opens the next.
 
 - **Design:** [GAME_DESIGN.md](GAME_DESIGN.md)
 - **Plan & progress:** [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)
