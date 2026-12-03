@@ -205,6 +205,20 @@ def build(cfg, out):
             w.node(f"Mech{i}", "Node2D", "Enemies", position=m["pos"], script=mech,
                    patrol_half=float(m.get("half", 220.0)), walk_speed=float(m.get("speed", 62.0)),
                    trigger_range=float(m.get("range", 560.0)))
+    if cfg.get("ramps"):
+        ramp = w.ext_resource("Script", "res://scripts/environment/ramp.gd", "ramp")
+        for i, r in enumerate(cfg["ramps"]):
+            w.node(f"Ramp{i}", "StaticBody2D", "Geometry", position=r["pos"], script=ramp,
+                   length=float(r.get("length", 260.0)), rise=float(r.get("rise", 90.0)))
+    if cfg.get("vehicles"):
+        veh = w.ext_resource("Script", "res://scripts/vehicles/vehicle.gd", "veh")
+        for i, v in enumerate(cfg["vehicles"]):
+            extra = {k: (float(v[k]) if isinstance(v[k], (int, float)) else v[k])
+                     for k in ("cruise_speed", "boost_speed", "hop_velocity") if k in v}
+            if "paint" in v:
+                extra["paint_color"] = col(v["paint"])
+            w.node(f"Vehicle{i}", "CharacterBody2D", ".", position=v["pos"], script=veh,
+                   kind={"car": 0, "bike": 1}[v.get("kind", "car")], exit_x=float(v.get("exit_x", 1e9)), **extra)
     chase = cfg.get("chase")
     if chase:
         w.node("Hunter", None, "Enemies", instance=hunter_scene, position=chase["hunter_at"])

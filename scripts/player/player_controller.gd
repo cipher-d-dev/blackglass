@@ -17,7 +17,7 @@ signal hurt(remaining_hp: int)
 signal trick_performed(trick_name: String)
 signal glide_changed(active: bool)
 
-enum State { GROUND, AIR, SLIDE, ROLL, WALL_RUN, WALL_SLIDE, VAULT, LEDGE_HANG, LEDGE_CLIMB, TRICK, GLIDE }
+enum State { GROUND, AIR, SLIDE, ROLL, WALL_RUN, WALL_SLIDE, VAULT, LEDGE_HANG, LEDGE_CLIMB, TRICK, GLIDE, VEHICLE }
 
 const WALL_RUN_GROUP: StringName = &"wall_run"
 const STAND_SIZE := Vector2(26, 82)  # Matches the drawn body height (head top ~83 px).
@@ -76,6 +76,8 @@ enum Glide { GLIDER, PARACHUTE }
 var glide_mode: Glide = Glide.GLIDER
 ## Skydive before the canopy opens (visual only; the state is AIR).
 var freefall: bool = false
+## The vehicle he is riding (State.VEHICLE): it drives, he rides along.
+var vehicle: Node2D
 ## Set every physics frame by an Updraft the player is inside (px/s of lift).
 var updraft: float = 0.0
 var _flares: int = 0
@@ -110,6 +112,8 @@ func _physics_process(delta: float) -> void:
 	_tick_timers(delta)
 	state_time += delta
 
+	if state == State.VEHICLE:
+		return  # The vehicle moves him.
 	match state:
 		State.GROUND: _state_ground(delta)
 		State.AIR: _state_air(delta)
@@ -611,6 +615,9 @@ func _land(impact: float) -> void:
 func take_hit(source: Vector2, amount: int = 1) -> bool:
 	if health == null or not health.damage(amount):
 		return false
+	if state == State.VEHICLE:
+		hurt.emit(health.hp)  # Hit through the bodywork: no knockback.
+		return true
 	var dir := signf(global_position.x - source.x)
 	if dir == 0.0:
 		dir = float(-facing)
@@ -645,6 +652,8 @@ func reposition(at: Vector2) -> void:
 ## start); checkpoint respawns after a fall keep it.
 func respawn(at: Vector2, heal: bool = true) -> void:
 	freefall = false
+	visible = true
+	vehicle = null
 	global_position = at
 	velocity = Vector2.ZERO
 	_wall_runs_used.clear()
@@ -707,6 +716,26 @@ func _change_state(new_state: State) -> void:
 	state_changed.emit(old, new_state)
 	if old == State.GLIDE or new_state == State.GLIDE:
 		glide_changed.emit(new_state == State.GLIDE)
+
+
+## Climb into a vehicle: hidden, carried by it until exit_vehicle().
+func enter_vehicle(v: Node2D) -> void:
+	vehicle = v
+	velocity = Vector2.ZERO
+	_set_short(false)
+	trick_zone_running = null
+	visible = false
+	_change_state(State.VEHICLE)
+
+
+## Bail out (or be thrown out) with a launch velocity.
+func exit_vehicle(launch: Vector2) -> void:
+	vehicle = null
+	visible = true
+	velocity = launch
+	facing = 1 if launch.x >= 0.0 else -1
+	_change_state(State.AIR)
+	reset_physics_interpolation()
 
 
 func _set_short(short: bool) -> void:

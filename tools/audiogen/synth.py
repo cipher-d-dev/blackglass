@@ -211,6 +211,13 @@ def make_sfx():
     # Typewriter key for film dialogue: a short clack with a little body.
     sfx("type_tick", mix(highpass(noise(0.025), 2500) * env(0.025, 0.0005, 0.006),
                          tone(180, 0.03) * env(0.03, 0.001, 0.01) * 0.5), 0.3)
+    # Engine loop for vehicles: a low four-stroke rumble, exactly 1 s so it
+    # loops seamlessly (no fades); pitch follows speed in game.
+    t = t_axis(1.0)
+    fire = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 30 * t)) * 0.6
+    eng = (np.sin(2 * np.pi * 60 * t) * 0.6 + np.sin(2 * np.pi * 120 * t + 0.5) * 0.3 + np.sin(2 * np.pi * 180 * t) * 0.12) * fire
+    eng = eng + lowpass(rng.standard_normal(len(t)), 900) * 0.08
+    write_ogg(os.path.join(SFX_DIR, "engine_loop.ogg"), normalize(lowpass(eng, 1400), 0.6))
     sfx("death", reverb(mix(sweep(300, 40, 0.8, "saw") * env(0.8, 0.005, 0.25) * 0.5, lowpass(noise(0.6), 1500) * env(0.6, 0.005, 0.15)), 1.0, 0.3), 0.8)
 
 

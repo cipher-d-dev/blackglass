@@ -23,6 +23,8 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("level="):
 			LEVEL = Progress.LEVELS[int(a.substr(6)) - 1].scene
+		elif a.begins_with("scene="):
+			LEVEL = a.substr(6)
 		elif a == "classic":
 			classic = true
 		elif a == "passive":
@@ -87,6 +89,9 @@ func _run() -> void:
 		Input.action_release(&"slide")
 		if _cool > 0.0 or (passive and p.state == PlayerController.State.GLIDE):
 			continue
+		if p.state == PlayerController.State.VEHICLE:
+			_drive(p.vehicle as Vehicle)
+			continue
 		# Mech shockwaves: hop them when the front is about to reach him.
 		if p.state == PlayerController.State.GROUND and _wave_close(p):
 			Input.action_press(&"jump")
@@ -113,3 +118,29 @@ func _run() -> void:
 	if not done[0]:
 		print("NOT FINISHED: best x %.0f, respawns %d (finish x %.0f), now at %s state %s" % [_best_x, _respawns, (lvl.get_node(^"Finish") as Node2D).global_position.x, p.global_position, PlayerController.State.keys()[p.state]])
 	quit()
+
+
+## Driving: hop barriers, gaps and shockwaves at a lookahead that grows with
+## speed; boost up ramps.
+func _drive(v: Vehicle) -> void:
+	if v == null or not v.is_on_floor():
+		return
+	var o := v.global_position
+	var look := 60.0 + v.velocity.x * 0.12
+	var front := o.x + v._wheelbase() * 0.5
+	var hit := _ray(Vector2(o.x, o.y - 24), Vector2(front + look, o.y - 24))
+	var wall := not hit.is_empty() and (hit.normal as Vector2).x < -0.9  # Not ramps.
+	var gap := _ray(Vector2(front + look * 0.4, o.y - 20), Vector2(front + look * 0.4, o.y + 200)).is_empty()
+	var wave := false
+	for n in get_nodes_in_group(&"shockwaves"):
+		var w := n as Mechatron.Shockwave
+		if w != null and w.alive():
+			if (w.front().x - front) < look * 0.8 and w.front().x > o.x - 60 and absf(w.front().y - o.y) < 40:
+				wave = true
+	if wall or gap or wave:
+		Input.action_press(&"jump")
+		_cool = 0.3
+		print("  hop at x %.0f (%s)" % [o.x, "wall" if wall else ("gap" if gap else "wave")])
+	elif v.get_floor_normal().x < -0.1:
+		Input.action_press(&"slide")
+		_cool = 0.3
