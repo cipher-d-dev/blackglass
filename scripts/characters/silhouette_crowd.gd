@@ -81,6 +81,15 @@ func set_facing(i: int, facing: int) -> void:
 	(members[i].model as Node3D).rotation.y = 0.0 if facing >= 0 else PI
 
 
+## Sink a member by `metres` over `time` (s): the "Falling" mocap is a
+## mid-air flail with the hips at standing height, so a faller has to be
+## lowered to lie flat on the ground.
+func drop(i: int, metres: float, time: float = 0.35) -> void:
+	var m := members[i].model as Node3D
+	var tw := create_tween()
+	tw.tween_property(m, "position:y", -metres * m.scale.y, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
 ## Walk / run along the ground at vx px/s.
 func set_velocity(i: int, vx: float) -> void:
 	members[i].vx = vx

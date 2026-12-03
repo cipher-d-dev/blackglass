@@ -29,6 +29,10 @@ const PLATFORM_LAYER := 64
 ## Draw as a steel girder instead of a building.
 @export var girder: bool = false:
 	set(v): girder = v; _sync()
+## Silhouette shape: plain building, rail car (Level 2 trains) or a
+## shipping container.
+@export_enum("building", "railcar", "container") var kind: int = 0:
+	set(v): kind = v; _sync()
 ## Jump up through from below, land on top (girders, rails, awnings).
 @export var one_way: bool = false:
 	set(v): one_way = v; _sync()
@@ -65,6 +69,7 @@ func _sync() -> void:
 		vis.wall_run_panel = wall_run
 		vis.wall_run_left = wall_run_left
 		vis.style = 1 if girder else 0
+		vis.kind = kind
 	if not Engine.is_editor_hint():
 		if wall_run:
 			add_to_group(PlayerController.WALL_RUN_GROUP)

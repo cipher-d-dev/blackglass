@@ -1,0 +1,933 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/pieces/rooftop.tscn" id="roof"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="Script" path="res://scripts/levels/level.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/systems/follow_camera.gd" id="cam"]
+[ext_resource type="Script" path="res://scripts/systems/checkpoint.gd" id="cp"]
+[ext_resource type="Script" path="res://scripts/levels/finish_zone.gd" id="finish"]
+[ext_resource type="Script" path="res://scripts/systems/data_shard.gd" id="shard"]
+[ext_resource type="Script" path="res://scripts/environment/vista_sky.gd" id="vsky"]
+[ext_resource type="Script" path="res://scripts/environment/vista_layer.gd" id="vista"]
+[ext_resource type="Script" path="res://scripts/environment/rain_layer.gd" id="rain"]
+[ext_resource type="Script" path="res://scripts/environment/billboard.gd" id="board"]
+[ext_resource type="Script" path="res://scripts/environment/string_lights.gd" id="lights"]
+[ext_resource type="Script" path="res://scripts/enemies/drone_visual.gd" id="drone"]
+[ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="debug"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="touch"]
+[ext_resource type="Script" path="res://scripts/ui/run_hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/systems/trick_zone.gd" id="trick"]
+[ext_resource type="Script" path="res://scripts/levels/chase_director.gd" id="chase"]
+[ext_resource type="Script" path="res://scripts/cinematics/ending_sequence.gd" id="ending"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="pause"]
+[ext_resource type="Script" path="res://scripts/ui/hint_label.gd" id="hint"]
+[ext_resource type="Script" path="res://scripts/environment/crane.gd" id="crane"]
+[ext_resource type="Script" path="res://scripts/environment/spire_backdrop.gd" id="spire"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sentinel_drone.tscn" id="drone_scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/chase_hunter.tscn" id="hunter_scene"]
+[ext_resource type="Shader" path="res://assets/effects/shaders/screen_grade.gdshader" id="grade"]
+[ext_resource type="FontFile" path="res://assets/fonts/chakra_petch/ChakraPetch-SemiBold.ttf" id="font_sb"]
+[ext_resource type="FontFile" path="res://assets/fonts/chakra_petch/ChakraPetch-Medium.ttf" id="font_md"]
+
+[sub_resource type="ShaderMaterial" id="grade_mat"]
+shader = ExtResource("grade")
+shader_parameter/vignette_strength = 0.3
+shader_parameter/vignette_radius = 0.95
+shader_parameter/shadow_tint = Color(0.05, 0.015, 0.035, 1)
+shader_parameter/grain_amount = 0.025
+
+[sub_resource type="RectangleShape2D" id="cp_shape"]
+size = Vector2(60, 160)
+
+[sub_resource type="RectangleShape2D" id="finish_shape"]
+size = Vector2(80, 400)
+
+[node name="Level02" type="Node2D" node_paths=PackedStringArray("player", "camera", "spawn_point")]
+script = ExtResource("level")
+player = NodePath("Player")
+camera = NodePath("Camera")
+spawn_point = NodePath("Spawn")
+kill_y = 900.0
+intro_title = "DISTRICT 02"
+intro_sub = "THE TRANSIT YARDS · DAWN"
+
+[node name="SkyLayer" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Sky" type="Node2D" parent="SkyLayer"]
+script = ExtResource("vsky")
+size = Vector2(1280.0, 720.0)
+top_color = Color(0.122, 0.165, 0.322, 1.0)
+mid_color = Color(0.541, 0.310, 0.478, 1.0)
+horizon_color = Color(1.000, 0.690, 0.439, 1.0)
+glow_color = Color(1.000, 0.878, 0.659, 1.0)
+glow_x = 0.72
+horizon_y = 0.8
+alarm_color = Color(1, 0.4, 0.25, 0)
+shaft_color = Color(1, 0.85, 0.6, 0.08)
+seed_value = 7
+
+[node name="FarParallax" type="Parallax2D" parent="."]
+z_index = -5
+scroll_scale = Vector2(0.06, 0.04)
+repeat_size = Vector2(1800.0, 0.0)
+repeat_times = 1
+
+[node name="FarCity" type="Node2D" parent="FarParallax"]
+script = ExtResource("vista")
+width = 1800.0
+base_y = 545.0
+seed_value = 5
+depth = 0.92
+height_range = Vector2(230.0, 470.0)
+width_range = Vector2(45.0, 110.0)
+gap_range = Vector2(-10.0, 20.0)
+floor_h = 9.0
+detail = 0.3
+lit_ratio = 0.16
+fog_height = 200.0
+shape_mix = Vector3(0.25, 0.25, 0.1)
+face_color = Color(0.478, 0.345, 0.471, 1.0)
+shade_color = Color(0.337, 0.243, 0.388, 1.0)
+edge_color = Color(1.000, 0.839, 0.682, 1.0)
+haze_color = Color(0.953, 0.690, 0.557, 1.0)
+window_dark = Color(0.306, 0.227, 0.388, 1.0)
+window_lit = Color(1.000, 0.906, 0.761, 1.0)
+glow_color = Color(1.000, 0.784, 0.565, 1.0)
+accent_red = Color(1.000, 0.353, 0.235, 1.0)
+
+[node name="BackParallax" type="Parallax2D" parent="."]
+z_index = -5
+scroll_scale = Vector2(0.12, 0.07)
+repeat_size = Vector2(1800.0, 0.0)
+repeat_times = 1
+
+[node name="BackCity" type="Node2D" parent="BackParallax"]
+script = ExtResource("vista")
+width = 1800.0
+base_y = 575.0
+seed_value = 9
+depth = 0.66
+height_range = Vector2(170.0, 360.0)
+width_range = Vector2(90.0, 190.0)
+gap_range = Vector2(10.0, 70.0)
+floor_h = 15.0
+detail = 0.6
+lit_ratio = 0.2
+fog_height = 170.0
+face_color = Color(0.478, 0.345, 0.471, 1.0)
+shade_color = Color(0.337, 0.243, 0.388, 1.0)
+edge_color = Color(1.000, 0.839, 0.682, 1.0)
+haze_color = Color(0.953, 0.690, 0.557, 1.0)
+window_dark = Color(0.306, 0.227, 0.388, 1.0)
+window_lit = Color(1.000, 0.906, 0.761, 1.0)
+glow_color = Color(1.000, 0.784, 0.565, 1.0)
+accent_red = Color(1.000, 0.353, 0.235, 1.0)
+
+[node name="MidParallax" type="Parallax2D" parent="."]
+z_index = -5
+scroll_scale = Vector2(0.24, 0.12)
+repeat_size = Vector2(1800.0, 0.0)
+repeat_times = 1
+
+[node name="MidCity" type="Node2D" parent="MidParallax"]
+script = ExtResource("vista")
+width = 1800.0
+base_y = 605.0
+seed_value = 21
+depth = 0.36
+height_range = Vector2(150.0, 330.0)
+width_range = Vector2(170.0, 300.0)
+gap_range = Vector2(40.0, 140.0)
+floor_h = 24.0
+detail = 1.0
+lit_ratio = 0.24
+fog_height = 150.0
+billboards = 1
+billboard_texts = PackedStringArray("TRANSIT SUSPENDED")
+face_color = Color(0.478, 0.345, 0.471, 1.0)
+shade_color = Color(0.337, 0.243, 0.388, 1.0)
+edge_color = Color(1.000, 0.839, 0.682, 1.0)
+haze_color = Color(0.953, 0.690, 0.557, 1.0)
+window_dark = Color(0.306, 0.227, 0.388, 1.0)
+window_lit = Color(1.000, 0.906, 0.761, 1.0)
+glow_color = Color(1.000, 0.784, 0.565, 1.0)
+accent_red = Color(1.000, 0.353, 0.235, 1.0)
+
+[node name="NearParallax" type="Parallax2D" parent="."]
+z_index = -5
+scroll_scale = Vector2(0.45, 0.22)
+repeat_size = Vector2(1800.0, 0.0)
+repeat_times = 1
+
+[node name="NearCity" type="Node2D" parent="NearParallax"]
+script = ExtResource("vista")
+width = 1800.0
+base_y = 575.0
+seed_value = 33
+depth = 0.14
+height_range = Vector2(70.0, 150.0)
+width_range = Vector2(180.0, 320.0)
+gap_range = Vector2(60.0, 200.0)
+floor_h = 30.0
+detail = 0.7
+lit_ratio = 0.12
+fog_height = 60.0
+fog_alpha = 0.4
+shape_mix = Vector3(0, 0, 0)
+face_color = Color(0.478, 0.345, 0.471, 1.0)
+shade_color = Color(0.337, 0.243, 0.388, 1.0)
+edge_color = Color(1.000, 0.839, 0.682, 1.0)
+haze_color = Color(0.953, 0.690, 0.557, 1.0)
+window_dark = Color(0.306, 0.227, 0.388, 1.0)
+window_lit = Color(1.000, 0.906, 0.761, 1.0)
+glow_color = Color(1.000, 0.784, 0.565, 1.0)
+accent_red = Color(1.000, 0.353, 0.235, 1.0)
+
+[node name="SkyDrones" type="Node2D" parent="."]
+z_index = -2
+
+[node name="Drone0" type="Node2D" parent="SkyDrones"]
+position = Vector2(1800.0, -420.0)
+scale = Vector2(0.6, 0.6)
+script = ExtResource("drone")
+beam_angle = 20.0
+beam_length = 520.0
+beam_alpha = 0.07
+drift = 12.0
+drift_seed = 1.0
+
+[node name="Drone1" type="Node2D" parent="SkyDrones"]
+position = Vector2(4600.0, -520.0)
+scale = Vector2(0.6, 0.6)
+script = ExtResource("drone")
+beam_angle = -25.0
+beam_length = 520.0
+beam_alpha = 0.07
+drift = 12.0
+drift_seed = 4.0
+
+[node name="Drone2" type="Node2D" parent="SkyDrones"]
+position = Vector2(8400.0, -560.0)
+scale = Vector2(0.6, 0.6)
+script = ExtResource("drone")
+beam_angle = 15.0
+beam_length = 520.0
+beam_alpha = 0.07
+drift = 12.0
+drift_seed = 7.0
+
+[node name="Dressing" type="Node2D" parent="."]
+
+[node name="Crane0" type="Node2D" parent="Dressing"]
+position = Vector2(4100.0, 700.0)
+z_index = -1
+script = ExtResource("crane")
+height = 1500.0
+jib_right = 760.0
+jib_left = 260.0
+hook_x = 420.0
+hook_len = 692.0
+load_container = false
+
+[node name="Crane1" type="Node2D" parent="Dressing"]
+position = Vector2(6610.0, 700.0)
+z_index = -1
+script = ExtResource("crane")
+height = 1240.0
+jib_right = 1200.0
+jib_left = 300.0
+hook_x = 900.0
+hook_len = 420.0
+
+[node name="Crane2" type="Node2D" parent="Dressing"]
+position = Vector2(1300.0, 700.0)
+z_index = -1
+script = ExtResource("crane")
+height = 1300.0
+jib_right = 600.0
+jib_left = 220.0
+hook_x = 380.0
+hook_len = 520.0
+color = Color(0.12, 0.08, 0.12, 1)
+
+[node name="Board0" type="Node2D" parent="Dressing"]
+position = Vector2(-250.0, 0.0)
+script = ExtResource("board")
+lines = PackedStringArray("TRANSIT YARDS", "NORTH")
+mode = 0
+panel_size = Vector2(260.0, 90.0)
+post_height = 70.0
+font_size = 20
+seed_value = 1
+
+[node name="Board1" type="Node2D" parent="Dressing"]
+position = Vector2(2900.0, 0.0)
+script = ExtResource("board")
+lines = PackedStringArray("SENTINEL ACTIVE")
+mode = 0
+panel_size = Vector2(240.0, 60.0)
+post_height = 60.0
+font_size = 22
+seed_value = 2
+
+[node name="Board2" type="Node2D" parent="Dressing"]
+position = Vector2(5000.0, 0.0)
+script = ExtResource("board")
+lines = PackedStringArray("REMAIN INDOORS")
+mode = 2
+panel_size = Vector2(240.0, 60.0)
+post_height = 60.0
+font_size = 22
+seed_value = 3
+
+[node name="Board3" type="Node2D" parent="Dressing"]
+position = Vector2(10300.0, -40.0)
+script = ExtResource("board")
+lines = PackedStringArray("DISTRICT 03 · CENTRAL SPIRE")
+mode = 0
+panel_size = Vector2(320.0, 60.0)
+post_height = 90.0
+font_size = 22
+seed_value = 4
+
+[node name="Wanted0" type="Node2D" parent="Dressing"]
+position = Vector2(10950.0, -40.0)
+script = ExtResource("board")
+lines = PackedStringArray("TRANSIT AUTHORITY")
+mode = 2
+panel_size = Vector2(250.0, 76.0)
+post_height = 120.0
+font_size = 22
+seed_value = 20
+
+[node name="Wanted1" type="Node2D" parent="Dressing"]
+position = Vector2(11520.0, 60.0)
+script = ExtResource("board")
+lines = PackedStringArray("TRANSIT AUTHORITY")
+mode = 2
+panel_size = Vector2(320.0, 96.0)
+post_height = 100.0
+font_size = 22
+seed_value = 21
+
+[node name="Wanted2" type="Node2D" parent="Dressing"]
+position = Vector2(11220.0, -40.0)
+script = ExtResource("board")
+lines = PackedStringArray("TRANSIT AUTHORITY")
+mode = 2
+panel_size = Vector2(360.0, 110.0)
+post_height = 330.0
+font_size = 22
+seed_value = 22
+
+[node name="Geometry" type="Node2D" parent="."]
+
+[node name="S1_Platform" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(-600.0, 0.0)
+size = Vector2(1000.0, 900.0)
+seed_value = 60
+railing = true
+
+[node name="A_Deck" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(560.0, 60.0)
+size = Vector2(1940.0, 30.0)
+seed_value = 100
+girder = true
+
+[node name="A_Pier0" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(620.0, 90.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 110
+props = false
+
+[node name="A_Pier1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(1040.0, 90.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 111
+props = false
+
+[node name="A_Pier2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(1460.0, 90.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 112
+props = false
+
+[node name="A_Pier3" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(1880.0, 90.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 113
+props = false
+
+[node name="A_Pier4" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(2300.0, 90.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 114
+props = false
+
+[node name="A_Car1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(640.0, -50.0)
+size = Vector2(440.0, 110.0)
+seed_value = 61
+kind = 1
+
+[node name="A_Car2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(1120.0, -50.0)
+size = Vector2(440.0, 110.0)
+seed_value = 62
+kind = 1
+
+[node name="A_Car3" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(1600.0, -50.0)
+size = Vector2(400.0, 110.0)
+seed_value = 63
+kind = 1
+warning_light = true
+
+[node name="A_Gantry" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(2180.0, -160.0)
+size = Vector2(60.0, 176.0)
+seed_value = 64
+girder = true
+warning_light = true
+
+[node name="B_Deck" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(2700.0, 0.0)
+size = Vector2(1600.0, 30.0)
+seed_value = 120
+girder = true
+
+[node name="B_Pier0" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(2760.0, 30.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 130
+props = false
+
+[node name="B_Pier1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(3180.0, 30.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 131
+props = false
+
+[node name="B_Pier2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(3600.0, 30.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 132
+props = false
+
+[node name="B_Pier3" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(4020.0, 30.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 133
+props = false
+
+[node name="B_Stack1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(2950.0, -100.0)
+size = Vector2(260.0, 100.0)
+seed_value = 65
+kind = 2
+
+[node name="B_Stack2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(3060.0, -200.0)
+size = Vector2(150.0, 100.0)
+seed_value = 66
+kind = 2
+
+[node name="B_Buffer" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(3700.0, -110.0)
+size = Vector2(40.0, 110.0)
+seed_value = 67
+props = false
+warning_light = true
+
+[node name="C_Deck" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(4860.0, 0.0)
+size = Vector2(1640.0, 30.0)
+seed_value = 140
+girder = true
+
+[node name="C_Pier0" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(4920.0, 30.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 150
+props = false
+
+[node name="C_Pier1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(5340.0, 30.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 151
+props = false
+
+[node name="C_Pier2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(5760.0, 30.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 152
+props = false
+
+[node name="C_Pier3" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(6180.0, 30.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 153
+props = false
+
+[node name="C_Wagon" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(5100.0, -110.0)
+size = Vector2(520.0, 110.0)
+seed_value = 68
+kind = 1
+
+[node name="C_TopBox" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(5200.0, -210.0)
+size = Vector2(300.0, 100.0)
+seed_value = 69
+kind = 2
+
+[node name="S5_Tower" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(6500.0, -260.0)
+size = Vector2(220.0, 1500.0)
+seed_value = 70
+kind = 2
+wall_run = true
+wall_run_left = true
+
+[node name="S5_Jib" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(6720.0, -260.0)
+size = Vector2(1000.0, 16.0)
+seed_value = 71
+girder = true
+one_way = true
+warning_light = true
+
+[node name="D_Deck" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(7800.0, -40.0)
+size = Vector2(2200.0, 30.0)
+seed_value = 160
+girder = true
+
+[node name="D_Pier0" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(7860.0, -10.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 170
+props = false
+
+[node name="D_Pier1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(8280.0, -10.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 171
+props = false
+
+[node name="D_Pier2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(8700.0, -10.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 172
+props = false
+
+[node name="D_Pier3" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(9120.0, -10.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 173
+props = false
+
+[node name="D_Pier4" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(9540.0, -10.0)
+size = Vector2(46.0, 1400.0)
+seed_value = 174
+props = false
+
+[node name="D_Car1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(8000.0, -150.0)
+size = Vector2(420.0, 110.0)
+seed_value = 72
+kind = 1
+
+[node name="D_Car2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(8460.0, -150.0)
+size = Vector2(420.0, 110.0)
+seed_value = 73
+kind = 1
+
+[node name="D_Car3" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(8920.0, -150.0)
+size = Vector2(420.0, 110.0)
+seed_value = 74
+kind = 1
+warning_light = true
+
+[node name="SignalBoxLow" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(9640.0, -100.0)
+size = Vector2(60.0, 60.0)
+seed_value = 75
+props = false
+
+[node name="SignalBoxHigh" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(9640.0, -740.0)
+size = Vector2(60.0, 590.0)
+seed_value = 76
+props = false
+warning_light = true
+
+[node name="S7_Control" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(10100.0, -40.0)
+size = Vector2(1300.0, 1000.0)
+seed_value = 77
+railing = true
+
+[node name="S7_Beyond" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(11400.0, 60.0)
+size = Vector2(900.0, 1200.0)
+seed_value = 78
+warning_light = true
+
+[node name="Hints" type="Node2D" parent="."]
+
+[node name="Hint0" type="Label" parent="Hints"]
+offset_left = -560.0
+offset_top = -300.0
+offset_right = -40.0
+offset_bottom = -274.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("font_md")
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "A / D  RUN      W / SPACE  JUMP"
+swipe_text = "HOLD LEFT SIDE TO RUN · SWIPE UP TO JUMP"
+buttons_text = "◀ ▶ RUN · JUMP BUTTON TO JUMP"
+text = "A / D  RUN      W / SPACE  JUMP"
+
+[node name="Hint1" type="Label" parent="Hints"]
+offset_left = 1960.0
+offset_top = -260.0
+offset_right = 2480.0
+offset_bottom = -234.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("font_md")
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "S / ↓ / SHIFT WHILE RUNNING: SLIDE"
+swipe_text = "SWIPE DOWN: SLIDE UNDER THE GANTRY"
+buttons_text = "SLIDE BUTTON UNDER THE GANTRY"
+text = "S / ↓ / SHIFT WHILE RUNNING: SLIDE"
+
+[node name="Hint2" type="Label" parent="Hints"]
+offset_left = 4020.0
+offset_top = -330.0
+offset_right = 4540.0
+offset_bottom = -304.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("font_md")
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "S / ↓ AT THE MARKER: SWING ACROSS"
+swipe_text = "SWIPE DOWN AT THE MARKER: SWING ACROSS"
+buttons_text = "SLIDE AT THE MARKER: SWING ACROSS"
+text = "S / ↓ AT THE MARKER: SWING ACROSS"
+
+[node name="Hint3" type="Label" parent="Hints"]
+offset_left = 6200.0
+offset_top = -420.0
+offset_right = 6720.0
+offset_bottom = -394.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("font_md")
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "RUN INTO THE CYAN WALL"
+swipe_text = "RUN INTO THE CYAN WALL"
+buttons_text = "RUN INTO THE CYAN WALL"
+text = "RUN INTO THE CYAN WALL"
+
+[node name="Hint4" type="Label" parent="Hints"]
+offset_left = 9300.0
+offset_top = -330.0
+offset_right = 9820.0
+offset_bottom = -304.0
+theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("font_md")
+theme_override_font_sizes/font_size = 18
+script = ExtResource("hint")
+keyboard_text = "S / ↓ AT THE MARKER: DIVE THROUGH"
+swipe_text = "SWIPE DOWN AT THE MARKER: DIVE THROUGH"
+buttons_text = "SLIDE AT THE MARKER: DIVE THROUGH"
+text = "S / ↓ AT THE MARKER: DIVE THROUGH"
+
+[node name="Checkpoints" type="Node2D" parent="."]
+
+[node name="CP0" type="Area2D" parent="Checkpoints"]
+position = Vector2(2300.0, 60.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP0"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP1" type="Area2D" parent="Checkpoints"]
+position = Vector2(2800.0, 0.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP1"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP2" type="Area2D" parent="Checkpoints"]
+position = Vector2(4950.0, 0.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP2"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP3" type="Area2D" parent="Checkpoints"]
+position = Vector2(6300.0, 0.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP3"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP4" type="Area2D" parent="Checkpoints"]
+position = Vector2(7900.0, -40.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP4"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP5" type="Area2D" parent="Checkpoints"]
+position = Vector2(9420.0, -40.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP5"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="Shards" type="Node2D" parent="."]
+
+[node name="Shard0" type="Area2D" parent="Shards"]
+position = Vector2(1340.0, -190.0)
+script = ExtResource("shard")
+
+[node name="Shard1" type="Area2D" parent="Shards"]
+position = Vector2(3135.0, -300.0)
+script = ExtResource("shard")
+
+[node name="Shard2" type="Area2D" parent="Shards"]
+position = Vector2(5350.0, -320.0)
+script = ExtResource("shard")
+
+[node name="Shard3" type="Area2D" parent="Shards"]
+position = Vector2(7600.0, -360.0)
+script = ExtResource("shard")
+
+[node name="Shard4" type="Area2D" parent="Shards"]
+position = Vector2(9130.0, -290.0)
+script = ExtResource("shard")
+
+[node name="Tricks" type="Node2D" parent="."]
+
+[node name="Trick_Vault" type="Area2D" parent="Tricks"]
+position = Vector2(3590.0, 0.0)
+script = ExtResource("trick")
+trick = 0
+span = Vector2(200.0, 110.0)
+mandatory = false
+
+[node name="Trick_Swing" type="Area2D" parent="Tricks"]
+position = Vector2(4290.0, 0.0)
+script = ExtResource("trick")
+trick = 3
+span = Vector2(420.0, 0.0)
+mandatory = true
+
+[node name="Trick_Grind" type="Area2D" parent="Tricks"]
+position = Vector2(5800.0, 0.0)
+script = ExtResource("trick")
+trick = 4
+span = Vector2(430.0, 0.0)
+mandatory = false
+
+[node name="Trick_SignalBox" type="Area2D" parent="Tricks"]
+position = Vector2(9490.0, -40.0)
+script = ExtResource("trick")
+trick = 2
+span = Vector2(300.0, 85.0)
+mandatory = true
+
+[node name="SwingBar0" type="Line2D" parent="Tricks"]
+points = PackedVector2Array(4390, -80, 4650, -80)
+width = 7.0
+default_color = Color(0.09, 0.1, 0.13, 1)
+
+[node name="SwingBarRim0" type="Line2D" parent="Tricks"]
+points = PackedVector2Array(4390, -83, 4650, -83)
+width = 1.5
+default_color = Color(0.45, 0.88, 1, 0.8)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Drone0" parent="Enemies" instance=ExtResource("drone_scene")]
+position = Vector2(5400.0, -430.0)
+patrol_offset = Vector2(380.0, 0.0)
+
+[node name="Drone1" parent="Enemies" instance=ExtResource("drone_scene")]
+position = Vector2(6150.0, -460.0)
+patrol_offset = Vector2(-300.0, 0.0)
+
+[node name="Hunter" parent="Enemies" instance=ExtResource("hunter_scene")]
+position = Vector2(7400.0, -700.0)
+
+[node name="Chase" type="Node" parent="." node_paths=PackedStringArray("level", "hunter")]
+script = ExtResource("chase")
+level = NodePath("..")
+hunter = NodePath("../Enemies/Hunter")
+start_x = 7900.0
+end_x = 9600.0
+
+[node name="Ending" type="Node" parent="." node_paths=PackedStringArray("level", "camera")]
+script = ExtResource("ending")
+level = NodePath("..")
+camera = NodePath("../Camera")
+stop_x = 10820.0
+look_at = Vector2(11200.0, -380.0)
+screens = Array[NodePath]([NodePath("../Dressing/Wanted0"), NodePath("../Dressing/Wanted1"), NodePath("../Dressing/Wanted2")])
+device = false
+kicker = "DISTRICT 02  ·  TRANSIT YARDS"
+outro_title = "THE SPIRE"
+outro_sub = "NEXT  ·  DISTRICT 03"
+camera_offset = Vector2(260.0, -230.0)
+par = Vector3(32, 42, 55)
+
+[node name="Finish" type="Area2D" parent="."]
+position = Vector2(10500.0, -40.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("finish")
+
+[node name="Shape" type="CollisionShape2D" parent="Finish"]
+position = Vector2(0.0, -200.0)
+shape = SubResource("finish_shape")
+
+[node name="Spawn" type="Marker2D" parent="."]
+position = Vector2(-300.0, 0.0)
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector2(-300.0, 0.0)
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("cam")
+process_callback = 0
+zoom = Vector2(1.1, 1.1)
+target = NodePath("../Player")
+
+[node name="Grade" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Overlay" type="ColorRect" parent="Grade"]
+material = SubResource("grade_mat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("level")]
+layer = 10
+script = ExtResource("hud")
+level = NodePath("..")
+level_id = "level_02"
+
+[node name="Time" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 32.0
+offset_top = 20.0
+offset_right = 300.0
+offset_bottom = 62.0
+theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("font_sb")
+theme_override_font_sizes/font_size = 32
+text = "00:00.00"
+
+[node name="Best" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 34.0
+offset_top = 60.0
+offset_right = 300.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(0.5, 0.62, 0.72, 1)
+theme_override_fonts/font = ExtResource("font_md")
+theme_override_font_sizes/font_size = 15
+text = "BEST"
+
+[node name="Shards" type="Label" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_top = 26.0
+offset_right = -124.0
+offset_bottom = 58.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.45, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("font_sb")
+theme_override_font_sizes/font_size = 22
+text = "DATA  0 / 0"
+horizontal_alignment = 2
+
+[node name="Message" type="Label" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 120.0
+offset_right = 300.0
+offset_bottom = 210.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.55, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("font_sb")
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+
+[node name="Touch" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("touch")
+
+[node name="Pause" type="CanvasLayer" parent="." node_paths=PackedStringArray("level")]
+script = ExtResource("pause")
+level = NodePath("..")
+
+[node name="Debug" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("debug")
+player = NodePath("../Player")
+start_visible = false

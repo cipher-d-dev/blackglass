@@ -16,6 +16,9 @@ static var play_intro: bool = false
 @export var spawn_point: Marker2D
 ## Falling below this Y respawns the player at the last checkpoint.
 @export var kill_y: float = 600.0
+## Title card for the drop-in intro (levels without the film hand-off).
+@export var intro_title: String = ""
+@export var intro_sub: String = ""
 
 var run_time: float = 0.0
 var running: bool = true
@@ -47,7 +50,10 @@ func _ready() -> void:
 		(cp as Checkpoint).activated.connect(_on_checkpoint)
 	if play_intro:
 		play_intro = false
-		_intro()
+		if has_node(^"Glass"):
+			_intro()
+		else:
+			_drop_in()
 	for sh in find_children("*", "DataShard", true, false):
 		shards_total += 1
 		(sh as DataShard).collected.connect(_on_shard)
@@ -157,6 +163,49 @@ func _intro() -> void:
 	ui.letterbox(false, 0.7)
 	ui.caption("ESCAPE THE DISTRICT", "", 1.4, Color(0.75, 0.92, 1.0))
 	await ui.wait(0.5)
+	player.input_enabled = true
+	player.scripted_input_x = 0.0
+	running = true
+	if hud != null:
+		hud.visible = true
+	await ui.wait(1.6)
+	ui.queue_free()
+
+
+## Intro for levels 2 and 3: letterboxed title card over a tight shot, Castro
+## already running; the camera pulls out and control arrives mid-stride.
+func _drop_in() -> void:
+	running = false
+	player.input_enabled = false
+	player.scripted_input_x = 0.0
+	var hud := get_node_or_null(^"HUD") as CanvasLayer
+	if hud != null:
+		hud.visible = false
+	var ui := CinematicUI.new()
+	ui.allow_skip = false
+	add_child(ui)
+	ui.letterbox(true, 0.01)
+	ui.fade(1.0, 0.01)
+	var bias := 110.0
+	var zoom := Vector2.ONE
+	if camera != null:
+		bias = camera.vertical_bias
+		zoom = camera.zoom
+		camera.vertical_bias = 40.0
+		camera.zoom = zoom * 1.8
+		camera.snap()
+	await get_tree().process_frame
+	ui.fade(0.0, 0.6)
+	ui.caption(intro_title, intro_sub, 2.2, Color(0.75, 0.92, 1.0))
+	await ui.wait(1.2)
+	player.scripted_input_x = 1.0
+	if camera != null:
+		var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(camera, "zoom", zoom, 1.2)
+		tw.tween_property(camera, "vertical_bias", bias, 1.2)
+	await ui.wait(0.8)
+	ui.letterbox(false, 0.6)
+	await ui.wait(0.3)
 	player.input_enabled = true
 	player.scripted_input_x = 0.0
 	running = true

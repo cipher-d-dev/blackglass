@@ -1,9 +1,11 @@
 extends Control
 ## Title screen and main menu: the burning skyline, the title, and
-## PLAY / SETTINGS (/ QUIT on desktop). PLAY starts the opening sequence,
-## which hands into Level 1.
+## PLAY / LEVELS / SETTINGS (/ QUIT on desktop). The first PLAY starts the
+## opening film, which hands into Level 1; after Level 1 has been finished,
+## PLAY goes to level select.
 
 const NEXT_SCENE := "res://scenes/cinematics/opening.tscn"
+const SELECT_SCENE := "res://scenes/main/level_select.tscn"
 
 @onready var _title: Label = %Title
 @onready var _status: Label = %Status
@@ -39,14 +41,15 @@ func _ready() -> void:
 func _build_menu() -> void:
 	_menu = VBoxContainer.new()
 	_menu.theme = UIKit.theme()
-	_menu.add_theme_constant_override(&"separation", 12)
+	_menu.add_theme_constant_override(&"separation", 8)
 	_menu.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_menu.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_menu.offset_bottom = -70.0
+	_menu.offset_bottom = -34.0
 	add_child(_menu)
 	move_child(_menu, _fade.get_index())  # Keep the fade on top.
 	_menu.add_child(UIKit.button("PLAY", _play, 320))
+	_menu.add_child(UIKit.button("LEVELS", func() -> void: _go(SELECT_SCENE), 320))
 	_menu.add_child(UIKit.button("SETTINGS", _settings, 320))
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
 		_menu.add_child(UIKit.button("QUIT", func() -> void: get_tree().quit(), 320))
@@ -58,16 +61,20 @@ func _process(delta: float) -> void:
 
 
 func _play() -> void:
+	_go(SELECT_SCENE if Progress.completed("level_01") else NEXT_SCENE)
+
+
+func _go(path: String) -> void:
 	if _leaving:
 		return
 	_leaving = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.35)
 	tw.tween_callback(func() -> void:
-		if ResourceLoader.exists(NEXT_SCENE):
-			get_tree().change_scene_to_file(NEXT_SCENE)
+		if ResourceLoader.exists(path):
+			get_tree().change_scene_to_file(path)
 		else:
-			push_error("Boot screen: missing scene %s" % NEXT_SCENE))
+			push_error("Boot screen: missing scene %s" % path))
 
 
 func _settings() -> void:
@@ -77,4 +84,4 @@ func _settings() -> void:
 	move_child(s, _fade.get_index())
 	s.closed.connect(func() -> void:
 		_menu.visible = true
-		(_menu.get_child(1) as Button).grab_focus())
+		(_menu.get_child(2) as Button).grab_focus())

@@ -1,11 +1,11 @@
 class_name EndingSequence
 extends Node
-## Level 1 ending, played when the run finishes: Castro lands outside the
-## district wall, the screens of the next district switch to wanted notices,
-## the device wakes with the Stage 2 countdown, title card, then results.
-## Tap / any key on the results returns to the title screen.
+## Level ending, played when the run finishes: Castro runs out and stops,
+## the screens ahead switch to wanted notices, (Level 1 only) the device
+## wakes with the Stage 2 countdown, a title card, then the results.
+## CONTINUE goes to the next level, or to level select after the last.
 
-const TITLE_SCENE := "res://scenes/main/boot_screen.tscn"
+const SELECT_SCENE := "res://scenes/main/level_select.tscn"
 const FONT_BOLD := preload("res://assets/fonts/chakra_petch/ChakraPetch-Bold.ttf")
 const FONT_MED := preload("res://assets/fonts/chakra_petch/ChakraPetch-Medium.ttf")
 
@@ -19,6 +19,15 @@ const FONT_MED := preload("res://assets/fonts/chakra_petch/ChakraPetch-Medium.tt
 @export var screens: Array[NodePath] = []
 ## Tests / recordings: don't wait for a tap at the end.
 @export var auto_continue: bool = false
+## Level 1: the device wakes with the Stage 2 countdown.
+@export var device: bool = true
+@export var kicker: String = "DISTRICT 01  ·  CENTRAL"
+@export var outro_title: String = "BLACKGLASS"
+@export var outro_sub: String = "NEXT  ·  THE TRANSIT YARDS"
+## Camera move while the screens light up, relative to Castro.
+@export var camera_offset: Vector2 = Vector2(260, -230)
+## Rank thresholds in seconds: S under x, A under y, B under z.
+@export var par: Vector3 = Vector3(45, 60, 80)
 
 var ui: CinematicUI
 var finished: bool = false
@@ -57,7 +66,7 @@ func _play(run_time: float) -> void:
 	if camera != null:
 		camera.target = null
 		var ct := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
-		ct.tween_property(camera, "global_position", p.global_position + Vector2(260, -230), 1.8)
+		ct.tween_property(camera, "global_position", p.global_position + camera_offset, 1.8)
 	await ui.wait(1.0)
 	for path in screens:
 		var b := get_node_or_null(path) as Billboard
@@ -70,20 +79,24 @@ func _play(run_time: float) -> void:
 		await ui.wait(0.3)
 	await ui.wait(1.0)
 
-	# The device wakes: Stage 2 is coming.
-	var dev := DeviceReadout.new()
-	ui.add_child(dev)
-	dev.show_device()
+	var countdown := -1.0
+	if device:
+		# The device wakes: Stage 2 is coming.
+		var dev := DeviceReadout.new()
+		ui.add_child(dev)
+		dev.show_device()
+		Audio.set_intensity(0.0)
+		Audio.sfx(&"device_beep")
+		await ui.wait(3.0)
+		var fade := create_tween()
+		fade.tween_property(dev, "modulate:a", 0.0, 0.5)
+		await ui.wait(0.6)
+		countdown = dev.countdown_remaining()
 	Audio.set_intensity(0.0)
-	Audio.sfx(&"device_beep")
-	await ui.wait(3.0)
-	var fade := create_tween()
-	fade.tween_property(dev, "modulate:a", 0.0, 0.5)
-	await ui.wait(0.6)
 	Audio.theme(true)
-	await ui.caption("BLACKGLASS", "TO BE CONTINUED", 2.2)
+	await ui.caption(outro_title, outro_sub, 2.2)
 	ui.letterbox(false, 0.4)
-	await _show_results(run_time, dev.countdown_remaining())
+	await _show_results(run_time, countdown)
 	finished = true
 
 
@@ -104,11 +117,21 @@ func _show_results(run_time: float, countdown: float) -> void:
 	rs.shards_total = level.shards_total
 	rs.tricks = level.tricks_performed
 	rs.countdown = countdown
+	rs.kicker = kicker
+	rs.par = par
+	var rank := ResultsScreen.rank_for(run_time, rs.shards, rs.shards_total, par)
+	rs.unlocked_next = Progress.complete(level_id, rank)
+	var next := Progress.next_scene(level_id)
+	rs.continue_text = "NEXT LEVEL" if next != "" else "LEVELS"
 	ui.add_child(rs)
 	rs.retry_pressed.connect(func() -> void:
 		await ui.fade(1.0, 0.4)
 		get_tree().reload_current_scene())
 	rs.continue_pressed.connect(func() -> void:
 		await ui.fade(1.0, 0.5)
-		get_tree().change_scene_to_file(TITLE_SCENE))
+		if next != "":
+			Level.play_intro = true
+			get_tree().change_scene_to_file(next)
+		else:
+			get_tree().change_scene_to_file(SELECT_SCENE))
 	await rs.reveal()

@@ -19,7 +19,13 @@ var new_record: bool = false
 var shards: int = 0
 var shards_total: int = 0
 var tricks: int = 0
+## Stage 2 countdown for the teaser; < 0 hides it.
 var countdown: float = 6.0 * 3600.0 - 1.0
+var kicker: String = "DISTRICT 01  ·  CENTRAL"
+var par: Vector3 = Vector3(45, 60, 80)
+var continue_text: String = "CONTINUE"
+## This run opened the next level: say so in the footer.
+var unlocked_next: bool = false
 
 var _time: float = 0.0
 var _rank_label: Label
@@ -30,13 +36,13 @@ var _teaser: Label
 var _buttons: HBoxContainer
 
 
-static func rank_for(t: float, got: int, total: int) -> String:
+static func rank_for(t: float, got: int, total: int, p: Vector3 = Vector3(45, 60, 80)) -> String:
 	var r := 3
-	if t < 45.0:
+	if t < p.x:
 		r = 0
-	elif t < 60.0:
+	elif t < p.y:
 		r = 1
-	elif t < 80.0:
+	elif t < p.z:
 		r = 2
 	if total > 0 and got * 2 < total:
 		r = mini(r + 1, 3)
@@ -60,7 +66,7 @@ func _ready() -> void:
 	root.add_theme_constant_override("separation", 14)
 	margin.add_child(root)
 
-	var kicker := _label("DISTRICT 01  ·  CENTRAL", FONT_MED, 20, CYAN)
+	var kicker := _label(kicker, FONT_MED, 20, CYAN)
 	root.add_child(kicker)
 	var title := _label("ESCAPED", FONT_BOLD, 76, Color(0.95, 0.98, 1.0))
 	root.add_child(title)
@@ -88,7 +94,7 @@ func _ready() -> void:
 	_rank_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_rank_box.draw.connect(_draw_rank_ring)
 	body.add_child(_rank_box)
-	_rank_label = _label(rank_for(run_time, shards, shards_total), FONT_BOLD, 120, GOLD)
+	_rank_label = _label(rank_for(run_time, shards, shards_total, par), FONT_BOLD, 120, GOLD)
 	_rank_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rank_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -116,7 +122,7 @@ func _ready() -> void:
 	_buttons.modulate.a = 0.0
 	foot.add_child(_buttons)
 	_buttons.add_child(_button("RETRY", false, func() -> void: retry_pressed.emit()))
-	_buttons.add_child(_button("CONTINUE", true, func() -> void: continue_pressed.emit()))
+	_buttons.add_child(_button(continue_text, true, func() -> void: continue_pressed.emit()))
 
 
 func _label(text: String, font: Font, fs: int, c: Color) -> Label:
@@ -172,12 +178,17 @@ func _button(text: String, primary: bool, cb: Callable) -> Button:
 
 func _process(delta: float) -> void:
 	_time += delta
-	countdown = maxf(countdown - delta, 0.0)
+	if countdown >= 0.0:
+		countdown = maxf(countdown - delta, 0.0)
 	var h := int(countdown / 3600.0)
 	var m := int(fmod(countdown, 3600.0) / 60.0)
 	var s := int(fmod(countdown, 60.0))
 	if _teaser != null and _teaser.modulate.a > 0.0:
-		_teaser.text = "STAGE 2 BEGINS IN  %02d:%02d:%02d" % [h, m, s]
+		if countdown >= 0.0 and not unlocked_next:
+			_teaser.text = "STAGE 2 BEGINS IN  %02d:%02d:%02d" % [h, m, s]
+		elif unlocked_next:
+			_teaser.text = "NEXT LEVEL UNLOCKED"
+			_teaser.add_theme_color_override(&"font_color", GOLD)
 	if _rank_box != null:
 		_rank_box.queue_redraw()
 	queue_redraw()

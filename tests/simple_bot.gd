@@ -1,9 +1,12 @@
 extends SceneTree
 ## Plays Level 1 with the Simple controls the way a player would: jump at
 ## walls and gaps, slide under low ceilings. Reports how far it got.
-## godot --headless --path . --fixed-fps 60 --script res://tests/simple_bot.gd
+## godot --headless --path . --fixed-fps 60 --script res://tests/simple_bot.gd [-- level=2 classic]
+## level=N picks the level (default 1); classic holds RUN with the swipe
+## scheme instead of auto-run.
 
-const LEVEL := "res://scenes/levels/level_01_rooftops.tscn"
+var LEVEL := "res://scenes/levels/level_01_rooftops.tscn"
+var classic := false
 var lvl: Level
 var p: PlayerController
 var _t := 0.0
@@ -15,7 +18,12 @@ var _log_x := 0.0
 
 func _init() -> void:
 	GameSettings.load_settings()
-	GameSettings.control_scheme = "simple"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("level="):
+			LEVEL = Progress.LEVELS[int(a.substr(6)) - 1].scene
+		elif a == "classic":
+			classic = true
+	GameSettings.control_scheme = "swipe" if classic else "simple"
 	GameSettings.apply()
 	_run.call_deferred()
 
@@ -44,7 +52,15 @@ func _run() -> void:
 		if _best_x - _log_x > 1000.0:
 			_log_x = _best_x
 			print("  x %.0f at t=%.1f" % [_best_x, _t])
-		Input.action_release(&"jump")
+		if classic:
+			# Steer like a player: forward on the ground, with the facing
+			# (away from the wall just jumped off) in the air.
+			var right := p.state == PlayerController.State.GROUND or p.facing > 0
+			Input.action_press(&"move_right" if right else &"move_left")
+			Input.action_release(&"move_left" if right else &"move_right")
+		# Classic: a held jump is a full jump, so hold it while cooling down.
+		if not classic or _cool <= 0.0:
+			Input.action_release(&"jump")
 		Input.action_release(&"slide")
 		if _cool > 0.0:
 			continue
@@ -67,5 +83,5 @@ func _run() -> void:
 			Input.action_press(&"jump")
 			_cool = 0.25
 	if not done[0]:
-		print("NOT FINISHED: best x %.0f, respawns %d (finish ~15700), now at %s state %s" % [_best_x, _respawns, p.global_position, PlayerController.State.keys()[p.state]])
+		print("NOT FINISHED: best x %.0f, respawns %d (finish x %.0f), now at %s state %s" % [_best_x, _respawns, (lvl.get_node(^"Finish") as Node2D).global_position.x, p.global_position, PlayerController.State.keys()[p.state]])
 	quit()

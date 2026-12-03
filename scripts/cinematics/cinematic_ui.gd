@@ -208,6 +208,10 @@ func caption(title: String, sub: String = "", hold: float = 2.4, color: Color = 
 	_caption.text = title
 	_sub_caption.text = sub
 	_caption.add_theme_color_override(&"font_color", color)
+	# Dark outline: captions stay legible over bright screens and signs.
+	for l in [_caption, _sub_caption]:
+		l.add_theme_color_override(&"font_outline_color", Color(0.0, 0.01, 0.03, 0.85))
+		l.add_theme_constant_override(&"outline_size", 10)
 	_caption.modulate.a = 0.0
 	_sub_caption.modulate.a = 0.0
 	var tw := create_tween().set_parallel(true)

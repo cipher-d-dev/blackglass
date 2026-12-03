@@ -29,6 +29,10 @@ extends Node2D
 @export_enum("building", "girder") var style: int = 0:
 	set(v): style = v; queue_redraw()
 
+## Silhouette shape: building, railcar or container.
+@export_enum("building", "railcar", "container") var kind: int = 0:
+	set(v): kind = v; queue_redraw()
+
 @export_group("Props")
 @export var props: bool = true:
 	set(v): props = v; queue_redraw()
@@ -76,7 +80,12 @@ func _draw() -> void:
 		_draw_girder()
 		return
 	if silhouette:
-		_draw_silhouette()
+		if kind == 1:
+			_draw_railcar()
+		elif kind == 2:
+			_draw_container()
+		else:
+			_draw_silhouette()
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -357,6 +366,76 @@ func _draw_silhouette() -> void:
 		_silhouette_props(rng, w, c)
 	if railing:
 		_silhouette_fence(0.0, w, c)
+
+
+## Rail car: rounded roof, a dim window band, doors, roof gear, couplers
+## and the bogies (drawn in the bottom 22 px of the block, so the car sits
+## on whatever is under it).
+func _draw_railcar() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var w := size.x
+	var h := size.y
+	var c := silhouette_color
+	var body_h := h - 22.0
+	var pts := PackedVector2Array([Vector2(0, body_h), Vector2(0, 10)])
+	for k in 5:
+		var a := PI * 0.5 * float(k) / 4.0
+		pts.append(Vector2(10.0 - cos(a) * 10.0, 10.0 - sin(a) * 10.0))
+	for k in 5:
+		var a := PI * 0.5 * float(k) / 4.0
+		pts.append(Vector2(w - 10.0 + sin(a) * 10.0, 10.0 - cos(a) * 10.0))
+	pts.append(Vector2(w, body_h))
+	draw_colored_polygon(pts, c)
+	draw_line(Vector2(4, 0.5), Vector2(w - 4, 0.5), Color(rim_color, 0.28), 1.0)
+	# Window band and doors: a dim interior, mostly dark, a few lit.
+	var band_y := body_h * 0.3
+	var band_h := body_h * 0.28
+	var x := 18.0
+	while x < w - 40.0:
+		var ww := rng.randf_range(30.0, 46.0)
+		var lit := rng.randf() < 0.25
+		draw_rect(Rect2(x, band_y, ww, band_h), Color(0.12, 0.16, 0.22) if lit else Color(0.05, 0.07, 0.1))
+		x += ww + 8.0
+	for dx in [w * 0.3, w * 0.7]:
+		draw_rect(Rect2(dx - 14.0, band_y - 4.0, 28.0, body_h - band_y - 2.0), Color(0.03, 0.04, 0.06))
+		draw_line(Vector2(dx, band_y - 4.0), Vector2(dx, body_h - 2.0), c, 2.0)
+	draw_line(Vector2(0, body_h - 8.0), Vector2(w, body_h - 8.0), Color(rim_color, 0.12), 1.0)
+	# Roof gear: a pantograph or AC housings.
+	if props:
+		draw_rect(Rect2(w * 0.2, -10.0, w * 0.18, 10.0), c)
+		draw_rect(Rect2(w * 0.62, -8.0, w * 0.14, 8.0), c)
+	# Couplers and bogies.
+	draw_rect(Rect2(-8.0, body_h - 14.0, w + 16.0, 6.0), c)
+	for bx in [w * 0.16, w * 0.84]:
+		draw_rect(Rect2(bx - 34.0, body_h, 68.0, 8.0), c)
+		for wx in [bx - 20.0, bx + 20.0]:
+			draw_circle(Vector2(wx, h - 9.0), 9.0, c)
+			draw_circle(Vector2(wx, h - 9.0), 3.0, Color(0.08, 0.1, 0.13))
+
+
+## Shipping container: corrugated sides, end doors with lock bars and a
+## stencilled code.
+func _draw_container() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var w := size.x
+	var h := size.y
+	var c := silhouette_color
+	draw_rect(Rect2(0, 0, w, h), c)
+	draw_line(Vector2(0, 0.5), Vector2(w, 0.5), Color(rim_color, 0.28), 1.0)
+	var rib := Color(c.lightened(0.05), 1.0)
+	var x := 10.0
+	while x < w - 6.0:
+		draw_line(Vector2(x, 6.0), Vector2(x, h - 6.0), rib, 2.0)
+		x += 9.0
+	draw_rect(Rect2(0, 0, w, 5.0), c.lightened(0.03))
+	draw_rect(Rect2(0, h - 5.0, w, 5.0), c.lightened(0.03))
+	for cx in [0.0, w - 6.0]:
+		draw_rect(Rect2(cx, 0, 6.0, h), c.lightened(0.04))
+	var code := "BGX %04d" % rng.randi_range(1000, 9999)
+	var f := ThemeDB.fallback_font
+	draw_string(f, Vector2(14.0, 22.0), code, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.4, 0.5, 0.6, 0.35))
 
 
 func _silhouette_props(rng: RandomNumberGenerator, w: float, c: Color) -> void:

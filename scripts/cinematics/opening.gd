@@ -637,6 +637,9 @@ func _shot_blast() -> void:
 		var tw := create_tween()
 		tw.tween_interval(0.05 + float(k) * 0.03)
 		tw.tween_callback(func() -> void: c.play(i, clip, randf_range(0.9, 1.2), 0.15))
+		if clip == "fall_over":
+			# Knocked flat: down onto the ground at the others' feet.
+			tw.tween_callback(func() -> void: c.drop(i, 0.82, 0.32))
 	await ui.wait(2.9)
 
 
