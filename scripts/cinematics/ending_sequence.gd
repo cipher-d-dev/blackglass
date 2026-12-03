@@ -30,6 +30,8 @@ const FONT_MED := preload("res://assets/fonts/chakra_petch/ChakraPetch-Medium.tt
 @export var par: Vector3 = Vector3(45, 60, 80)
 
 var ui: CinematicUI
+## The results screen's headline.
+var results_title: String = "ESCAPED"
 var finished: bool = false
 
 
@@ -118,6 +120,7 @@ func _show_results(run_time: float, countdown: float) -> void:
 	rs.tricks = level.tricks_performed
 	rs.countdown = countdown
 	rs.kicker = kicker
+	rs.title_text = results_title
 	rs.par = par
 	var rank := ResultsScreen.rank_for(run_time, rs.shards, rs.shards_total, par)
 	rs.unlocked_next = Progress.complete(level_id, rank)

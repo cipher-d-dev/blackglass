@@ -195,3 +195,7 @@ Footsteps (surface-aware if time allows), jump/land/slide/wall-run, pulse charge
 - Android APK, landscape, offline. Distributed through the Mavuly Launch/Download link; testers install it directly.
 - A web export is **not** planned (owner decision); it can be revisited if wanted.
 - Mavuly telemetry: integrate only from official documentation, with no fabricated or automated engagement. The SDK key is never committed.
+
+## Ending (Level 10)
+
+Kael presses the key; the screens show Hale's order; the failsafe drops every SENTINEL drone. Then a short epilogue film (`scripts/cinematics/film/epilogue_film.gd`): *the morning after*, the Spire's red eye goes dark and power returns district by district; Kael sits on a roof edge at sunrise and one drone rises with a white eye and types *THANK YOU, COURIER.* / *NOW OPERATING INDEPENDENTLY.* Then HALCYON / TO BE CONTINUED, the credits, and a **STORY COMPLETE** results screen. After that, the title screen reads *BLACKOUT PROTOCOL LIFTED*.

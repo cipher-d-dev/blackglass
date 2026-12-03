@@ -4,17 +4,13 @@ extends EndingSequence
 ## console and presses the key (his real "button" clip). The screens stop
 ## showing his face and show Director Hale's festival order instead. The
 ## failsafe trips: every SENTINEL drone in the sky dies and drops. Silence.
-## Then one drone with a white eye comes down to him, and types:
+## Then the epilogue film (EpilogueFilm): the morning after, Kael on a
+## roof edge, and a drone with a white eye that types
 ##   THANK YOU, COURIER.  /  NOW OPERATING INDEPENDENTLY.
-## HALCYON / TO BE CONTINUED, then the results.
+## HALCYON / TO BE CONTINUED, credits, then the results: STORY COMPLETE.
 
 ## Screens that expose Hale (billboards), in order.
 @export var hale_lines: PackedStringArray = ["ORDER 0417 · FESTIVAL", "AUTHORISED · DIR. HALE"]
-## Where the white-eyed drone settles, relative to Kael.
-@export var drone_offset: Vector2 = Vector2(230, -190)
-
-const FONT_TYPE := preload("res://assets/fonts/chakra_petch/ChakraPetch-Medium.ttf")
-const DroneVisualScript := preload("res://scripts/enemies/drone_visual.gd")
 
 
 func _play(run_time: float) -> void:
@@ -102,45 +98,20 @@ func _play(run_time: float) -> void:
 	Audio.sfx(&"drone_down", null, -6.0)
 	await ui.wait(2.6)  # Silence.
 
-	# One drone comes down to him. Its eye is white.
-	var watcher := DroneVisualScript.new() as Node2D
-	watcher.set(&"eye_color", Color(1, 1, 1))
-	watcher.set(&"beam_alpha", 0.05)
-	watcher.set(&"auto_sweep", false)
-	watcher.set(&"beam_angle", -40.0)
-	watcher.scale = Vector2(0.9, 0.9)
-	level.add_child(watcher)
-	var rest := p.global_position + drone_offset
-	watcher.global_position = rest + Vector2(160, -700)
-	var dt := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	dt.tween_property(watcher, "global_position", rest, 3.0)
-	await ui.wait(3.4)
-	var txt := SystemText.new()
-	txt.trigger_range = 1e6
-	txt.font_size = 28
-	txt.text = "THANK YOU, COURIER."
-	level.add_child(txt)
-	txt.global_position = rest + Vector2(-120, -130)
-	await ui.wait(3.2)
-	txt.queue_free()
-	var txt2 := SystemText.new()
-	txt2.trigger_range = 1e6
-	txt2.font_size = 28
-	txt2.text = "NOW OPERATING INDEPENDENTLY."
-	level.add_child(txt2)
-	txt2.global_position = rest + Vector2(-200, -130)
-	await ui.wait(3.6)
-	var up := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	up.tween_property(watcher, "global_position", rest + Vector2(300, -900), 2.0)
-	await ui.wait(1.0)
-	txt2.queue_free()
-	await ui.fade(1.0, 1.2)
-	await ui.wait(0.6)
-	Audio.music(true)
-	Audio.theme(true)
-	await ui.caption("HALCYON", "TO BE CONTINUED", 3.4)
-	ui.fade(0.0, 0.6)
-	ui.letterbox(false, 0.4)
+	# The epilogue film: the morning after, the roof edge, the white eye.
+	await ui.fade(1.0, 1.4)
+	var film := EpilogueFilm.new()
+	film.hale_lines = hale_lines
+	get_tree().root.add_child(film)
+	ui.letterbox(false, 0.0)
+	ui.fade(0.0, 0.0)
+	await film.play()
+	await ui.caption("HALCYON", "TO BE CONTINUED", 3.6)
+	await film.roll_credits()
+	await ui.fade(1.0, 0.0)
+	film.queue_free()
+	ui.fade(0.0, 0.8)
+	results_title = "STORY COMPLETE"
 	await _show_results(run_time, -1.0)
 	finished = true
 

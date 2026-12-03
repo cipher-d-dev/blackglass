@@ -37,6 +37,8 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	_version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")
 	_prompt.visible = false
+	if Progress.completed("level_10"):
+		_status.text = "BLACKOUT PROTOCOL LIFTED"
 	_fade.color.a = 1.0
 	_title.modulate.a = 0.0
 	_layout_left()

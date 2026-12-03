@@ -8,6 +8,8 @@ extends Node2D
 @export var trigger_range: float = 420.0
 @export var font_size: int = 30
 @export var color: Color = Color(0.95, 0.97, 1.0)
+## Start typing at once (films), instead of waiting for Kael.
+@export var autostart: bool = false
 
 var _shown: int = 0
 var _started := false
@@ -17,6 +19,8 @@ var _time: float = 0.0
 
 func _process(delta: float) -> void:
 	_time += delta
+	if not _started and autostart:
+		_started = true
 	if not _started:
 		var p := get_tree().get_first_node_in_group(&"player") as Node2D
 		if p != null and absf(p.global_position.x - global_position.x) < trigger_range:

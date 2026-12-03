@@ -22,6 +22,7 @@ var tricks: int = 0
 ## Stage 2 countdown for the teaser; < 0 hides it.
 var countdown: float = 6.0 * 3600.0 - 1.0
 var kicker: String = "DISTRICT 01  ·  CENTRAL"
+var title_text: String = "ESCAPED"
 var par: Vector3 = Vector3(45, 60, 80)
 var continue_text: String = "CONTINUE"
 ## This run opened the next level: say so in the footer.
@@ -68,7 +69,7 @@ func _ready() -> void:
 
 	var kicker := _label(kicker, FONT_MED, 20, CYAN)
 	root.add_child(kicker)
-	var title := _label("ESCAPED", FONT_BOLD, 76, Color(0.95, 0.98, 1.0))
+	var title := _label(title_text, FONT_BOLD, 76, Color(0.95, 0.98, 1.0))
 	root.add_child(title)
 
 	var body := HBoxContainer.new()
