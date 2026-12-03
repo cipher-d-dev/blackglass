@@ -199,6 +199,12 @@ def build(cfg, out):
     w.node("Enemies", "Node2D", ".")
     for i, ((x, y), (px, py)) in enumerate(cfg.get("drones", [])):
         w.node(f"Drone{i}", None, "Enemies", instance=drone_scene, position=(x, y), patrol_offset=(px, py))
+    if cfg.get("mechs"):
+        mech = w.ext_resource("Script", "res://scripts/enemies/mechatron.gd", "mech")
+        for i, m in enumerate(cfg["mechs"]):
+            w.node(f"Mech{i}", "Node2D", "Enemies", position=m["pos"], script=mech,
+                   patrol_half=float(m.get("half", 220.0)), walk_speed=float(m.get("speed", 62.0)),
+                   trigger_range=float(m.get("range", 560.0)))
     chase = cfg.get("chase")
     if chase:
         w.node("Hunter", None, "Enemies", instance=hunter_scene, position=chase["hunter_at"])

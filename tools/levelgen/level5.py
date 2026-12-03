@@ -5,7 +5,7 @@ Usage: python3 tools/levelgen/level5.py scenes/levels/level_05_foundry.tscn
   S1 Gate          — furnace roofs, slide the steam pipe, dive through the vent
   S2 Smokestack    — wall-jump up the stack housing
   S3 The pits      — glide over the molten pits riding the vent updrafts
-  S4 Casting hall  — SENTINEL patrols, vault, raised girder (shard)
+  S4 Casting hall  — SENTINEL patrols, vault, raised girder (shard), the first mechatron
   S5 Run-out       — chase down the roofs, swing the last gap (finish)
 """
 import sys
@@ -59,12 +59,15 @@ cfg = dict(
     wanted=[(ox + 560, oy, (250, 76), 120), (ox + 1120, oy, (320, 96), 100), (ox + 840, oy, (360, 110), 330)],
     ending=dict(stop_x=ox + 620, look_at=(ox + 840, oy - 380), kicker="DISTRICT 05  ·  THE FOUNDRY",
                 outro=("THE SKYWAY", "NEXT  ·  DISTRICT 06"), par=(33, 44, 58)),
-    drones=[((6400, -730), (360, 0)), ((7100, -760), (-280, 0))],
+    drones=[((6400, -730), (360, 0))],
+    # The first mechatron: SENTINEL builds them here.
+    mechs=[dict(pos=(7420, -400), half=110.0)],
     chase=dict(start_x=7800, end_x=9700, hunter_at=(7300, -900)),
     sky_drones=[(1500, -500, 20), (4500, -900, -25), (8800, -700, 15)],
     hints=[
         (2900, -1000, "RUN OFF THE STACK: THE GLIDER OPENS", "RUN OFF THE STACK: THE GLIDER OPENS", "RUN OFF THE STACK: THE GLIDER OPENS"),
         (3800, -1000, "RIDE THE HOT VENTS UP", "RIDE THE HOT VENTS UP", "RIDE THE HOT VENTS UP"),
+        (6700, -400, "MECHATRON: JUMP ITS SHOCKWAVE", "MECHATRON: JUMP ITS SHOCKWAVE", "MECHATRON: JUMP ITS SHOCKWAVE"),
     ],
     spawn=(-300, 0), finish=(ox + 460, oy),
 )

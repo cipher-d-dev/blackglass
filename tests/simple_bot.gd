@@ -32,6 +32,18 @@ func _init() -> void:
 	_run.call_deferred()
 
 
+func _wave_close(pl: PlayerController) -> bool:
+	for n in get_nodes_in_group(&"shockwaves"):
+		var w := n as Mechatron.Shockwave
+		if w == null or not w.alive():
+			continue
+		var fp := w.front()
+		var ahead := (pl.global_position.x - fp.x) * w.dir
+		if ahead > 0.0 and ahead < 150.0 and absf(pl.global_position.y - fp.y) < 30.0:
+			return true
+	return false
+
+
 func _ray(a: Vector2, b: Vector2) -> Dictionary:
 	var q := PhysicsRayQueryParameters2D.create(a, b, 1)
 	return p.get_world_2d().direct_space_state.intersect_ray(q)
@@ -74,6 +86,11 @@ func _run() -> void:
 			Input.action_release(&"jump")
 		Input.action_release(&"slide")
 		if _cool > 0.0 or (passive and p.state == PlayerController.State.GLIDE):
+			continue
+		# Mech shockwaves: hop them when the front is about to reach him.
+		if p.state == PlayerController.State.GROUND and _wave_close(p):
+			Input.action_press(&"jump")
+			_cool = 0.35
 			continue
 		var z := p.active_trick_zone
 		if z != null and is_instance_valid(z) and z.can_trigger(p):
