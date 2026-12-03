@@ -524,10 +524,10 @@ theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
 theme_override_font_sizes/font_size = 18
 script = ExtResource("hint")
-keyboard_text = "RUN ONTO THE CONTAINER: RIDE THE CRANE"
-swipe_text = "RUN ONTO THE CONTAINER: RIDE THE CRANE"
-buttons_text = "RUN ONTO THE CONTAINER: RIDE THE CRANE"
-text = "RUN ONTO THE CONTAINER: RIDE THE CRANE"
+keyboard_text = "RUN OFF THE EDGE: CATCH THE CRANE BAR"
+swipe_text = "RUN OFF THE EDGE: CATCH THE CRANE BAR"
+buttons_text = "RUN OFF THE EDGE: CATCH THE CRANE BAR"
+text = "RUN OFF THE EDGE: CATCH THE CRANE BAR"
 
 [node name="Hint1" type="Label" parent="Hints"]
 offset_left = 9500.0
@@ -721,7 +721,7 @@ position = Vector2(3000.0, -300.0)
 script = ExtResource("shard")
 
 [node name="Shard2" type="Area2D" parent="Shards"]
-position = Vector2(4130.0, -190.0)
+position = Vector2(4110.0, -235.0)
 script = ExtResource("shard")
 
 [node name="Shard3" type="Area2D" parent="Shards"]
@@ -733,7 +733,7 @@ position = Vector2(7000.0, -1100.0)
 script = ExtResource("shard")
 
 [node name="Shard5" type="Area2D" parent="Shards"]
-position = Vector2(8660.0, -865.0)
+position = Vector2(8640.0, -910.0)
 script = ExtResource("shard")
 
 [node name="Shard6" type="Area2D" parent="Shards"]
@@ -769,7 +769,7 @@ position = Vector2(25600.0, -1300.0)
 script = ExtResource("shard")
 
 [node name="Shard14" type="Area2D" parent="Shards"]
-position = Vector2(27000.0, -1460.0)
+position = Vector2(26980.0, -1505.0)
 script = ExtResource("shard")
 
 [node name="Tricks" type="Node2D" parent="."]
@@ -859,28 +859,28 @@ length = 250.0
 rise = 70.0
 
 [node name="CraneRide0" type="Node2D" parent="."]
-position = Vector2(3430.0, -10.0)
+position = Vector2(3410.0, -170.0)
 script = ExtResource("craneride")
 travel = Vector2(1400.0, -280.0)
 duration = 3.8
 jib_height = 520.0
-launch = Vector2(380.0, -380.0)
+launch = Vector2(300.0, -200.0)
 
 [node name="CraneRide1" type="Node2D" parent="."]
-position = Vector2(7850.0, -740.0)
+position = Vector2(7830.0, -900.0)
 script = ExtResource("craneride")
 travel = Vector2(1620.0, -170.0)
 duration = 4.2
 jib_height = 520.0
-launch = Vector2(380.0, -380.0)
+launch = Vector2(300.0, -200.0)
 
 [node name="CraneRide2" type="Node2D" parent="."]
-position = Vector2(26250.0, -1270.0)
+position = Vector2(26230.0, -1430.0)
 script = ExtResource("craneride")
 travel = Vector2(1500.0, -300.0)
 duration = 4.4
 jib_height = 520.0
-launch = Vector2(380.0, -380.0)
+launch = Vector2(300.0, -200.0)
 
 [node name="Watcher0" type="Node2D" parent="SkyDrones"]
 position = Vector2(28900.0, -2050.0)

@@ -1,26 +1,27 @@
 class_name CraneRide
 extends Node2D
-## A tower crane Kael can ride. A black container hangs from the hook; he
-## runs or drops onto it, grabs the cable, and the trolley carries him
-## along the jib to `travel` (the hook can rise or drop on the way), swinging
-## a little like a real load. At the far end he lets go with a throw toward
-## the next roof. Uses the player's VEHICLE state: he is hidden and drawn
-## here, crouched on the container with one hand on the cable.
+## A tower crane Kael can ride. A spreader bar hangs from the hook just off a
+## roof edge; he runs off the edge, catches the bar and hangs from it (his
+## real mocap "hang" clip), and the trolley carries him along the jib to
+## `travel` (rising or dropping on the way), swinging a little like a real
+## load. At the far end he lets go over the next roof.
 ##
-## Origin = the container's top-centre at the start of the ride.
-## Play layer (container, hook, cable, jib) is black silhouette; the mast is
-## pushed behind the roofs. One hazard stripe on the hook block.
+## Origin = the middle of the bar at the start of the ride.
+## Play layer (bar, hook, cables, jib) is black silhouette; the mast is
+## pushed behind the roofs. Hazard stripes on the hook block and bar ends.
 
 const PLAYER_MASK := 2
 
 @export var travel: Vector2 = Vector2(1200, -200)
 @export var duration: float = 3.6
 ## How far above the container the jib runs.
-@export var jib_height: float = 520.0
+@export var jib_height: float = 420.0
 ## The mast stands this far left of the start (and runs down out of view).
 @export var mast_offset: float = -260.0
 @export var launch: Vector2 = Vector2(420, -560)
-@export var container_size: Vector2 = Vector2(170, 46)
+@export var bar_length: float = 150.0
+## Hands on the bar to feet: the hang clip's reach.
+const HANG := 150.0
 @export var ink: Color = Color(0.03, 0.03, 0.04)
 @export var stripe: Color = Color(1.0, 0.78, 0.12)
 
@@ -34,6 +35,9 @@ var _player: PlayerController
 var _grab: Area2D
 var _mast: Node2D
 var _time: float = 0.0
+## Hands relative to the player's origin, read from the model each frame so
+## his real grip sits on the bar.
+var _grip := Vector2(0, -HANG)
 
 
 func _ready() -> void:
@@ -42,9 +46,9 @@ func _ready() -> void:
 	_grab.collision_mask = PLAYER_MASK
 	var cs := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
-	r.size = Vector2(container_size.x + 40.0, container_size.y + 120.0)
+	r.size = Vector2(bar_length + 40.0, HANG + 40.0)
 	cs.shape = r
-	cs.position = Vector2(0, -20)
+	cs.position = Vector2(0, HANG * 0.5)
 	_grab.add_child(cs)
 	add_child(_grab)
 	_grab.body_entered.connect(_on_grab)
@@ -63,10 +67,12 @@ func _on_grab(body: Node2D) -> void:
 	if p.state == PlayerController.State.VEHICLE or p.state == PlayerController.State.GLIDE or not p.input_enabled:
 		return
 	_player = p
+	_grip = Vector2(0, -HANG)
 	mode = Mode.RIDE
 	_t = 0.0
 	_swing_v = 1.2
 	p.enter_vehicle(self)
+	p.visible = true
 	if not p.respawned.is_connected(_on_respawned):
 		p.respawned.connect(_on_respawned)
 	Audio.sfx(&"land", global_position, 0.0)
@@ -107,10 +113,23 @@ func _physics_process(delta: float) -> void:
 	var cable := jib_height
 	_hook = trolley + Vector2(sin(_swing) * cable * 0.12, 0)
 	if mode == Mode.RIDE and _player != null:
-		_player.global_position = to_global(_hook + Vector2(-20, 0))
+		_update_grip(delta)
+		_player.global_position = to_global(_hook) - _grip
 		_player.velocity = Vector2.ZERO
 	queue_redraw()
 	_mast.queue_redraw()
+
+
+func _update_grip(delta: float) -> void:
+	var m := _player.get_node_or_null(^"Model") as SilhouetteModel
+	if m == null:
+		return
+	var l := m.bone_2d("LeftHand")
+	var r := m.bone_2d("RightHand")
+	if is_nan(l.x) or is_nan(r.x):
+		return
+	var g := m.position + (l + r) * 0.5 * m.scale + Vector2(0, -4)
+	_grip = _grip.lerp(g, 1.0 - exp(-20.0 * delta))
 
 
 func _release() -> void:
@@ -120,8 +139,13 @@ func _release() -> void:
 	if p == null:
 		return
 	p.exit_vehicle(launch)
-	p.global_position = to_global(_hook + Vector2(30, -6))
+	p.global_position = to_global(_hook) - _grip
 	Audio.sfx(&"jump", global_position)
+
+
+## How the model animator poses him: the hang clip, airborne hips.
+func rider_clip() -> Array:
+	return ["hang", -1.0, true]
 
 
 # --------------------------------------------------------------------------
@@ -158,7 +182,7 @@ func _draw_mast() -> void:
 func _draw() -> void:
 	var jy := _jib_y()
 	var x0 := mast_offset - 280.0
-	var x1 := travel.x + container_size.x
+	var x1 := travel.x + bar_length
 	# Jib: a long triangular truss, black.
 	var depth := 34.0
 	draw_line(Vector2(x0, jy), Vector2(x1, jy), ink, 4.0)
@@ -178,10 +202,10 @@ func _draw() -> void:
 	var peak := Vector2(mast_offset, jy - 230.0)
 	draw_line(peak, Vector2(x0 + 20, jy - depth), Color(ink, 0.8), 1.5)
 	draw_line(peak, Vector2(x1 - 80, jy - depth * 0.4), Color(ink, 0.8), 1.5)
-	# Trolley, cables, hook block (striped), slings, container.
+	# Trolley, cables, hook block (striped), slings, spreader bar.
 	var trolley := Vector2(_hook.x - sin(_swing) * jib_height * 0.12, jy)
 	draw_rect(Rect2(trolley - Vector2(22, 0), Vector2(44, 14)), ink)
-	var block := _hook + Vector2(0, -110)
+	var block := _hook + Vector2(0, -90)
 	draw_line(trolley + Vector2(-8, 14), block + Vector2(-6, -16), ink, 2.0)
 	draw_line(trolley + Vector2(8, 14), block + Vector2(6, -16), ink, 2.0)
 	draw_rect(Rect2(block - Vector2(16, 16), Vector2(32, 34)), ink)
@@ -189,29 +213,18 @@ func _draw() -> void:
 		var sy := block.y - 12 + i * 10
 		draw_colored_polygon(PackedVector2Array([Vector2(block.x - 16, sy), Vector2(block.x - 6, sy), Vector2(block.x + 4, sy + 8), Vector2(block.x - 6, sy + 8)]), stripe)
 		draw_colored_polygon(PackedVector2Array([Vector2(block.x + 4, sy), Vector2(block.x + 14, sy), Vector2(block.x + 16, sy + 3), Vector2(block.x + 16, sy + 8), Vector2(block.x + 14, sy + 8)]), stripe)
-	draw_arc(block + Vector2(0, 30), 9.0, -0.3, PI + 0.2, 10, ink, 4.0)
-	var hw := container_size.x * 0.5
-	draw_line(block + Vector2(0, 34), _hook + Vector2(-hw + 10, 0), ink, 2.0)
-	draw_line(block + Vector2(0, 34), _hook + Vector2(hw - 10, 0), ink, 2.0)
-	# The container: corrugated black box.
-	draw_rect(Rect2(_hook - Vector2(hw, 0), container_size), ink)
-	var cx := -hw + 8.0
-	while cx < hw - 6.0:
-		draw_line(_hook + Vector2(cx, 5), _hook + Vector2(cx, container_size.y - 5), Color(1, 1, 1, 0.06), 2.0)
-		cx += 10.0
-	draw_line(_hook + Vector2(-hw, 0), _hook + Vector2(hw, 0), Color(1, 1, 1, 0.14), 1.0)
-	# Kael, crouched on the lid, one hand up on the sling.
-	if mode == Mode.RIDE:
-		var foot := _hook + Vector2(-20, 0)
-		var hip := foot + Vector2(-4, -26)
-		var sh := hip + Vector2(10, -28)
-		draw_line(foot + Vector2(-8, 0), hip, ink, 9.0, true)
-		draw_line(foot + Vector2(12, 0), hip + Vector2(6, 4), ink, 8.0, true)
-		draw_line(hip, sh, ink, 14.0, true)
-		draw_circle(sh + Vector2(6, -14), 9.0, ink)
-		draw_line(sh, (block + Vector2(-4, 40)).lerp(_hook + Vector2(-hw + 10, 0), 0.4), ink, 5.0, true)
-		draw_line(sh, sh + Vector2(22, 10), ink, 5.0, true)
-		# Scarf trailing in the wind.
-		var tail := sh + Vector2(-6, -4)
-		draw_polyline(PackedVector2Array([tail, tail + Vector2(-18, -2 + sin(_time * 9.0) * 3.0), tail + Vector2(-34, 2 + sin(_time * 9.0 + 1.0) * 5.0)]),
-			Color(0.55, 0.88, 1.0, 0.9), 3.0, true)
+	draw_arc(block + Vector2(0, 26), 8.0, -0.3, PI + 0.2, 10, ink, 4.0)
+	var hw := bar_length * 0.5
+	draw_line(block + Vector2(0, 30), _hook + Vector2(-hw + 6, 0), ink, 2.0)
+	draw_line(block + Vector2(0, 30), _hook + Vector2(hw - 6, 0), ink, 2.0)
+	# The bar: an I-beam with striped ends and a rim of light.
+	draw_rect(Rect2(_hook + Vector2(-hw, -5), Vector2(bar_length, 10)), ink)
+	draw_line(_hook + Vector2(-hw, -5), _hook + Vector2(hw, -5), Color(1, 1, 1, 0.16), 1.0)
+	for e: float in [-1.0, 1.0]:
+		var ex := _hook.x + e * (hw - 12.0)
+		draw_rect(Rect2(ex - 8, _hook.y - 4, 16, 8), stripe)
+		draw_line(Vector2(ex - 2, _hook.y - 4), Vector2(ex + 4, _hook.y + 4), ink, 3.0)
+	# Waiting: a soft pulse on the bar so it reads as "grab this".
+	if mode == Mode.WAIT:
+		var k := 0.5 + 0.5 * sin(_time * 4.0)
+		draw_rect(Rect2(_hook + Vector2(-hw - 4, -9), Vector2(bar_length + 8, 18)), Color(0.55, 0.88, 1.0, 0.12 + 0.12 * k), false, 2.0)

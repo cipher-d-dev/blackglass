@@ -39,6 +39,22 @@ var _offset: Vector2 = Vector2.ZERO
 var _override: String = ""
 var _override_time: float = 0.0
 var _rot: float = 0.0
+## Cutscenes: a clip that overrides the state machine until cleared.
+var _cut_clip: String = ""
+
+
+## Play a clip for a cutscene (end > 0 holds there). "" hands back control.
+func cutscene(clip: String, start: float = 0.0, end: float = -1.0, speed: float = 1.0) -> void:
+	_cut_clip = clip
+	_seg_name = ""
+	_seg = []
+	if clip == "":
+		return
+	if end > 0.0:
+		model.segment(clip, start, end, speed, 0.2)
+	else:
+		model.play(clip, 0.2, speed, true)
+		model.anim.seek(start, true)
 
 
 func _ready() -> void:
@@ -93,7 +109,9 @@ func _process(delta: float) -> void:
 		if _override_time <= 0.0 or st != S.GROUND:
 			_override = ""
 
-	if _override == "":
+	if _cut_clip != "":
+		pass
+	elif _override == "":
 		match st:
 			S.GROUND:
 				if absf(v.x) > 20.0:
@@ -114,6 +132,25 @@ func _process(delta: float) -> void:
 					pass  # Let the jump play out.
 				elif v.y > 120.0 or _seg_name != "jump":
 					_loop("fall", 1.0, 0.25)
+			S.VEHICLE:
+				# The vehicle says how he rides it: [clip, hold_time (-1 = loop),
+				# airborne hips, body offset]. Hidden vehicles skip this.
+				var veh := player.vehicle
+				if veh != null and veh.has_method(&"rider_clip"):
+					var rc: Array = veh.call(&"rider_clip")
+					if rc.size() >= 2:
+						var clip: String = rc[0]
+						var at: float = rc[1]
+						if at < 0.0:
+							_loop(clip, 1.0, 0.15)
+						elif _seg_name != "veh:" + clip:
+							_seg_name = "veh:" + clip
+							_seg = []
+							model.segment(clip, at, at + 0.02, 1.0, 0.12)
+						airborne = rc.size() > 2 and bool(rc[2])
+						if rc.size() > 3:
+							body_pos = rc[3]
+				face = 1
 			S.SLIDE:
 				_start("slide")
 			S.ROLL:

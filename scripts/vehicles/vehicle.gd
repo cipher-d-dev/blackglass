@@ -30,6 +30,8 @@ const GRAVITY := 1700.0
 @export var rim_color: Color = Color(0.55, 0.88, 1.0, 0.8)
 @export var paint_color: Color = Color(0.85, 0.2, 0.16)
 @export var haze_color: Color = Color(0.6, 0.6, 0.65)
+## Bike: where the seated model sits relative to the player origin.
+@export var rider_offset: Vector2 = Vector2(-6, 10)
 
 var mode: Mode = Mode.PARKED
 var _player: PlayerController
@@ -49,6 +51,14 @@ var _parts: Array = []      ## [pos, vel, life, max, size, kind] kind: 0 dust 1 
 var _engine: AudioStreamPlayer2D
 var _door: Area2D
 var _start: Vector2
+
+
+## How the model animator poses him. The car hides him behind tinted glass;
+## on the bike he sits (a held seated frame until a riding clip exists).
+func rider_clip() -> Array:
+	if kind == Kind.BIKE:
+		return ["clap_sit", 0.5, false, rider_offset]
+	return []
 
 
 func _wheelbase() -> float:
@@ -111,6 +121,7 @@ func _take(p: PlayerController) -> void:
 	_player = p
 	mode = Mode.DRIVING
 	p.enter_vehicle(self)
+	p.visible = kind == Kind.BIKE
 	if not p.respawned.is_connected(_on_player_respawned):
 		p.respawned.connect(_on_player_respawned)
 	Audio.sfx(&"land", global_position, 2.0)  # Door slam.
@@ -137,6 +148,7 @@ func _on_player_respawned() -> void:
 	velocity = Vector2.ZERO
 	reset_physics_interpolation()
 	_player.enter_vehicle(self)
+	_player.visible = kind == Kind.BIKE
 
 
 func _physics_process(delta: float) -> void:
@@ -350,13 +362,8 @@ func _draw_car() -> void:
 	draw_colored_polygon(_poly([Vector2(-100, -30), Vector2(100, -30), Vector2(100, -25), Vector2(-100, -25)]), Color(paint_color, 0.85))
 	# Greenhouse: tinted glass with Kael at the wheel.
 	var glass := _poly([Vector2(-36, -61), Vector2(10, -63), Vector2(34, -45), Vector2(-46, -45)])
-	draw_colored_polygon(glass, Color(0.45, 0.75, 0.9, 0.35))
+	draw_colored_polygon(glass, Color(0.08, 0.12, 0.16, 0.92))  # Tinted: the driver is not drawn.
 	draw_line(_body_point(Vector2(-6, -63)), _body_point(Vector2(-8, -45)), b, 3.0)  # B-pillar.
-	if mode == Mode.DRIVING:
-		var head := _body_point(Vector2(4, -55))
-		draw_circle(head, 6.5, Color(0.02, 0.02, 0.03))
-		draw_colored_polygon(_poly([Vector2(-6, -45), Vector2(-2, -50), Vector2(10, -50), Vector2(14, -45)]), Color(0.02, 0.02, 0.03))
-		draw_line(_body_point(Vector2(12, -50)), _body_point(Vector2(20, -46)), Color(0.02, 0.02, 0.03), 3.0)  # Arms to the wheel.
 	draw_line(_body_point(Vector2(-30, -59)), _body_point(Vector2(0, -61)), Color(1, 1, 1, 0.3), 2.0)  # Glare.
 	# Rim light on the roofline, door seams, handle, mirror.
 	draw_polyline(_poly([Vector2(-94, -42), Vector2(-62, -44), Vector2(-40, -66), Vector2(14, -68), Vector2(42, -46), Vector2(92, -40)]), rim_color, 2.0, true)
@@ -398,18 +405,6 @@ func _draw_bike() -> void:
 	draw_line(_body_point(Vector2(-30, -42)), _body_point(Vector2(-50, -40)), b, 5.0)  # Seat / tail.
 	draw_colored_polygon(_poly([Vector2(-6, -48), Vector2(22, -48), Vector2(26, -40), Vector2(-4, -40)]), Color(paint_color, 0.85))
 	draw_polyline(_poly([Vector2(-30, -44), Vector2(-6, -52), Vector2(24, -50)]), rim_color, 2.0, true)
-	# Rider, tucked in.
-	if mode == Mode.DRIVING:
-		var ink := Color(0.02, 0.02, 0.03)
-		var hip := _body_point(Vector2(-18, -50))
-		var sh := _body_point(Vector2(10, -78))
-		draw_line(hip, sh, ink, 13.0, true)
-		draw_circle(_body_point(Vector2(20, -84)), 8.5, ink)                       # Helmet.
-		draw_line(_body_point(Vector2(22, -86)), _body_point(Vector2(29, -84)), Color(0.55, 0.88, 1.0, 0.8), 2.0)  # Visor.
-		draw_line(sh, _body_point(Vector2(26, -52)), ink, 6.0, true)               # Arm to the bars.
-		draw_line(hip, _body_point(Vector2(4, -32)), ink, 9.0, true)               # Thigh.
-		draw_line(_body_point(Vector2(4, -32)), _body_point(Vector2(-6, -16)), ink, 7.0, true)  # Shin.
-		draw_line(_body_point(Vector2(-14, -52)), _body_point(Vector2(12, -80)), Color(rim_color, 0.5), 1.5, true)
 	# Headlight.
 	var hl := _body_point(Vector2(30, -46))
 	draw_circle(hl, 4.0, Color(1.0, 0.96, 0.85))

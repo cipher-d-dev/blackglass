@@ -18,6 +18,14 @@ const LEVELS := [
 		"scene": "res://scenes/levels/level_05_foundry.tscn"},
 	{"id": "level_06", "num": "06", "title": "THE SKYWAY", "place": "ABOVE THE CITY · NIGHT",
 		"scene": "res://scenes/levels/level_06_skyway.tscn"},
+	{"id": "level_07", "num": "07", "title": "THE ARCHIVE", "place": "SENTINEL'S MEMORY · NOWHERE",
+		"scene": "res://scenes/levels/level_07_archive.tscn"},
+	{"id": "level_08", "num": "08", "title": "THE EXPRESSWAY", "place": "ELEVATED ROADS · DUSK",
+		"scene": "res://scenes/levels/level_08_expressway.tscn"},
+	{"id": "level_09", "num": "09", "title": "THE UPLINK", "place": "BROADCAST TOWER · DAWN",
+		"scene": "res://scenes/levels/level_09_uplink.tscn"},
+	{"id": "level_10", "num": "10", "title": "THE CORE", "place": "SENTINEL CORE · NIGHT",
+		"scene": "res://scenes/levels/level_10_core.tscn"},
 ]
 const RANKS := ["S", "A", "B", "C"]
 
