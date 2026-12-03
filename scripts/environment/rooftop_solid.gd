@@ -32,6 +32,9 @@ const PLATFORM_LAYER := 64
 ## Draw as a slab of light (The Grid) instead of a building.
 @export var data: bool = false:
 	set(v): data = v; _sync()
+## Draw as a scanned memory slab (The Archive).
+@export var archive: bool = false:
+	set(v): archive = v; _sync()
 ## Silhouette shape: plain building, rail car (Level 2 trains) or a
 ## shipping container.
 @export_enum("building", "railcar", "container") var kind: int = 0:
@@ -71,7 +74,7 @@ func _sync() -> void:
 		vis.warning_light = warning_light
 		vis.wall_run_panel = wall_run
 		vis.wall_run_left = wall_run_left
-		vis.style = 2 if data else (1 if girder else 0)
+		vis.style = 3 if archive else (2 if data else (1 if girder else 0))
 		vis.kind = kind
 	if not Engine.is_editor_hint():
 		if wall_run:

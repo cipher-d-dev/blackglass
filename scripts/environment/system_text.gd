@@ -39,6 +39,9 @@ func _draw() -> void:
 	var s := text.substr(0, _shown)
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var o := Vector2(-w * 0.5, 0)
+	# Dark plate so it reads on any world, pale or dark.
+	var tw := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	draw_rect(Rect2(o + Vector2(-16, -font_size - 6), Vector2(maxf(tw, 1.0) + font_size + 32, font_size + 22)), Color(0.04, 0.04, 0.05, 0.88))
 	draw_string(f, o + Vector2(2, 2), s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.6))
 	draw_string(f, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 	if _shown < text.length() or fmod(_time, 0.9) < 0.45:

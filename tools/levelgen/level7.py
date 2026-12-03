@@ -1,21 +1,23 @@
-"""Level 7 — The Grid. Kael plugs the device into a data node and is pulled
-through SENTINEL's network: an abstract world of light.
+"""Level 7 — The Archive. Kael plugs the device into a data node and is
+pulled into SENTINEL's memory of Halcyon: the city rebuilt from millions of
+camera frames, bone-white and half-scanned, with the festival blast frozen
+in mid-air and the crowd still boxed in red.
 
-Usage: python3 tools/levelgen/level7.py scenes/levels/level_07_grid.tscn
+Usage: python3 tools/levelgen/level7.py scenes/levels/level_07_archive.tscn
 
   S1 Boot           — data slabs, the first scan gates (jump low, slide high)
   S2 Stack          — wall-jump shaft up the stack
-  S3 Packet stream  — long glide over the void on rising data
+  S3 The blast      — long glide past the frozen festival blast on rising air
   S4 Firewall       — gate gauntlet, dive the firewall slot, COURIER: PROCEED.
   S5 Process hall   — a mechatron in the hall, high gates, SENTINEL patrols
   S6 Second stack   — shaft, then the parachute drop into the stream
-  S7 The trace      — the long hunter chase through gates; swing the gap
+  S7 The crowd      — the long hunter chase past the scanned crowd; swing
   S8 Exit node      — flip, wall-run the node, out (finish)
 """
 import sys
 from levelkit import build, col, shaft, wall_finale, dive_window
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "scenes/levels/level_07_grid.tscn"
+OUT = sys.argv[1] if len(sys.argv) > 1 else "scenes/levels/level_07_archive.tscn"
 blocks, tricks = [], []
 NP = dict(props=False)
 blocks += [
@@ -47,12 +49,12 @@ tricks.append(("Trick_Swing", "BAR_SWING", (20590, -360), (420, 0), True))
 ox, oy = wall_finale(blocks, tricks, "S8", 25370, -440, 323)
 blocks.append(("S8_Node", ox, oy, 1400, 2200, dict(seed_value=326, **NP)))
 
-CYAN = "Color(0.35, 0.95, 1, 0.22)"
+CYAN = "Color(0.2, 0.2, 0.24, 0.12)"
 cfg = dict(
-    node_name="Level07", level_id="level_07", kill_y=1500, world="grid",
-    intro=("DISTRICT 07", "THE GRID · INSIDE SENTINEL"),
+    node_name="Level07", level_id="level_07", kill_y=1500, world="archive",
+    intro=("DISTRICT 07", "THE ARCHIVE · SENTINEL'S MEMORY"),
     sky=dict(seed_value=7),
-    grade=dict(shadow="Color(0.01, 0.0, 0.06, 1)", vignette=0.36),
+    grade=dict(shadow="Color(0.0, 0.0, 0.0, 1)", vignette=0.2),
     blocks=blocks, tricks=tricks,
     scan_gates=[
         # S1: learn them one at a time, then together.
@@ -73,6 +75,8 @@ cfg = dict(
         dict(pos=(24800, -440), height=420, gap=54),
     ],
     system_texts=[dict(pos=(9700, -760), text="COURIER: PROCEED.", range=520)],
+    frozen_blasts=[dict(pos=(5900, -1250), radius=520)],
+    crowds=[dict(pos=(-520, 0), count=10), dict(pos=(16050, -300), count=16, iris=10), dict(pos=(23600, -440), count=12)],
     glides=[dict(pos=(right + 10, top), size=(300, 700), card=(-160, -150), land_x=7700),
             dict(pos=(right2 + 10, top2), size=(300, 700), card=(-160, -150), land_x=15800, mode="parachute")],
     updrafts=[dict(pos=(5000, -1700), size=(220, 2600), lift=430.0, tint=CYAN),
@@ -90,12 +94,12 @@ cfg = dict(
     hints=[
         (300, -200, "RED BEAM LOW: JUMP IT", "RED BEAM LOW: SWIPE UP", "RED BEAM LOW: JUMP IT"),
         (1250, -260, "RED BEAM HIGH: SLIDE UNDER", "RED BEAM HIGH: SWIPE DOWN", "RED BEAM HIGH: SLIDE UNDER"),
-        (4400, top - 260, "OFF THE STACK: RIDE THE DATA UP", "OFF THE STACK: RIDE THE DATA UP", "OFF THE STACK: RIDE THE DATA UP"),
+        (4400, top - 260, "OFF THE STACK: RIDE THE AIR UP", "OFF THE STACK: RIDE THE AIR UP", "OFF THE STACK: RIDE THE AIR UP"),
         (14700, top2 - 260, "OFF THE STACK: THE CHUTE OPENS", "OFF THE STACK: THE CHUTE OPENS", "OFF THE STACK: THE CHUTE OPENS"),
     ],
-    wanted_text="TRACE ACTIVE",
+    wanted_text="MEMORY: KAEL",
     wanted=[(ox + 360, oy, (250, 76), 120), (ox + 920, oy, (320, 96), 100), (ox + 640, oy, (360, 110), 330)],
-    ending=dict(stop_x=ox + 420, look_at=(ox + 640, oy - 380), kicker="DISTRICT 07  ·  THE GRID",
+    ending=dict(stop_x=ox + 420, look_at=(ox + 640, oy - 380), kicker="DISTRICT 07  ·  THE ARCHIVE",
                 outro=("THE EXPRESSWAY", "NEXT  ·  DISTRICT 08"), par=(75, 95, 125)),
     spawn=(-300, 0), finish=(ox + 260, oy),
 )

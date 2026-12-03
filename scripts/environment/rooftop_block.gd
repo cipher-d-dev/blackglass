@@ -27,7 +27,8 @@ extends Node2D
 
 ## building = facade with roof props; girder = steel truss walkway / rail span;
 ## data = a wireframe slab of light (The Grid, inside SENTINEL's network).
-@export_enum("building", "girder", "data") var style: int = 0:
+## archive = a pale scanned slab dissolving into points (The Archive).
+@export_enum("building", "girder", "data", "archive") var style: int = 0:
 	set(v): style = v; queue_redraw()
 
 ## Silhouette shape: building, railcar or container.
@@ -82,6 +83,9 @@ func _draw() -> void:
 		return
 	if style == 2:
 		_draw_data()
+		return
+	if style == 3:
+		_draw_archive()
 		return
 	if silhouette:
 		if kind == 1:
@@ -272,9 +276,10 @@ func _draw_railing(w: float) -> void:
 
 func _draw_wall_run_panel(w: float, h: float) -> void:
 	# Cyan chevron strip down one face: "you can run on this".
+	var ac := accent_color
 	var px := 0.0 if wall_run_left else w - 10.0
 	var strip := Rect2(px, 24, 10, minf(h - 40.0, 220.0))
-	_anim.draw_rect(strip, Color(accent_color, 0.08))
+	_anim.draw_rect(strip, Color(ac, 0.08))
 	var chev_dir := -1.0 if wall_run_left else 1.0
 	var y := strip.position.y + 8.0
 	var idx := 0
@@ -283,11 +288,11 @@ func _draw_wall_run_panel(w: float, h: float) -> void:
 		var cx := strip.get_center().x
 		_anim.draw_polyline(PackedVector2Array([
 			Vector2(cx - 4 * chev_dir, y + 6), Vector2(cx + 3 * chev_dir, y), Vector2(cx - 4 * chev_dir, y - 6)]),
-			Color(accent_color, pulse), 2.0)
+			Color(ac, pulse), 2.0)
 		y += 18.0
 		idx += 1
 	_glow_line_anim(Vector2(px if wall_run_left else px + 10, strip.position.y),
-		Vector2(px if wall_run_left else px + 10, strip.end.y), accent_color, 1.5)
+		Vector2(px if wall_run_left else px + 10, strip.end.y), ac, 1.5)
 
 
 func _draw_banner(rng: RandomNumberGenerator, w: float, h: float) -> void:
@@ -563,3 +568,49 @@ func _draw_data() -> void:
 		draw_line(Vector2(sx, 0), Vector2(sx, fade_h), Color(mag, 0.12), 8.0)
 	_glow_line(Vector2(0, 0), Vector2(w, 0), cyan, 3.0)
 	draw_line(Vector2(0, 0), Vector2(w, 0), Color(1, 1, 1, 0.8), 1.0)
+
+
+## The Archive: the play layer is solid black, like every other world (the
+## runner reads against the light memory-city behind, never against the
+## floor). What makes it the Archive is the underside: the black mass breaks
+## into scan slices and then points, as if it is still being written.
+func _draw_archive() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var w := size.x
+	var h := size.y
+	var black := Color(0.035, 0.035, 0.045)
+	var solid := minf(h, rng.randf_range(300.0, 460.0))
+	var fade := minf(h, solid + 220.0)
+	draw_rect(Rect2(0, 0, w, solid), black)
+	# Slices under the solid mass, thinning and breaking up.
+	var y := solid
+	while y < fade:
+		var k := (y - solid) / maxf(fade - solid, 1.0)
+		var a := 0.0
+		while a < w:
+			var run := rng.randf_range(8.0, 70.0) * (1.0 - k * 0.6)
+			var e := minf(a + run, w)
+			if rng.randf() > 0.1 + k * 0.7:
+				draw_line(Vector2(a, y), Vector2(e, y), Color(black, 1.0 - k * 0.5), 3.0 - k * 2.0)
+			a = e + rng.randf_range(0.0, 6.0 + k * 50.0)
+		y += 4.0 + k * 7.0
+	# Points falling away.
+	for i in int(w * 0.3):
+		var py := fade + absf(rng.randfn(0.0, 55.0))
+		if py < h:
+			var sz := rng.randf_range(1.5, 3.5)
+			draw_rect(Rect2(rng.randf() * w, py, sz, sz), Color(black, 0.9 * (1.0 - (py - fade) / 170.0)))
+	# Bites of void out of the lower solid face, stepped like unloaded tiles.
+	for i in int(w / 220.0):
+		var cx := rng.randf_range(0.0, w - 40.0)
+		var cw := rng.randf_range(18.0, 60.0)
+		var ch := rng.randf_range(16.0, 70.0)
+		draw_rect(Rect2(cx, solid - ch, cw, ch), Color(0.9, 0.895, 0.885))
+		draw_rect(Rect2(cx + cw * 0.3, solid - ch - 12.0, cw * 0.4, 12.0), Color(0.9, 0.895, 0.885))
+	# A faint rim along the top so edges read, and scan index ticks.
+	draw_line(Vector2(0, 1), Vector2(w, 1), Color(1, 1, 1, 0.16), 1.0)
+	var mx := 24.0
+	while mx < w - 24.0:
+		draw_line(Vector2(mx, 6), Vector2(mx, 11), Color(1, 1, 1, 0.07), 1.0)
+		mx += 48.0

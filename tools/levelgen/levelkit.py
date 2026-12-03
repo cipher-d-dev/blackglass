@@ -98,10 +98,10 @@ def build(cfg, out):
            entrance={"run": 0, "parachute": 1, "glider": 2}[cfg.get("entrance", "run")])
 
     w.node("SkyLayer", "CanvasLayer", ".", layer=-10)
-    grid_world = cfg.get("world") == "grid"
-    if grid_world:
-        gb = w.ext_resource("Script", "res://scripts/environment/grid_backdrop.gd", "gridbg")
-        w.node("Sky", "Node2D", "SkyLayer", script=gb, size=(1280, 720), **cfg.get("sky", {}))
+    grid_world = cfg.get("world") == "archive"
+    if cfg.get("world") == "archive":
+        ab = w.ext_resource("Script", "res://scripts/environment/archive_backdrop.gd", "archivebg")
+        w.node("Sky", "Node2D", "SkyLayer", script=ab, size=(1280, 720), **cfg.get("sky", {}))
     else:
         w.node("Sky", "Node2D", "SkyLayer", script=S["vsky"], size=(1280, 720), **cfg["sky"])
 
@@ -161,8 +161,9 @@ def build(cfg, out):
         opts = dict(opts)
         if "kind" in opts:
             opts["kind"] = KINDS[opts["kind"]]
-        if grid_world and "girder" not in opts:
-            opts.setdefault("data", True)
+        if cfg.get("world") == "archive":
+            opts.setdefault("archive", True)
+
         w.node(name, None, "Geometry", instance=roof, position=(x, y), size=(bw, bh), **opts)
 
     w.node("Hints", "Node2D", ".")
@@ -232,6 +233,19 @@ def build(cfg, out):
             w.node(f"ScanGate{i}", "Area2D", "Enemies", position=g["pos"], script=sg,
                    height=float(g.get("height", 260.0)), gap=float(g.get("gap", 0.0)), on_time=float(g.get("on", 1.0)),
                    off_time=float(g.get("off", 0.0)), phase=float(g.get("phase", 0.0)))
+    if cfg.get("world") == "archive":
+        afx = w.ext_resource("Script", "res://scripts/environment/archive_fx.gd", "archivefx")
+        w.node("ArchiveFX", "Node2D", ".", script=afx)
+    if cfg.get("frozen_blasts"):
+        fb = w.ext_resource("Script", "res://scripts/environment/frozen_blast.gd", "frozenblast")
+        for i, b in enumerate(cfg["frozen_blasts"]):
+            w.node(f"Blast{i}", "Node2D", "Dressing", position=b["pos"], z_index=-1, script=fb,
+                   radius=float(b.get("radius", 420.0)), seed_value=i + 5)
+    if cfg.get("crowds"):
+        cm = w.ext_resource("Script", "res://scripts/environment/crowd_memory.gd", "crowdmem")
+        for i, c in enumerate(cfg["crowds"]):
+            w.node(f"Crowd{i}", "Node2D", "Dressing", position=c["pos"], z_index=-1, script=cm,
+                   count=int(c.get("count", 14)), iris_index=int(c.get("iris", -1)), seed_value=i + 3)
     if cfg.get("system_texts"):
         st = w.ext_resource("Script", "res://scripts/environment/system_text.gd", "systext")
         for i, t in enumerate(cfg["system_texts"]):
