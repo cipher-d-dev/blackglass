@@ -160,8 +160,15 @@ func _play() -> void:
 	ui.skip_requested.connect(_finish, CONNECT_ONE_SHOT)
 	await ui.letterbox(true, 0.01)
 	_build_all()
-	# Let bakes and first renders settle while the screen is still black.
-	for i in 6:
+	# Pre-render every shot once behind the black: shaders compile, city
+	# bakes and static room drawings happen now, not at the cuts.
+	var city_for := {"festival": "warm", "watched": "warm", "blast": "warm", "panic": "alarm",
+		"swarm": "alarm", "castro": "alarm", "gap": "alarm"}
+	for k in _shots:
+		_show(k, city_for.get(k, ""))
+		for i in 3:
+			await get_tree().process_frame
+	for i in 4:
 		await get_tree().process_frame
 	await _shot_festival()
 	await _shot_watched()

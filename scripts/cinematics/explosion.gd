@@ -23,6 +23,15 @@ func _ready() -> void:
 	_fx.draw.connect(_draw_fx)
 	_fx.z_index = 1
 	add_child(_fx)
+	# Compile the fire shader now (an invisible quad), not at detonation.
+	var warm := ColorRect.new()
+	warm.size = Vector2(2, 2)
+	var wm := ShaderMaterial.new()
+	wm.shader = SHADER
+	wm.set_shader_parameter("alpha", 0.0)
+	warm.material = wm
+	add_child(warm)
+	get_tree().create_timer(1.0).timeout.connect(warm.queue_free)
 
 
 func _puff(pos: Vector2, size: float, vel: Vector2, grow: float, heat: float, cool: float, delay: float, life: float) -> void:

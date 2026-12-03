@@ -32,6 +32,7 @@ var current: String = ""
 
 var _vp: SubViewport
 var _sprite: Sprite2D
+var _warm: int = 0
 var _model: Node3D
 var _skel: Skeleton3D
 var _hips: int = -1
@@ -68,7 +69,8 @@ func _ready() -> void:
 	_vp = SubViewport.new()
 	_vp.transparent_bg = true
 	_vp.own_world_3d = true
-	_vp.msaa_3d = Viewport.MSAA_4X
+	# Budget phone GPUs (e.g. PowerVR) render MSAA in SubViewports as garbage.
+	_vp.msaa_3d = Viewport.MSAA_DISABLED if OS.has_feature("mobile") else Viewport.MSAA_4X
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_vp)
 	_model = (load(SCENES.get(character, SCENES["castro"])) as PackedScene).instantiate()
@@ -89,6 +91,8 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.texture = _vp.get_texture()
 	add_child(_sprite)
+	_sprite.visible = false
+	_warm = 2
 	_layout()
 	set_colors(body_color, rim_color)
 	if start_clip != "":
@@ -125,11 +129,20 @@ func set_resolution(scale_factor: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _warm > 0:
+		_warm -= 1
+		if _warm == 0 and _sprite != null:
+			_sprite.visible = true
 	# Hidden models (prebuilt film shots, etc.) don't render.
 	if _vp != null:
 		var want := SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 		if _vp.render_target_update_mode != want:
 			_vp.render_target_update_mode = want
+		# A re-enabled viewport shows its stale last frame until it redraws:
+		# keep the sprite hidden for two frames.
+		if want == SubViewport.UPDATE_ALWAYS:
+			_warm = 2
+			_sprite.visible = false
 			if anim != null:
 				anim.active = want == SubViewport.UPDATE_ALWAYS
 	if anim != null and _hold_at >= 0.0 and anim.current_animation_position >= _hold_at:

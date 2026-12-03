@@ -14,6 +14,7 @@ extends Node2D
 var members: Array[Dictionary] = []
 var _vp: SubViewport
 var _sprite: Sprite2D
+var _warm: int = 0
 var _mat: ShaderMaterial
 const GROUND := 0.15  # metres of view below the feet
 
@@ -22,7 +23,8 @@ func _ready() -> void:
 	_vp = SubViewport.new()
 	_vp.transparent_bg = true
 	_vp.own_world_3d = true
-	_vp.msaa_3d = Viewport.MSAA_4X
+	# Budget phone GPUs (e.g. PowerVR) render MSAA in SubViewports as garbage.
+	_vp.msaa_3d = Viewport.MSAA_DISABLED if OS.has_feature("mobile") else Viewport.MSAA_4X
 	_vp.size = Vector2i(int(width_px * res_scale), int(height_units * px_per_unit * res_scale))
 	add_child(_vp)
 	var cam := Camera3D.new()
@@ -44,6 +46,8 @@ func _ready() -> void:
 	_sprite.scale = Vector2.ONE / res_scale
 	_sprite.position = Vector2(0, -(height_units - GROUND) * px_per_unit)
 	add_child(_sprite)
+	_sprite.visible = false
+	_warm = 2
 
 
 ## Add a person at x (px from the origin). Returns the member index.
@@ -93,11 +97,20 @@ func head(i: int) -> Vector2:
 
 
 func _process(delta: float) -> void:
+	if _warm > 0:
+		_warm -= 1
+		if _warm == 0 and _sprite != null:
+			_sprite.visible = true
 	# Hidden crowds (prebuilt film shots) neither render, animate nor move.
 	var shown := is_visible_in_tree()
 	var want := SubViewport.UPDATE_ALWAYS if shown else SubViewport.UPDATE_DISABLED
 	if _vp.render_target_update_mode != want:
 		_vp.render_target_update_mode = want
+		# A re-enabled viewport shows its stale last frame until it redraws:
+		# keep the sprite hidden for two frames.
+		if want == SubViewport.UPDATE_ALWAYS:
+			_warm = 2
+			_sprite.visible = false
 		for m in members:
 			(m.anim as AnimationPlayer).active = shown
 	if not shown:
