@@ -796,6 +796,18 @@ patrol_offset = Vector2(300.0, 0.0)
 position = Vector2(16200.0, -250.0)
 patrol_offset = Vector2(-300.0, 0.0)
 
+[node name="Watcher0" type="Node2D" parent="SkyDrones"]
+position = Vector2(13200.0, -1500.0)
+scale = Vector2(0.75, 0.75)
+script = ExtResource("drone")
+eye_color = Color(1, 1, 1, 1)
+beam_angle = 150.0
+beam_length = 420.0
+beam_alpha = 0.06
+auto_sweep = false
+drift = 8.0
+drift_seed = 2.0
+
 [node name="Hunter" parent="Enemies" instance=ExtResource("hunter_scene")]
 position = Vector2(13200.0, -600.0)
 
@@ -815,8 +827,8 @@ look_at = Vector2(17520.0, -480.0)
 screens = Array[NodePath]([NodePath("../Dressing/Wanted0"), NodePath("../Dressing/Wanted1"), NodePath("../Dressing/Wanted2")])
 device = false
 kicker = "DISTRICT 06  ·  THE SKYWAY"
-outro_title = "HALCYON"
-outro_sub = "TO BE CONTINUED"
+outro_title = "THE ARCHIVE"
+outro_sub = "NEXT  ·  DISTRICT 07"
 camera_offset = Vector2(260.0, -230.0)
 par = Vector3(56, 74, 98)
 

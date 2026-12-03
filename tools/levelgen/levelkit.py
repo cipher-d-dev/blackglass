@@ -218,6 +218,18 @@ def build(cfg, out):
         for i, r in enumerate(cfg["ramps"]):
             w.node(f"Ramp{i}", "StaticBody2D", "Geometry", position=r["pos"], script=ramp,
                    length=float(r.get("length", 260.0)), rise=float(r.get("rise", 90.0)))
+    if cfg.get("crane_rides"):
+        cr = w.ext_resource("Script", "res://scripts/vehicles/crane_ride.gd", "craneride")
+        for i, c in enumerate(cfg["crane_rides"]):
+            w.node(f"CraneRide{i}", "Node2D", ".", position=c["pos"], script=cr, travel=c["travel"],
+                   duration=float(c.get("duration", 3.6)), jib_height=float(c.get("jib", 520.0)),
+                   launch=c.get("launch", (420, -560)))
+    if cfg.get("watchers"):
+        # SENTINEL's one white-eyed drone: watches, never fires (foreshadowing).
+        for i, (x, y, ang) in enumerate(cfg["watchers"]):
+            w.node(f"Watcher{i}", "Node2D", "SkyDrones", position=(x, y), scale=(0.75, 0.75), script=S["drone"],
+                   eye_color="Color(1, 1, 1, 1)", beam_angle=float(ang), beam_length=420.0, beam_alpha=0.06,
+                   auto_sweep=False, drift=8.0, drift_seed=float(i * 5 + 2))
     if cfg.get("vehicles"):
         veh = w.ext_resource("Script", "res://scripts/vehicles/vehicle.gd", "veh")
         for i, v in enumerate(cfg["vehicles"]):

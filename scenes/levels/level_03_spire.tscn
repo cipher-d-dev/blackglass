@@ -668,6 +668,18 @@ patrol_offset = Vector2(-300.0, 0.0)
 position = Vector2(5450.0, -1140.0)
 patrol_offset = Vector2(260.0, 0.0)
 
+[node name="Watcher0" type="Node2D" parent="SkyDrones"]
+position = Vector2(6400.0, -1700.0)
+scale = Vector2(0.75, 0.75)
+script = ExtResource("drone")
+eye_color = Color(1, 1, 1, 1)
+beam_angle = 200.0
+beam_length = 420.0
+beam_alpha = 0.06
+auto_sweep = false
+drift = 8.0
+drift_seed = 2.0
+
 [node name="Ending" type="Node" parent="." node_paths=PackedStringArray("level", "camera")]
 script = ExtResource("ending")
 level = NodePath("..")

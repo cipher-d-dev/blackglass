@@ -76,6 +76,7 @@ cfg = dict(
     ending=dict(stop_x=ox + 420, look_at=(ox + 640, oy - 380), kicker="DISTRICT 03  ·  CENTRAL SPIRE",
                 outro=("THE HARBOR", "NEXT  ·  DISTRICT 04"), par=(34, 45, 60)),
     drones=[((4300, top1 - 330), (380, 0)), ((5000, top1 - 370), (-300, 0)), ((5450, top1 - 300), (260, 0))],
+    watchers=[(6400, -1700, 200)],
     sky_drones=[(1400, -520, 20), (4800, -1300, -25), (8000, -1800, 15)],
     hints=[
         (-560, -300, "A / D  RUN      W / SPACE  JUMP", "HOLD LEFT SIDE TO RUN · SWIPE UP TO JUMP", "◀ ▶ RUN · JUMP BUTTON TO JUMP"),
