@@ -37,3 +37,7 @@ desktop.ini
 # Python caches (level generators)
 __pycache__/
 *.pyc
+
+# Textures Godot extracts from the Mixamo FBX sources (not needed: silhouettes)
+assets/fbx/**/*.png
+assets/fbx/**/*.png.import
