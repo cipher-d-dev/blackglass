@@ -98,9 +98,14 @@ def build(cfg, out):
            entrance={"run": 0, "parachute": 1, "glider": 2}[cfg.get("entrance", "run")])
 
     w.node("SkyLayer", "CanvasLayer", ".", layer=-10)
-    w.node("Sky", "Node2D", "SkyLayer", script=S["vsky"], size=(1280, 720), **cfg["sky"])
+    grid_world = cfg.get("world") == "grid"
+    if grid_world:
+        gb = w.ext_resource("Script", "res://scripts/environment/grid_backdrop.gd", "gridbg")
+        w.node("Sky", "Node2D", "SkyLayer", script=gb, size=(1280, 720), **cfg.get("sky", {}))
+    else:
+        w.node("Sky", "Node2D", "SkyLayer", script=S["vsky"], size=(1280, 720), **cfg["sky"])
 
-    pal = cfg["palette"]
+    pal = cfg.get("palette", {})
     layers = [
         ("Far", (0.06, 0.04), 545, dict(seed_value=5, depth=0.92, height_range=(230, 470), width_range=(45, 110),
             gap_range=(-10, 20), floor_h=9.0, detail=0.3, lit_ratio=0.16, fog_height=200.0, shape_mix="Vector3(0.25, 0.25, 0.1)")),
@@ -108,12 +113,12 @@ def build(cfg, out):
             gap_range=(10, 70), floor_h=15.0, detail=0.6, lit_ratio=0.2, fog_height=170.0)),
         ("Mid", (0.24, 0.12), 605, dict(seed_value=21, depth=0.36, height_range=(150, 330), width_range=(170, 300),
             gap_range=(40, 140), floor_h=24.0, detail=1.0, lit_ratio=0.24, fog_height=150.0, billboards=1,
-            billboard_texts=f'PackedStringArray("{cfg["vista_board"]}")')),
+            billboard_texts=f'PackedStringArray("{cfg.get("vista_board", "")}")')),
         ("Near", (0.45, 0.22), 575, dict(seed_value=33, depth=0.14, height_range=(70, 150), width_range=(180, 320),
             gap_range=(60, 200), floor_h=30.0, detail=0.7, lit_ratio=0.12, fog_height=60.0, fog_alpha=0.4,
             shape_mix="Vector3(0, 0, 0)")),
     ]
-    for name, (sx, sy), base, props in layers:
+    for name, (sx, sy), base, props in ([] if grid_world else layers):
         props = dict(props, **pal)
         props.update(cfg.get("layer_overrides", {}).get(name, {}))
         base = props.pop("base_y", base)
@@ -156,6 +161,8 @@ def build(cfg, out):
         opts = dict(opts)
         if "kind" in opts:
             opts["kind"] = KINDS[opts["kind"]]
+        if grid_world and "girder" not in opts:
+            opts.setdefault("data", True)
         w.node(name, None, "Geometry", instance=roof, position=(x, y), size=(bw, bh), **opts)
 
     w.node("Hints", "Node2D", ".")
@@ -219,6 +226,17 @@ def build(cfg, out):
                 extra["paint_color"] = col(v["paint"])
             w.node(f"Vehicle{i}", "CharacterBody2D", ".", position=v["pos"], script=veh,
                    kind={"car": 0, "bike": 1}[v.get("kind", "car")], exit_x=float(v.get("exit_x", 1e9)), **extra)
+    if cfg.get("scan_gates"):
+        sg = w.ext_resource("Script", "res://scripts/systems/scan_gate.gd", "scangate")
+        for i, g in enumerate(cfg["scan_gates"]):
+            w.node(f"ScanGate{i}", "Area2D", "Enemies", position=g["pos"], script=sg,
+                   height=float(g.get("height", 260.0)), gap=float(g.get("gap", 0.0)), on_time=float(g.get("on", 1.0)),
+                   off_time=float(g.get("off", 0.0)), phase=float(g.get("phase", 0.0)))
+    if cfg.get("system_texts"):
+        st = w.ext_resource("Script", "res://scripts/environment/system_text.gd", "systext")
+        for i, t in enumerate(cfg["system_texts"]):
+            w.node(f"SystemText{i}", "Node2D", "Dressing", position=t["pos"], script=st, text=t["text"],
+                   trigger_range=float(t.get("range", 420.0)))
     chase = cfg.get("chase")
     if chase:
         w.node("Hunter", None, "Enemies", instance=hunter_scene, position=chase["hunter_at"])

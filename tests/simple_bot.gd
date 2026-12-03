@@ -16,6 +16,7 @@ var _best_x := -99999.0
 var _respawns := 0
 var _cool := 0.0
 var _log_x := 0.0
+var _hits := 0
 
 
 func _init() -> void:
@@ -59,6 +60,9 @@ func _run() -> void:
 	lvl.player_respawned.connect(func() -> void:
 		_respawns += 1
 		print("  respawn #%d at t=%.1f (best x %.0f)" % [_respawns, _t, _best_x]))
+	p.hurt.connect(func(_hp: int) -> void:
+		_hits += 1
+		print("  hit at x %.0f (hp %d)" % [p.global_position.x, p.health.hp]))
 	var glides := [0]
 	p.glide_changed.connect(func(on: bool) -> void:
 		if on:
@@ -67,7 +71,7 @@ func _run() -> void:
 		else:
 			print("  landed from glide at x %.0f y %.0f" % [p.global_position.x, p.global_position.y]))
 	var done := [false]
-	lvl.run_finished.connect(func(t: float) -> void: done[0] = true; print("FINISHED in %.2fs, respawns %d" % [t, _respawns]))
+	lvl.run_finished.connect(func(t: float) -> void: done[0] = true; print("FINISHED in %.2fs, respawns %d, hp %d, hits %d" % [t, _respawns, p.health.hp, _hits]))
 	while _t < 150.0 and not done[0]:
 		await physics_frame
 		var d := 1.0 / 60.0
@@ -97,6 +101,13 @@ func _run() -> void:
 			Input.action_press(&"jump")
 			_cool = 0.35
 			continue
+		if grounded_now(p):
+			var g := _gate_ahead(p)
+			if g != null:
+				Input.action_press(&"slide" if g.gap > 0.0 else &"jump")
+				print("  gate at %.0f: %s from x %.0f" % [g.global_position.x, "slide" if g.gap > 0.0 else "jump", p.global_position.x])
+				_cool = 0.35
+				continue
 		var z := p.active_trick_zone
 		if z != null and is_instance_valid(z) and z.can_trigger(p):
 			Input.action_press(&"jump" if z.gesture() == TrickZone.Gesture.UP else &"slide")
@@ -144,3 +155,18 @@ func _drive(v: Vehicle) -> void:
 	elif v.get_floor_normal().x < -0.1:
 		Input.action_press(&"slide")
 		_cool = 0.3
+
+
+func grounded_now(pl: PlayerController) -> bool:
+	return pl.state == PlayerController.State.GROUND
+
+
+## A scan gate coming up: slide under high ones, jump low ones.
+func _gate_ahead(pl: PlayerController) -> ScanGate:
+	for n in get_nodes_in_group(&"scan_gates"):
+		var g := n as ScanGate
+		var dx := (g.global_position.x - pl.global_position.x) * pl.facing
+		var lead := 70.0 if g.gap > 0.0 else 95.0
+		if dx > lead - 30.0 and dx < lead and absf(g.global_position.y - pl.global_position.y) < 40.0:
+			return g
+	return null

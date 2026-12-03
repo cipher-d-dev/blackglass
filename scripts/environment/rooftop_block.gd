@@ -25,8 +25,9 @@ extends Node2D
 @export var warn_color: Color = Color(1.0, 0.33, 0.16, 1.0):
 	set(v): warn_color = v; queue_redraw()
 
-## building = facade with roof props; girder = steel truss walkway / rail span.
-@export_enum("building", "girder") var style: int = 0:
+## building = facade with roof props; girder = steel truss walkway / rail span;
+## data = a wireframe slab of light (The Grid, inside SENTINEL's network).
+@export_enum("building", "girder", "data") var style: int = 0:
 	set(v): style = v; queue_redraw()
 
 ## Silhouette shape: building, railcar or container.
@@ -78,6 +79,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if style == 1:
 		_draw_girder()
+		return
+	if style == 2:
+		_draw_data()
 		return
 	if silhouette:
 		if kind == 1:
@@ -519,3 +523,43 @@ func _silhouette_fence(x0: float, x1: float, c: Color) -> void:
 		var b2 := Vector2(minf(d + fh, x1), -minf(fh, x1 - d))
 		draw_line(a2, b2, mesh, 1.0)
 		d += step
+
+
+## The Grid: a translucent slab with a wireframe lattice that fades with
+## depth, seeded lit cells, and hard glowing edges. Cyan top (walkable),
+## magenta sides, so the floor always reads first.
+func _draw_data() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var w := size.x
+	var h := size.y
+	var cyan := Color(0.35, 0.95, 1.0)
+	var mag := Color(1.0, 0.3, 0.85)
+	var deep := Color(0.02, 0.03, 0.09, 0.9)
+	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]),
+		PackedColorArray([Color(0.06, 0.1, 0.22, 0.92), Color(0.06, 0.1, 0.22, 0.92), deep, deep]))
+	var cell := 40.0
+	var fade_h := minf(h, 600.0)
+	var x := cell
+	while x < w - 1.0:
+		draw_line(Vector2(x, 0), Vector2(x, fade_h), Color(cyan, 0.07), 1.0)
+		x += cell
+	var y := cell
+	while y < fade_h:
+		var a := 0.1 * (1.0 - y / fade_h)
+		draw_line(Vector2(0, y), Vector2(w, y), Color(cyan, a), 1.0)
+		y += cell
+	# Lit cells: data in transit.
+	for i in int(w * minf(h, 400.0) / 9000.0):
+		var cx := floorf(rng.randf_range(0.0, w / cell)) * cell
+		var cy := floorf(rng.randf_range(0.0, minf(h, 400.0) / cell)) * cell
+		if cx + cell > w:
+			continue
+		var c := cyan if rng.randf() < 0.7 else mag
+		draw_rect(Rect2(cx + 3, cy + 3, cell - 6, cell - 6), Color(c, rng.randf_range(0.05, 0.18)))
+	# Edges.
+	for sx in [0.0, w]:
+		draw_line(Vector2(sx, 0), Vector2(sx, fade_h), Color(mag, 0.55), 2.0)
+		draw_line(Vector2(sx, 0), Vector2(sx, fade_h), Color(mag, 0.12), 8.0)
+	_glow_line(Vector2(0, 0), Vector2(w, 0), cyan, 3.0)
+	draw_line(Vector2(0, 0), Vector2(w, 0), Color(1, 1, 1, 0.8), 1.0)
