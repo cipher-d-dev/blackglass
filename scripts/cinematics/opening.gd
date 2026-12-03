@@ -14,6 +14,11 @@ extends Node2D
 ## Story canon (owner-approved): Castro, Engineer Iris Vale, Halcyon.
 
 const NEXT_SCENE := "res://scenes/levels/level_01_rooftops.tscn"
+const MENU_SCENE := "res://scenes/main/boot_screen.tscn"
+
+## The film opens every launch of the game (once per launch). New players
+## go from it straight into Level 1; returning players to the title menu.
+static var played_this_launch: bool = false
 const RED := Color(1.0, 0.28, 0.16)
 const CYAN := Color(0.45, 0.92, 1.0)
 const GOLD := Color(1.0, 0.8, 0.5)
@@ -147,7 +152,9 @@ func _ready() -> void:
 	cam.position = Vector2(640, 360)
 	add_child(cam)
 	cam.make_current()
+	played_this_launch = true
 	ui = CinematicUI.new()
+	ui.skip_button = true
 	add_child(ui)
 	ui.fade(1.0, 0.01)
 	Audio.music(true)
@@ -839,9 +846,13 @@ func _finish() -> void:
 	if _done:
 		return
 	_done = true
-	Level.play_intro = true
-	await ui.fade(1.0, 0.25)
-	if ResourceLoader.exists(NEXT_SCENE):
-		get_tree().change_scene_to_file(NEXT_SCENE)
+	var next := NEXT_SCENE
+	if Progress.completed("level_01"):
+		next = MENU_SCENE
 	else:
-		push_error("Opening: missing %s" % NEXT_SCENE)
+		Level.play_intro = true
+	await ui.fade(1.0, 0.25)
+	if ResourceLoader.exists(next):
+		get_tree().change_scene_to_file(next)
+	else:
+		push_error("Opening: missing %s" % next)

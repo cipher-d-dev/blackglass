@@ -41,3 +41,6 @@ __pycache__/
 # Textures Godot extracts from the Mixamo FBX sources (not needed: silhouettes)
 assets/fbx/**/*.png
 assets/fbx/**/*.png.import
+
+# Raw Mixamo source files: kept locally, not redistributed.
+assets/fbx/

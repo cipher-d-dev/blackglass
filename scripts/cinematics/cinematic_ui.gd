@@ -16,6 +16,8 @@ const SKIP_HOLD := 0.8
 ## Set true by tests/recordings: dialogue advances on its own.
 @export var auto_advance: bool = true
 @export var allow_skip: bool = true
+## Show the ad-style SKIP button (bottom right) as well as hold-to-skip.
+@export var skip_button: bool = false
 
 var skipping: bool = false
 
@@ -29,6 +31,7 @@ var _speaker: Label
 var _line: Label
 var _skip_label: Label
 var _hold: float = 0.0
+var _skip_btn: SkipButton
 var _advance: bool = false
 
 
@@ -96,6 +99,10 @@ func _ready() -> void:
 	_fade = _rect(Color(0.01, 0.012, 0.02, 0.0))
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_skip_label.visible = allow_skip
+	if allow_skip and skip_button:
+		_skip_btn = SkipButton.new()
+		_skip_btn.pressed_skip.connect(skip)
+		add_child(_skip_btn)
 	clear_text()
 	_layout()
 
@@ -164,6 +171,8 @@ func skip() -> void:
 	if skipping:
 		return
 	skipping = true
+	if _skip_btn != null:
+		_skip_btn.dismiss()
 	skip_requested.emit()
 
 
@@ -274,3 +283,76 @@ func clear_text() -> void:
 	_subtitle.text = ""
 	_speaker.text = ""
 	_line.text = ""
+
+
+## Like the skip button on a video ad: a small glass tab in the bottom-right
+## corner. It slides in after a moment, counts down while a bar fills, then
+## reads SKIP with a fast-forward glyph and skips on tap.
+class SkipButton extends Control:
+	signal pressed_skip
+	const DELAY := 1.5
+	const COUNT := 3.0
+	const SIZE := Vector2(156, 46)
+	const CYAN := Color(0.5, 0.92, 1.0)
+	var _t: float = 0.0
+	var _in: float = 0.0
+	var _press: float = 0.0
+	var _gone: bool = false
+	var _box: StyleBoxFlat
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		size = SIZE
+		_box = StyleBoxFlat.new()
+		_box.set_corner_radius_all(8)
+		_box.anti_aliasing = true
+
+	func ready_to_skip() -> bool:
+		return _t >= DELAY + COUNT and not _gone
+
+	func dismiss() -> void:
+		_gone = true
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var target := 0.0 if (_gone or _t < DELAY) else 1.0
+		_in = move_toward(_in, target, delta * 3.0)
+		_press = move_toward(_press, 0.0, delta * 4.0)
+		var vs := get_viewport().get_visible_rect().size
+		position = Vector2(vs.x - SIZE.x - 22.0 + (1.0 - ease(_in, 0.4)) * 60.0, vs.y - SIZE.y - 20.0)
+		modulate.a = _in
+		mouse_filter = Control.MOUSE_FILTER_STOP if _in > 0.5 else Control.MOUSE_FILTER_IGNORE
+		queue_redraw()
+
+	func _gui_input(event: InputEvent) -> void:
+		var tap: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
+			or (event is InputEventScreenTouch and event.pressed)
+		if tap:
+			accept_event()
+			if ready_to_skip():
+				_press = 1.0
+				pressed_skip.emit()
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, SIZE)
+		var ready := ready_to_skip()
+		_box.bg_color = Color(0.02, 0.04, 0.06, 0.78).lerp(Color(0.1, 0.24, 0.3, 0.9), _press)
+		_box.border_color = Color(CYAN, 0.8 if ready else 0.3)
+		_box.set_border_width_all(2 if ready else 1)
+		_box.draw(get_canvas_item(), r)
+		# Gloss on the top half.
+		draw_rect(Rect2(r.position + Vector2(3, 3), Vector2(r.size.x - 6, r.size.y * 0.4)), Color(0.7, 0.95, 1.0, 0.06))
+		var font := CinematicUI.FONT_SEMI
+		if not ready:
+			var left := ceili(DELAY + COUNT - _t)
+			var k := clampf((_t - DELAY) / COUNT, 0.0, 1.0)
+			draw_rect(Rect2(Vector2(8, SIZE.y - 7), Vector2((SIZE.x - 16) * k, 2)), Color(CYAN, 0.7))
+			draw_string(font, Vector2(0, 29), "SKIP IN %d" % left, HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 17, Color(0.75, 0.85, 0.9, 0.75))
+			return
+		draw_string(font, Vector2(24, 30), "SKIP", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.94, 0.99, 1.0))
+		# Fast-forward glyph: two triangles and a bar.
+		var g := Vector2(SIZE.x - 58, SIZE.y * 0.5)
+		for i in 2:
+			var o := g + Vector2(i * 13, 0)
+			draw_colored_polygon(PackedVector2Array([o + Vector2(0, -9), o + Vector2(13, 0), o + Vector2(0, 9)]), CYAN)
+		draw_rect(Rect2(g + Vector2(28, -9), Vector2(3, 18)), CYAN)

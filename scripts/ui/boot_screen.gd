@@ -2,7 +2,8 @@ extends Control
 ## Title screen and main menu: the burning skyline, the title, and
 ## PLAY / LEVELS / SETTINGS (/ QUIT on desktop). The first PLAY starts the
 ## opening film, which hands into Level 1; after Level 1 has been finished,
-## PLAY goes to level select.
+## PLAY goes to level select. The film also opens every launch, before this
+## menu appears.
 
 const NEXT_SCENE := "res://scenes/cinematics/opening.tscn"
 const SELECT_SCENE := "res://scenes/main/level_select.tscn"
@@ -20,6 +21,12 @@ var _menu: VBoxContainer
 
 func _ready() -> void:
 	GameSettings.load_settings()
+	# Every launch opens with the film (hold or tap SKIP to pass it).
+	var film := load(NEXT_SCENE) as PackedScene
+	if film != null and not _film_played():
+		_leaving = true
+		get_tree().change_scene_to_packed.call_deferred(film)
+		return
 	Audio.music(true)
 	Audio.theme(true)
 	Audio.set_intensity(0.0)
@@ -36,6 +43,11 @@ func _ready() -> void:
 	tw.tween_property(_title, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(_menu, "modulate:a", 1.0, 0.4)
 	tw.tween_callback(func() -> void: (_menu.get_child(0) as Button).grab_focus())
+
+
+func _film_played() -> bool:
+	var script := load("res://scripts/cinematics/opening.gd") as GDScript
+	return script == null or bool(script.get("played_this_launch"))
 
 
 func _build_menu() -> void:

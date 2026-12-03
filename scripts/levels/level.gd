@@ -199,17 +199,20 @@ func _drop_in() -> void:
 		camera.snap()
 	await get_tree().process_frame
 	ui.fade(0.0, 0.6)
-	ui.caption(intro_title, intro_sub, 2.2, Color(0.75, 0.92, 1.0))
 	if entrance != 0:
+		# The title waits for touchdown: during the flight the camera sits on
+		# Castro and his canopy, right where the centred title would go.
 		await _fly_in(ui, zoom, bias)
 		ui.letterbox(false, 0.6)
+		ui.caption(intro_title, intro_sub, 2.2, Color(0.75, 0.92, 1.0))
 		player.input_enabled = true
 		running = true
 		if hud != null:
 			hud.visible = true
-		await ui.wait(1.6)
+		await ui.wait(3.4)
 		ui.queue_free()
 		return
+	ui.caption(intro_title, intro_sub, 2.2, Color(0.75, 0.92, 1.0))
 	await ui.wait(1.2)
 	player.scripted_input_x = 1.0
 	if camera != null:
