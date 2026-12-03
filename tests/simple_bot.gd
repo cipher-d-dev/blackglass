@@ -112,6 +112,21 @@ func _run() -> void:
 			Input.action_press(&"jump")
 			_cool = 0.35
 			continue
+		# Level 10: jump mortar shots that will land on him.
+		if p.state == PlayerController.State.GROUND:
+			var dodge := false
+			for n in get_nodes_in_group(&"bolts"):
+				var m := n as Missile
+				if m == null:
+					continue
+				var tl := m.time_to_impact()
+				if tl > 0.0 and tl < 0.3 and absf(p.global_position.x + p.velocity.x * tl - m.target.x) < m.radius + 30.0:
+					dodge = true
+			if dodge and not passive:
+				print("  mortar dodge at x %.0f" % p.global_position.x)
+				Input.action_press(&"jump")
+				_cool = 0.35
+				continue
 		# Level 10: pulse a sealed relay door from beside its terminal.
 		for r in get_nodes_in_group(&"relays"):
 			var rg := r as RelayGate

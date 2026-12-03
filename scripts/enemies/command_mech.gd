@@ -13,12 +13,12 @@ extends Mechatron
 signal hp_changed(hp: int)
 signal defeated
 
-const BoltScript := preload("res://scripts/combat/bolt.gd")
+const MissileScript := preload("res://scripts/combat/missile.gd")
 
 @export var follow_distance: float = 400.0
-@export var max_speed: float = 400.0
+@export var max_speed: float = 470.0
 @export var leap_distance: float = 1150.0
-@export var volley_every: float = 4.2
+@export var volley_every: float = 3.2
 @export var max_hp: int = 3
 ## Dormant until Kael runs past this x (it powers up behind him).
 @export var wake_x: float = -1e9
@@ -61,6 +61,13 @@ func _physics_process(delta: float) -> void:
 		return
 	super(delta)
 	_update_sparks(delta)
+	# Mortars fire from the pods whatever the legs are doing (walking,
+	# leaping, recovering): the salvo clock never stops while it hunts.
+	if active and not passive and _player != null and _player.input_enabled:
+		_volley_t -= delta
+		if _volley_t <= 0.0:
+			_volley_t = volley_every
+			_volley()
 
 
 func _walk(delta: float) -> void:
@@ -92,16 +99,10 @@ func _walk(delta: float) -> void:
 	facing = 1 if px > global_position.x else -1
 	_dir = float(facing)
 	_beam_target = to_local(_player.global_position)
-	# Attacks: alternate a slam and a bolt volley.
-	_volley_t -= delta
-	if _cool <= 0.0 and _volley_t <= 0.0 and _player.input_enabled:
-		_attack_flip = not _attack_flip
-		if _attack_flip and _sees_player():
-			_enter(State.WINDUP)
-			Audio.sfx(&"lock_on", global_position, -2.0)
-		else:
-			_volley()
-		_volley_t = volley_every
+	# Slam when he is in reach (the shockwave runs along the deck after him).
+	if _cool <= 0.0 and _player.input_enabled and _sees_player():
+		_enter(State.WINDUP)
+		Audio.sfx(&"lock_on", global_position, -2.0)
 
 
 func _wake() -> void:
@@ -149,18 +150,21 @@ func _leap_step(delta: float) -> void:
 
 
 func _volley() -> void:
+	# Mortar salvo from the pods: two shots that come down where Kael will
+	# be, then just past it. Jump them (or check your pace) as they land.
 	if _player == null:
 		return
 	Audio.sfx(&"bolt_fire", global_position, 2.0)
-	for i in 3:
-		var b := BoltScript.new() as Bolt
-		var muzzle := to_global(_hull_point(Vector2(64, -128 - i * 10)))
-		var aim := (_player.global_position + Vector2(randf_range(-40, 140), -50) - muzzle).normalized()
-		b.direction = aim
-		b.speed = 470.0 + i * 30.0
-		get_parent().add_child(b)
-		b.global_position = muzzle
-		await get_tree().create_timer(0.16).timeout
+	var lead := 0.4 + 0.9 + 0.18
+	for i in 2:
+		var m := MissileScript.new() as Missile
+		var vx := _player.velocity.x
+		m.target = Vector2(_player.global_position.x + vx * lead + i * 320.0 * signf(vx if absf(vx) > 1.0 else 1.0),
+			global_position.y)
+		get_parent().add_child(m)
+		m.global_position = to_global(_hull_point(Vector2(-30 + i * 40, -170)))
+		m.add_to_group(&"bolts")
+		await get_tree().create_timer(0.35).timeout
 		if _dying >= 0.0 or not is_inside_tree():
 			return
 

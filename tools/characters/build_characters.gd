@@ -49,6 +49,10 @@ const CLIPS := {
 	"sky_idle": ["skydive/Falling Idle.fbx", true],
 	"sky_fall": ["skydive/Falling.fbx", true],
 	"sky_land": ["skydive/Falling To Landing.fbx", false],
+	"drive": ["vehicle/Driving.fbx", true],
+	"car_enter": ["vehicle/Entering Car.fbx", false],
+	"car_exit": ["vehicle/Exiting Car.fbx", false],
+	"sit_pose": ["vehicle/Male Sitting Pose.fbx", true],
 }
 
 const CHARACTERS := {"castro": "character/castro.fbx", "iris": "character/iris.fbx"}

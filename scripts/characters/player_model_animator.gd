@@ -103,6 +103,7 @@ func _process(delta: float) -> void:
 	var rot := 0.0
 	var face := player.facing
 	var body_pos := Vector2.ZERO
+	var scl := 1.0
 
 	if _override != "":
 		_override_time -= delta
@@ -150,6 +151,10 @@ func _process(delta: float) -> void:
 						airborne = rc.size() > 2 and bool(rc[2])
 						if rc.size() > 3:
 							body_pos = rc[3]
+						if rc.size() > 4:
+							rot = rc[4]
+						if rc.size() > 5:
+							scl = rc[5]
 				face = 1
 			S.SLIDE:
 				_start("slide")
@@ -190,6 +195,7 @@ func _process(delta: float) -> void:
 			model.anim.speed_scale = 0.0
 
 	model.facing = face
+	model.scale = Vector2.ONE * scl
 	# Airborne: keep the hips on the collision centre so flips and tucks
 	# rotate around the body instead of floating above it.
 	var target := Vector2.ZERO

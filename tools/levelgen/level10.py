@@ -47,7 +47,7 @@ blocks.append(("S8_Transmitter", ox, oy, 1400, 2400, dict(seed_value=525, **NP))
 RELAYS = [17600, 20200, 22800]
 
 cfg = dict(
-    node_name="Level10", level_id="level_10", kill_y=1500,
+    node_name="Level10", level_id="level_10", kill_y=1500, world="core",
     intro=("DISTRICT 10", "THE CORE · SENTINEL"),
     sky=dict(top_color=col("050206"), mid_color=col("220810"), horizon_color=col("8a1822"), glow_color=col("ff4a3a"),
              glow_x=0.6, horizon_y=0.82, alarm_color="Color(1, 0.2, 0.15, 0.35)", shaft_color="Color(1, 0.3, 0.25, 0.05)", seed_value=71),

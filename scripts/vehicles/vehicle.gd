@@ -31,7 +31,9 @@ const GRAVITY := 1700.0
 @export var paint_color: Color = Color(0.85, 0.2, 0.16)
 @export var haze_color: Color = Color(0.6, 0.6, 0.65)
 ## Bike: where the seated model sits relative to the player origin.
-@export var rider_offset: Vector2 = Vector2(-6, 10)
+@export var rider_offset: Vector2 = Vector2(-30, 8)
+## Car: where the driver's hips sit relative to the player origin.
+@export var driver_offset: Vector2 = Vector2(-12, 3)
 
 var mode: Mode = Mode.PARKED
 var _player: PlayerController
@@ -50,15 +52,20 @@ var _time: float = 0.0
 var _parts: Array = []      ## [pos, vel, life, max, size, kind] kind: 0 dust 1 smoke 2 spark 3 flame
 var _engine: AudioStreamPlayer2D
 var _door: Area2D
+## Where the car body is drawn: a front layer above the driver, so he shows
+## only through the glass. The bike draws on the vehicle itself.
+var _front: Node2D
+var _cv: CanvasItem = self
 var _start: Vector2
 
 
-## How the model animator poses him. The car hides him behind tinted glass;
-## on the bike he sits (a held seated frame until a riding clip exists).
+## How the model animator poses him: [clip, hold (-1 loops), centre the
+## hips, hips offset, tilt]. Car: the Mixamo Driving clip, seen through
+## the glass (the car draws over him). Bike: the sitting pose on the seat.
 func rider_clip() -> Array:
 	if kind == Kind.BIKE:
-		return ["clap_sit", 0.5, false, rider_offset]
-	return []
+		return ["sit_pose", -1.0, true, rider_offset, _tilt]
+	return ["drive", -1.0, true, driver_offset, _tilt, 0.8]
 
 
 func _wheelbase() -> float:
@@ -71,6 +78,15 @@ func _radius() -> float:
 
 func _ready() -> void:
 	_start = global_position
+	if kind == Kind.CAR:
+		# The body draws over the driver; he shows through the glass.
+		_front = Node2D.new()
+		_front.z_index = 2
+		_front.draw.connect(func() -> void:
+			_cv = _front
+			_draw_car()
+			_cv = self)
+		add_child(_front)
 	collision_layer = 0
 	collision_mask = WORLD_MASK
 	floor_snap_length = 26.0
@@ -121,7 +137,7 @@ func _take(p: PlayerController) -> void:
 	_player = p
 	mode = Mode.DRIVING
 	p.enter_vehicle(self)
-	p.visible = kind == Kind.BIKE
+	p.visible = true
 	if not p.respawned.is_connected(_on_player_respawned):
 		p.respawned.connect(_on_player_respawned)
 	Audio.sfx(&"land", global_position, 2.0)  # Door slam.
@@ -148,7 +164,7 @@ func _on_player_respawned() -> void:
 	velocity = Vector2.ZERO
 	reset_physics_interpolation()
 	_player.enter_vehicle(self)
-	_player.visible = kind == Kind.BIKE
+	_player.visible = true
 
 
 func _physics_process(delta: float) -> void:
@@ -187,6 +203,8 @@ func _physics_process(delta: float) -> void:
 	_suspension(delta)
 	_effects(delta)
 	queue_redraw()
+	if _front != null:
+		_front.queue_redraw()
 
 
 func _drive(delta: float, on_floor: bool) -> void:
@@ -332,9 +350,8 @@ func _draw() -> void:
 	# Shadow.
 	var sw := _wheelbase() * 0.62
 	_ellipse(Vector2(0, maxf(_wheel_y[0], _wheel_y[1]) + 1.0), Vector2(sw, 5.0), Color(0, 0, 0, 0.35))
-	if kind == Kind.CAR:
-		_draw_car()
-	else:
+	if kind == Kind.BIKE:
+		_cv = self
 		_draw_bike()
 	# Sparks and boost flame on top.
 	for p in _parts:
@@ -348,45 +365,52 @@ func _draw() -> void:
 
 func _draw_car() -> void:
 	var b := body_color
-	var shell := _poly([Vector2(-104, -10), Vector2(-104, -34), Vector2(-94, -42), Vector2(-62, -44), Vector2(-40, -66),
-		Vector2(14, -68), Vector2(42, -46), Vector2(92, -40), Vector2(104, -28), Vector2(104, -10), Vector2(80, -8),
-		Vector2(-80, -8)])
+	# Shell with the greenhouse cut out: lower body, roof, A/C pillars.
+	var shell := _poly([Vector2(-104, -10), Vector2(-104, -34), Vector2(-94, -42), Vector2(-62, -44), Vector2(-46, -45),
+		Vector2(34, -45), Vector2(42, -46), Vector2(92, -40), Vector2(104, -28), Vector2(104, -10), Vector2(80, -8),
+		Vector2(44, -8), Vector2(38, 0), Vector2(-38, 0), Vector2(-44, -8), Vector2(-80, -8)])  # Rocker sill hides his feet.
+	var roof := _poly([Vector2(-40, -66), Vector2(14, -68), Vector2(10, -63), Vector2(-36, -61)])
+	var c_pillar := _poly([Vector2(-62, -44), Vector2(-40, -66), Vector2(-36, -61), Vector2(-46, -45)])
+	var a_pillar := _poly([Vector2(14, -68), Vector2(42, -46), Vector2(34, -45), Vector2(10, -63)])
 	# Headlight beam forward and down.
 	var hl := _body_point(Vector2(100, -32))
 	var dir := Vector2(1, 0.12).rotated(_tilt)
 	var n := Vector2(-dir.y, dir.x)
-	draw_colored_polygon(PackedVector2Array([hl + n * 3.0, hl - n * 3.0, hl + dir * 300.0 - n * 46.0, hl + dir * 300.0 + n * 30.0]),
+	_cv.draw_colored_polygon(PackedVector2Array([hl + n * 3.0, hl - n * 3.0, hl + dir * 300.0 - n * 46.0, hl + dir * 300.0 + n * 30.0]),
 		Color(1.0, 0.95, 0.8, 0.08))
-	draw_colored_polygon(shell, b)
+	_cv.draw_colored_polygon(shell, b)
+	_cv.draw_colored_polygon(roof, b)
+	_cv.draw_colored_polygon(c_pillar, b)
+	_cv.draw_colored_polygon(a_pillar, b)
 	# Paint stripe along the flank: the one colour on the car.
-	draw_colored_polygon(_poly([Vector2(-100, -30), Vector2(100, -30), Vector2(100, -25), Vector2(-100, -25)]), Color(paint_color, 0.85))
+	_cv.draw_colored_polygon(_poly([Vector2(-100, -30), Vector2(100, -30), Vector2(100, -25), Vector2(-100, -25)]), Color(paint_color, 0.85))
 	# Greenhouse: tinted glass with Kael at the wheel.
 	var glass := _poly([Vector2(-36, -61), Vector2(10, -63), Vector2(34, -45), Vector2(-46, -45)])
-	draw_colored_polygon(glass, Color(0.08, 0.12, 0.16, 0.92))  # Tinted: the driver is not drawn.
-	draw_line(_body_point(Vector2(-6, -63)), _body_point(Vector2(-8, -45)), b, 3.0)  # B-pillar.
-	draw_line(_body_point(Vector2(-30, -59)), _body_point(Vector2(0, -61)), Color(1, 1, 1, 0.3), 2.0)  # Glare.
+	_cv.draw_colored_polygon(glass, Color(0.5, 0.72, 0.85, 0.3))  # Kael (the real model) shows through.
+	_cv.draw_line(_body_point(Vector2(-6, -63)), _body_point(Vector2(-8, -45)), b, 3.0)  # B-pillar.
+	_cv.draw_line(_body_point(Vector2(-30, -59)), _body_point(Vector2(0, -61)), Color(1, 1, 1, 0.3), 2.0)  # Glare.
 	# Rim light on the roofline, door seams, handle, mirror.
-	draw_polyline(_poly([Vector2(-94, -42), Vector2(-62, -44), Vector2(-40, -66), Vector2(14, -68), Vector2(42, -46), Vector2(92, -40)]), rim_color, 2.0, true)
-	draw_line(_body_point(Vector2(-8, -44)), _body_point(Vector2(-10, -10)), Color(rim_color, 0.15), 1.0)
-	draw_line(_body_point(Vector2(34, -44)), _body_point(Vector2(36, -12)), Color(rim_color, 0.15), 1.0)
-	draw_line(_body_point(Vector2(-2, -36)), _body_point(Vector2(8, -36)), Color(rim_color, 0.5), 2.0)
-	draw_colored_polygon(_poly([Vector2(36, -48), Vector2(46, -50), Vector2(46, -44), Vector2(38, -44)]), b)
+	_cv.draw_polyline(_poly([Vector2(-94, -42), Vector2(-62, -44), Vector2(-40, -66), Vector2(14, -68), Vector2(42, -46), Vector2(92, -40)]), rim_color, 2.0, true)
+	_cv.draw_line(_body_point(Vector2(-8, -44)), _body_point(Vector2(-10, -10)), Color(rim_color, 0.15), 1.0)
+	_cv.draw_line(_body_point(Vector2(34, -44)), _body_point(Vector2(36, -12)), Color(rim_color, 0.15), 1.0)
+	_cv.draw_line(_body_point(Vector2(-2, -36)), _body_point(Vector2(8, -36)), Color(rim_color, 0.5), 2.0)
+	_cv.draw_colored_polygon(_poly([Vector2(36, -48), Vector2(46, -50), Vector2(46, -44), Vector2(38, -44)]), b)
 	# Lights.
-	draw_circle(hl, 4.5, Color(1.0, 0.96, 0.85))
-	draw_circle(hl, 10.0, Color(1.0, 0.95, 0.8, 0.18))
+	_cv.draw_circle(hl, 4.5, Color(1.0, 0.96, 0.85))
+	_cv.draw_circle(hl, 10.0, Color(1.0, 0.95, 0.8, 0.18))
 	var tl := _body_point(Vector2(-102, -32))
-	draw_rect(Rect2(tl - Vector2(2, 4), Vector2(5, 8)), Color(1.0, 0.18, 0.12))
-	draw_circle(tl, 9.0, Color(1.0, 0.2, 0.12, 0.15 + (0.25 if _boost > 0.0 else 0.0)))
+	_cv.draw_rect(Rect2(tl - Vector2(2, 4), Vector2(5, 8)), Color(1.0, 0.18, 0.12))
+	_cv.draw_circle(tl, 9.0, Color(1.0, 0.2, 0.12, 0.15 + (0.25 if _boost > 0.0 else 0.0)))
 	if _wrecked and fmod(_time, 0.8) < 0.4:
 		for at in [Vector2(-100, -36), Vector2(98, -38)]:
-			draw_circle(_body_point(at), 12.0, Color(1.0, 0.65, 0.1, 0.35))
-			draw_circle(_body_point(at), 4.0, Color(1.0, 0.8, 0.3))
+			_cv.draw_circle(_body_point(at), 12.0, Color(1.0, 0.65, 0.1, 0.35))
+			_cv.draw_circle(_body_point(at), 4.0, Color(1.0, 0.8, 0.3))
 	# Exhaust pipe.
-	draw_line(_body_point(Vector2(-96, -12)), _body_point(Vector2(-106, -13)), Color(0.2, 0.2, 0.22), 4.0)
+	_cv.draw_line(_body_point(Vector2(-96, -12)), _body_point(Vector2(-106, -13)), Color(0.2, 0.2, 0.22), 4.0)
 	# Wheel arches (dark cut-outs) then the wheels.
 	for i in 2:
 		var wx := (-0.5 if i == 0 else 0.5) * _wheelbase()
-		draw_circle(_body_point(Vector2(wx, -8)), _radius() + 5.0, Color(0, 0, 0, 0.9))
+		_cv.draw_circle(_body_point(Vector2(wx, -8)), _radius() + 5.0, Color(0, 0, 0, 0.9))
 	for i in 2:
 		_wheel(Vector2((-0.5 if i == 0 else 0.5) * _wheelbase(), _wheel_y[i] - _radius()))
 
@@ -420,16 +444,16 @@ func _draw_bike() -> void:
 ## Tyre, rim, five spokes turning with distance, hub, a rim-light arc on top.
 func _wheel(c: Vector2) -> void:
 	var r := _radius()
-	draw_circle(c, r, Color(0.015, 0.015, 0.02))
-	draw_arc(c, r - 1.0, -PI * 0.85, -PI * 0.15, 12, Color(rim_color, 0.5), 1.5, true)
-	draw_circle(c, r * 0.6, Color(0.16, 0.17, 0.2))
+	_cv.draw_circle(c, r, Color(0.015, 0.015, 0.02))
+	_cv.draw_arc(c, r - 1.0, -PI * 0.85, -PI * 0.15, 12, Color(rim_color, 0.5), 1.5, true)
+	_cv.draw_circle(c, r * 0.6, Color(0.16, 0.17, 0.2))
 	for i in 5:
 		var a := _spin + TAU * float(i) / 5.0
-		draw_line(c + Vector2.from_angle(a) * r * 0.18, c + Vector2.from_angle(a) * r * 0.56, Color(0.05, 0.05, 0.06), 2.5)
-	draw_circle(c, r * 0.16, Color(0.4, 0.42, 0.46))
+		_cv.draw_line(c + Vector2.from_angle(a) * r * 0.18, c + Vector2.from_angle(a) * r * 0.56, Color(0.05, 0.05, 0.06), 2.5)
+	_cv.draw_circle(c, r * 0.16, Color(0.4, 0.42, 0.46))
 	# Motion blur ring at speed.
 	if absf(velocity.x) > 400.0:
-		draw_arc(c, r * 0.42, _spin, _spin + 2.0, 10, Color(1, 1, 1, 0.12), 2.0)
+		_cv.draw_arc(c, r * 0.42, _spin, _spin + 2.0, 10, Color(1, 1, 1, 0.12), 2.0)
 
 
 func _ellipse(c: Vector2, rad: Vector2, col: Color) -> void:

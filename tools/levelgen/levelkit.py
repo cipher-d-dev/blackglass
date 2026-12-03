@@ -98,8 +98,11 @@ def build(cfg, out):
            entrance={"run": 0, "parachute": 1, "glider": 2}[cfg.get("entrance", "run")])
 
     w.node("SkyLayer", "CanvasLayer", ".", layer=-10)
-    grid_world = cfg.get("world") == "archive"
-    if cfg.get("world") == "archive":
+    grid_world = cfg.get("world") in ("archive", "core")
+    if cfg.get("world") == "core":
+        cb = w.ext_resource("Script", "res://scripts/environment/core_backdrop.gd", "corebg")
+        w.node("Sky", "Node2D", "SkyLayer", script=cb, size=(1280, 720))
+    elif cfg.get("world") == "archive":
         ab = w.ext_resource("Script", "res://scripts/environment/archive_backdrop.gd", "archivebg")
         w.node("Sky", "Node2D", "SkyLayer", script=ab, size=(1280, 720), **cfg.get("sky", {}))
     else:
@@ -163,6 +166,9 @@ def build(cfg, out):
             opts["kind"] = KINDS[opts["kind"]]
         if cfg.get("world") == "archive":
             opts.setdefault("archive", True)
+        if cfg.get("world") == "core":
+            # Interior: no water towers or roof vents.
+            opts["props"] = False
 
         w.node(name, None, "Geometry", instance=roof, position=(x, y), size=(bw, bh), **opts)
 
