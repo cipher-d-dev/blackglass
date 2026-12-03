@@ -14,7 +14,7 @@ def _fmt(v):
         return str(v)
     if isinstance(v, (tuple, list)) and len(v) == 2:
         return f"Vector2({float(v[0])}, {float(v[1])})"
-    if isinstance(v, str) and (v.startswith(("Vector2(", "Color(", "ExtResource(", "SubResource(", "NodePath(", "PackedStringArray(", "PackedVector2Array(", "Array["))):
+    if isinstance(v, str) and (v.startswith(("Vector2(", "Color(", "ExtResource(", "SubResource(", "NodePath(", "PackedStringArray(", "PackedVector2Array(", "Array[", "Vector3("))):
         return v
     if isinstance(v, str):
         return '"' + v.replace('"', '\\"') + '"'

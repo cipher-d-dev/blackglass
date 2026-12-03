@@ -14,6 +14,10 @@ var _player: Node2D
 
 func _ready() -> void:
 	refresh()
+	# Readable over the bright painted city.
+	add_theme_color_override(&"font_color", Color(0.94, 0.98, 1.0))
+	add_theme_color_override(&"font_outline_color", Color(0.01, 0.03, 0.07, 0.92))
+	add_theme_constant_override(&"outline_size", 8)
 	add_to_group(&"hints")
 	modulate.a = 0.0
 

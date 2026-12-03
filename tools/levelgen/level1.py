@@ -32,6 +32,8 @@ S = {k: w.ext_resource("Script", p, k) for k, p in {
     "shard": "res://scripts/systems/data_shard.gd",
     "sky": "res://scripts/environment/sky_backdrop.gd",
     "skyline": "res://scripts/environment/skyline_layer.gd",
+    "vsky": "res://scripts/environment/vista_sky.gd",
+    "vista": "res://scripts/environment/vista_layer.gd",
     "rain": "res://scripts/environment/rain_layer.gd",
     "board": "res://scripts/environment/billboard.gd",
     "lights": "res://scripts/environment/string_lights.gd",
@@ -53,7 +55,7 @@ grade = w.ext_resource("Shader", "res://assets/effects/shaders/screen_grade.gdsh
 font_sb = w.ext_resource("FontFile", "res://assets/fonts/chakra_petch/ChakraPetch-SemiBold.ttf", "font_sb")
 font_md = w.ext_resource("FontFile", "res://assets/fonts/chakra_petch/ChakraPetch-Medium.ttf", "font_md")
 
-w.sub_resource(f'[sub_resource type="ShaderMaterial" id="grade_mat"]\nshader = {grade}\nshader_parameter/vignette_strength = 0.55\nshader_parameter/vignette_radius = 0.95\nshader_parameter/shadow_tint = Color(0, 0.015, 0.05, 1)\nshader_parameter/grain_amount = 0.025')
+w.sub_resource(f'[sub_resource type="ShaderMaterial" id="grade_mat"]\nshader = {grade}\nshader_parameter/vignette_strength = 0.28\nshader_parameter/vignette_radius = 0.95\nshader_parameter/shadow_tint = Color(0, 0.015, 0.05, 1)\nshader_parameter/grain_amount = 0.025')
 w.sub_resource('[sub_resource type="RectangleShape2D" id="cp_shape"]\nsize = Vector2(60, 160)')
 w.sub_resource('[sub_resource type="RectangleShape2D" id="finish_shape"]\nsize = Vector2(80, 400)')
 
@@ -184,26 +186,26 @@ w.node("Level01", "Node2D", node_paths=["player", "camera", "spawn_point"],
        spawn_point="NodePath(\"Spawn\")", kill_y=float(KILL_Y))
 
 w.node("SkyLayer", "CanvasLayer", ".", layer=-10)
-w.node("Sky", "Node2D", "SkyLayer", script=S["sky"], size=(2000, 720),
-       horizon_color="Color(0.24, 0.12, 0.11, 1)", glow_color="Color(1, 0.38, 0.16, 0.9)",
-       glow_center_x=0.55, horizon_y=0.76)
+# Painted look: a luminous night sky, hazy illustrated city layers (lighter
+# and bluer with distance) behind a pure black play layer.
+w.node("Sky", "Node2D", "SkyLayer", script=S["vsky"], size=(1280, 720),
+       alarm_color="Color(1, 0.32, 0.22, 0.55)")
 
 layers = [
-    ("Far", (0.08, 0.05), 560, dict(seed_value=41, height_range=(130, 320), width_range=(28, 80), gap_range=(0, 8),
-        body_color="Color(0.13, 0.11, 0.135, 1)", rim_color="Color(0.4, 0.5, 0.65, 0.18)", window_cool="Color(0.55, 0.8, 1, 0.45)",
-        window_warm="Color(1, 0.7, 0.45, 0.45)", fog_color="Color(0.3, 0.15, 0.13, 0.8)", fog_height=200.0, window_size=(2, 2),
-        window_spacing=(5, 6), lit_ratio=0.06, crown_chance=0.5, sign_chance=0.0)),
-    ("Mid", (0.2, 0.1), 630, dict(seed_value=7, height_range=(110, 270), width_range=(50, 130), gap_range=(4, 20),
-        body_color="Color(0.075, 0.075, 0.1, 1)", rim_color="Color(0.45, 0.65, 0.8, 0.25)", window_cool="Color(0.55, 0.85, 1, 0.65)",
-        fog_color="Color(0.17, 0.1, 0.1, 0.85)", fog_height=170.0, window_size=(3, 2), window_spacing=(7, 8),
-        lit_ratio=0.08, sign_chance=0.14)),
-    ("Near", (0.4, 0.2), 760, dict(seed_value=1234, height_range=(150, 330), width_range=(80, 180), gap_range=(10, 40),
-        body_color="Color(0.045, 0.05, 0.068, 1)", rim_color="Color(0.45, 0.75, 0.9, 0.3)", fog_color="Color(0.16, 0.1, 0.1, 0.97)",
-        fog_height=260.0, window_size=(4, 3), window_spacing=(10, 12), lit_ratio=0.05, sign_chance=0.25)),
+    ("Far", (0.06, 0.04), 545, dict(seed_value=5, depth=0.92, height_range=(230, 470), width_range=(45, 110),
+        gap_range=(-10, 20), floor_h=9.0, detail=0.3, lit_ratio=0.16, fog_height=200.0, shape_mix="Vector3(0.25, 0.25, 0.1)")),
+    ("Back", (0.12, 0.07), 575, dict(seed_value=9, depth=0.66, height_range=(170, 360), width_range=(90, 190),
+        gap_range=(10, 70), floor_h=15.0, detail=0.6, lit_ratio=0.2, fog_height=170.0)),
+    ("Mid", (0.24, 0.12), 605, dict(seed_value=21, depth=0.36, height_range=(150, 330), width_range=(170, 300),
+        gap_range=(40, 140), floor_h=24.0, detail=1.0, lit_ratio=0.24, fog_height=150.0, billboards=1,
+        billboard_texts='PackedStringArray("UNITY FESTIVAL")')),
+    ("Near", (0.45, 0.22), 575, dict(seed_value=33, depth=0.14, height_range=(70, 150), width_range=(180, 320),
+        gap_range=(60, 200), floor_h=30.0, detail=0.7, lit_ratio=0.12, fog_height=60.0, fog_alpha=0.4,
+        shape_mix="Vector3(0, 0, 0)")),
 ]
 for name, (sx, sy), base, props in layers:
     w.node(f"{name}Parallax", "Parallax2D", ".", z_index=-5, scroll_scale=(sx, sy), repeat_size=(1800, 0), repeat_times=1)
-    w.node(f"{name}City", "Node2D", f"{name}Parallax", script=S["skyline"], width=1800.0, base_y=float(base), **props)
+    w.node(f"{name}City", "Node2D", f"{name}Parallax", script=S["vista"], width=1800.0, base_y=float(base), **props)
 
 # Distant patrol drones (decoration only until Phase 4).
 w.node("SkyDrones", "Node2D", ".", z_index=-2)

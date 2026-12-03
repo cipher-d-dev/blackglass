@@ -46,7 +46,7 @@ extends Node2D
 @export var animate: bool = true
 ## Painted look: the play layer is a pure black silhouette with a chipped
 ## top edge and black rooftop clutter, against a light, hazy city.
-@export var silhouette: bool = false:
+@export var silhouette: bool = true:
 	set(v): silhouette = v; queue_redraw()
 @export var silhouette_color: Color = Color(0.016, 0.022, 0.032):
 	set(v): silhouette_color = v; queue_redraw()
