@@ -19,6 +19,16 @@ var _cool := 0.0
 var _linger := 0.0
 var _log_x := 0.0
 var _hits := 0
+## profile: report CPU ms per frame, render stats and per-frame drawers.
+var _profile := false
+var _prof_frames := 0
+var _prof_usec := 0
+var _prof_worst := 0
+var _prof_last := 0
+var _prof_draw := 0.0
+var _prof_prims := 0.0
+var _prof_nodes := 0.0
+var _prof_samples := 0
 
 
 func _init() -> void:
@@ -36,6 +46,12 @@ func _init() -> void:
 			classic = true
 		elif a == "passive":
 			passive = true
+		elif a == "nopulse":
+			_nopulse = true
+		elif a == "profile":
+			_profile = true
+		elif a.begins_with("hide="):
+			_hide = a.substr(5).split(",")
 	GameSettings.control_scheme = "swipe" if classic else "simple"
 	GameSettings.apply()
 	_run.call_deferred()
@@ -58,10 +74,70 @@ func _ray(a: Vector2, b: Vector2) -> Dictionary:
 	return p.get_world_2d().direct_space_state.intersect_ray(q)
 
 
+func _process(_delta: float) -> bool:
+	if not _profile or lvl == null:
+		return false
+	var now := Time.get_ticks_usec()
+	if _prof_last > 0 and _t > 1.0:
+		var dt := now - _prof_last
+		_prof_usec += dt
+		_prof_worst = maxi(_prof_worst, dt)
+		_prof_frames += 1
+		if _prof_frames % 30 == 0:
+			_prof_draw += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+			_prof_prims += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+			_prof_nodes += Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+			_prof_samples += 1
+	_prof_last = now
+	return false
+
+
+## Visible, processing canvas items by script, and SubViewports (3D renders).
+func _census() -> String:
+	var counts := {}
+	var vps := 0
+	for n in root.find_children("*", "", true, false):
+		if n is SubViewport and (n as SubViewport).render_target_update_mode != SubViewport.UPDATE_DISABLED:
+			vps += 1
+		if n is CanvasItem and n.is_processing() and (n as CanvasItem).is_visible_in_tree():
+			var sc := n.get_script() as Script
+			var k := sc.resource_path.get_file() if sc != null else n.get_class()
+			counts[k] = int(counts.get(k, 0)) + 1
+	var parts: Array[String] = []
+	for k in counts:
+		parts.append("%s x%d" % [k, counts[k]])
+	parts.sort()
+	return "active subviewports %d | %s" % [vps, ", ".join(parts)]
+
+
+var _reported := false
+## hide=A,B: hide these top-level level nodes (to cost each layer).
+var _hide: PackedStringArray = []
+## nopulse: never pulse the relays (to look at a sealed door).
+var _nopulse := false
+
+
+func _finalize() -> void:
+	_prof_report()
+
+
+func _prof_report() -> void:
+	if not _profile or _prof_frames == 0 or _reported:
+		return
+	_reported = true
+	var smp := maxi(_prof_samples, 1)
+	print("PROFILE cpu %.2f ms/frame avg, worst %.1f ms | draw calls %.0f, primitives %.0f, nodes %.0f" % [
+		float(_prof_usec) / _prof_frames / 1000.0, _prof_worst / 1000.0, _prof_draw / smp, _prof_prims / smp, _prof_nodes / smp])
+
+
 func _run() -> void:
 	lvl = (load(LEVEL) as PackedScene).instantiate() as Level
 	root.add_child(lvl)
 	await physics_frame
+	for h in _hide:
+		var n := lvl.get_node_or_null(NodePath(h))
+		if n != null:
+			n.set(&"visible", false)
 	p = lvl.player
 	lvl.player_respawned.connect(func() -> void:
 		_respawns += 1
@@ -81,11 +157,15 @@ func _run() -> void:
 		boss.hp_changed.connect(func(hp: int) -> void: print("  boss hp %d at t=%.1f" % [hp, _t]))
 		boss.defeated.connect(func() -> void: print("  boss defeated at t=%.1f" % _t))
 	var done := [false]
-	lvl.run_finished.connect(func(t: float) -> void: done[0] = true; print("FINISHED in %.2fs, respawns %d, hp %d, hits %d" % [t, _respawns, p.health.hp, _hits]))
+	lvl.run_finished.connect(func(t: float) -> void: done[0] = true; _prof_report(); print("FINISHED in %.2fs, respawns %d, hp %d, hits %d" % [t, _respawns, p.health.hp, _hits]))
+	var censused := false
 	while _t < 150.0 and not done[0]:
 		await physics_frame
 		var d := 1.0 / 60.0
 		_t += d
+		if _profile and not censused and _t > 20.0:
+			censused = true
+			print("CENSUS t=20 " + _census())
 		_cool -= d
 		_best_x = maxf(_best_x, p.global_position.x)
 		if _best_x - _log_x > 1000.0:
@@ -128,10 +208,11 @@ func _run() -> void:
 				_cool = 0.35
 				continue
 		# Level 10: pulse a sealed relay door from beside its terminal.
-		for r in get_nodes_in_group(&"relays"):
+		for r in ([] if _nopulse else get_nodes_in_group(&"relays")):
 			var rg := r as RelayGate
-			if rg != null and not rg.opened and rg.global_position.x > p.global_position.x \
-					and p.global_position.distance_to(rg.terminal_pos()) < 150.0:
+			var pa := p.get_node_or_null(^"PulseAbility") as PulseAbility
+			if rg != null and not rg.opened and (pa == null or pa.is_ready()) \
+					and rg.pulse_reach(p.global_position + Vector2(0, -50)):
 				Input.action_press(&"pulse")
 				print("  relay pulse at x %.0f" % p.global_position.x)
 				_cool = 0.2

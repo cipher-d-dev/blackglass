@@ -28,43 +28,51 @@ var _time: float = 0.0
 var _cam := Vector2.ZERO
 var _layers: Array = []   ## [node, depth, vertical factor]
 var _core: Node2D
+var _core_static: Node2D
+var _core_top: Node2D
 var _fx: Node2D
 var _cables: Array = []   ## [layer index, PackedVector2Array]
 var _embers: Array = []   ## [x, y, speed, size, phase]
+var _specs: Array = []    ## [node, paint, tiled, bake resolution]
+var _baked: Dictionary = {}   ## node -> [texture, offset, size]
+## Bake region above and below the screen (generous; the result is cropped).
+const BAKE_UP := 1200.0
+const BAKE_DOWN := 1200.0
 
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var hall := Node2D.new()
-	hall.draw.connect(_draw_hall.bind(hall))
-	add_child(hall)
+	_add_layer(_draw_hall, false, 0.5)
 	_core = Node2D.new()
 	_core.draw.connect(_draw_core.bind(_core))
 	add_child(_core)
+	_core_static = Node2D.new()
+	_core_static.draw.connect(_paint_layer.bind(_core_static, _draw_core_static, false))
+	_core.add_child(_core_static)
+	_specs.append([_core_static, _draw_core_static, false, 1.0])
+	_core_top = Node2D.new()
+	_core_top.draw.connect(func() -> void:
+		if _baked.has(_core_static):
+			_draw_core_top(_core_top))
+	_core.add_child(_core_top)
 	_layers.append([_core, 0.04, 0.02])
 	# Rack walls, far then nearer.
 	for d in [[0.05, 0.3, 31], [0.11, 0.55, 32]]:
-		var n := Node2D.new()
-		n.draw.connect(_tiled.bind(n, _draw_racks.bind(n, d[1], d[2])))
-		add_child(n)
-		_layers.append([n, d[0], 0.25])
+		var dark: float = d[1]
+		var sd: int = d[2]
+		_layers.append([_add_layer(func(c: Node2D) -> void: _draw_racks(c, dark, sd), true, 0.5 if sd == 31 else 1.0), d[0], 0.25])
 	# Gantries with cables (cables recorded for the data pulses).
-	var g := Node2D.new()
 	_build_cables(rng, 3)
-	g.draw.connect(_tiled.bind(g, _draw_gantries.bind(g, 0.72, 41)))
-	add_child(g)
-	_layers.append([g, 0.2, 0.35])
-	var near := Node2D.new()
-	near.draw.connect(_tiled.bind(near, _draw_pillars.bind(near, 51)))
-	add_child(near)
-	_layers.append([near, 0.38, 0.45])
+	_layers.append([_add_layer(func(c: Node2D) -> void: _draw_gantries(c, 0.72, 41), true), 0.2, 0.35])
+	_layers.append([_add_layer(func(c: Node2D) -> void: _draw_pillars(c, 51), true), 0.38, 0.45])
 	for i in 46:
 		_embers.append([rng.randf_range(0, size.x), rng.randf_range(0, size.y), rng.randf_range(20, 70),
 			rng.randf_range(1.0, 2.6), rng.randf_range(0, TAU)])
 	_fx = Node2D.new()
 	_fx.draw.connect(_draw_fx)
 	add_child(_fx)
+	_bake_all.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -78,15 +86,48 @@ func _process(delta: float) -> void:
 	# The core drifts slowly across and wraps (it is the hall's centre).
 	_core.position.x = fposmod(size.x * 0.62 - _cam.x * 0.04 + 500.0, size.x + 1000.0) - 500.0
 	_core.queue_redraw()
+	_core_top.queue_redraw()
 	_fx.queue_redraw()
 
 
-## Draw one SPAN-wide tile twice so the wrap is seamless.
-func _tiled(n: Node2D, fn: Callable) -> void:
-	for off in [0.0, SPAN]:
+## A static layer: drawn live until it is baked, then as one texture.
+func _add_layer(paint: Callable, tiled: bool, res: float = 1.0) -> Node2D:
+	var n := Node2D.new()
+	n.draw.connect(_paint_layer.bind(n, paint, tiled))
+	add_child(n)
+	_specs.append([n, paint, tiled, res])
+	return n
+
+
+func _paint_layer(n: Node2D, paint: Callable, tiled: bool) -> void:
+	if _baked.has(n):
+		var b: Array = _baked[n]
+		n.draw_texture_rect(b[0], Rect2(b[1], b[2]), false)
+		if tiled:
+			n.draw_texture_rect(b[0], Rect2(b[1] + Vector2(SPAN, 0), b[2]), false)
+		return
+	# Live: one SPAN-wide tile twice so the wrap is seamless.
+	for off: float in ([0.0, SPAN] if tiled else [0.0]):
 		n.draw_set_transform(Vector2(off, 0))
-		fn.call()
+		paint.call(n)
 	n.draw_set_transform(Vector2.ZERO)
+
+
+func _bake_all() -> void:
+	for sp in _specs:
+		var n: Node2D = sp[0]
+		var tiled: bool = sp[2]
+		var region := Rect2(-200, -BAKE_UP, SPAN + 400, size.y + BAKE_UP + BAKE_DOWN) if tiled else Rect2(Vector2.ZERO, size)
+		if n == _core_static:
+			region = Rect2(-480, -200, 960, size.y + 400)
+		var b := await LayerBaker.bake(self, region, sp[1], sp[3])
+		if b.is_empty() or not is_inside_tree():
+			return
+		_baked[n] = b
+		n.material = LayerBaker.material()
+		n.queue_redraw()
+		if OS.is_debug_build() and OS.has_environment("HALCYON_BAKE_LOG"):
+			print("baked layer: %s at %s" % [(b[0] as Texture2D).get_size(), b[1]])
 
 
 ## Darkened tone at a depth (0 = far, light; 1 = near, dark).
@@ -116,8 +157,9 @@ func _draw_hall(n: Node2D) -> void:
 
 
 func _draw_core(n: Node2D) -> void:
-	# The column: white-hot centre in a wide red bloom, ringed by server
-	# tiers that curve around it; SENTINEL's eye where it meets the roof.
+	# The column: white-hot centre in a wide red bloom, with light rising
+	# inside it. (The tiers and the eye's ring are the baked child layer;
+	# the LEDs and the eye's core are drawn over it by _draw_core_top.)
 	var breathe := 0.85 + 0.15 * sin(_time * 1.3)
 	var h := size.y
 	var top := -300.0
@@ -127,16 +169,21 @@ func _draw_core(n: Node2D) -> void:
 	n.draw_rect(Rect2(-70, top, 140, h + 600.0), Color(glow_color.lightened(0.3), 0.5 * breathe))
 	n.draw_rect(Rect2(-40, top, 80, h + 600.0), Color(core_color, 0.8 * breathe))
 	n.draw_rect(Rect2(-18, top, 36, h + 600.0), Color(1, 1, 1, 0.95))
-	# Rising light inside the column.
 	for k in 5:
 		var y := fposmod(h - _time * 160.0 - k * 190.0, h + 300.0) - 150.0
 		n.draw_rect(Rect2(-40, y, 80, 16), Color(1, 1, 1, 0.5))
-	# Tiers: back half (behind the column) then front half.
+	if not _baked.has(_core_static):
+		_draw_core_static(n)
+		_draw_core_top(n)
+
+
+## Tiers curving round the column, rack faces, the eye's ring: static.
+func _draw_core_static(n: Node2D) -> void:
+	var h := size.y
 	for t in 5:
 		var y := h * (0.2 + t * 0.17)
 		var rx := 300.0 + t * 30.0
 		var ry := 38.0 + t * 4.0
-		var dark := _tone(0.62)
 		var band := 30.0
 		var front := PackedVector2Array()
 		for i in 41:
@@ -145,26 +192,47 @@ func _draw_core(n: Node2D) -> void:
 		for i in 41:
 			var a := PI - PI * float(i) / 40.0
 			front.append(Vector2(cos(a) * rx, y + band + sin(a) * ry))
-		n.draw_colored_polygon(front, dark)
+		n.draw_colored_polygon(front, _tone(0.62))
 		var rim := PackedVector2Array()
 		for i in 41:
 			var a := PI * float(i) / 40.0
 			rim.append(Vector2(cos(a) * rx, y + sin(a) * ry))
-		n.draw_polyline(rim, Color(glow_color.lightened(0.2), 0.7 * breathe), 2.0)
-		# Rack faces and LEDs along the tier.
+		n.draw_polyline(rim, Color(glow_color.lightened(0.2), 0.62), 2.0)
+		var lines := PackedVector2Array()
 		for i in 28:
-			var a := PI * (0.03 + 0.94 * float(i) / 27.0)
-			var p := Vector2(cos(a) * rx, y + sin(a) * ry + 6.0)
-			n.draw_line(p, p + Vector2(0, band - 8.0), Color(0, 0, 0, 0.3), 1.0)
-			if fmod(float(i * 7 + t * 3) + _time * 2.0, 5.0) < 3.4:
-				n.draw_rect(Rect2(p + Vector2(2, 6), Vector2(4, 2)), Color(core_color, 0.85) if i % 4 else Color(red, 0.95))
-	# SENTINEL's eye in the roof.
+			var p := _led_pos(t, i) - Vector2(0, 6)
+			p.y += 6.0
+			lines.append(p)
+			lines.append(p + Vector2(0, band - 8.0))
+		n.draw_multiline(lines, Color(0, 0, 0, 0.3), 1.0)
 	var eye := Vector2(0, h * 0.06)
 	n.draw_circle(eye, 110.0, _tone(0.75))
 	n.draw_arc(eye, 110.0, 0, TAU, 64, Color(glow_color, 0.7), 3.0)
+	var spokes := PackedVector2Array()
 	for i in 24:
 		var a := TAU * float(i) / 24.0
-		n.draw_line(eye + Vector2(cos(a), sin(a)) * 80.0, eye + Vector2(cos(a), sin(a)) * 104.0, Color(glow_color, 0.4), 2.0)
+		spokes.append(eye + Vector2(cos(a), sin(a)) * 80.0)
+		spokes.append(eye + Vector2(cos(a), sin(a)) * 104.0)
+	n.draw_multiline(spokes, Color(glow_color, 0.4), 2.0)
+
+
+## A tier's LED position (tier t, slot i) relative to the core.
+func _led_pos(t: int, i: int) -> Vector2:
+	var y := size.y * (0.2 + t * 0.17)
+	var rx := 300.0 + t * 30.0
+	var ry := 38.0 + t * 4.0
+	var a := PI * (0.03 + 0.94 * float(i) / 27.0)
+	return Vector2(cos(a) * rx, y + sin(a) * ry + 6.0)
+
+
+## Blinking LEDs (all rects: one batch) and the eye's breathing core.
+func _draw_core_top(n: Node2D) -> void:
+	var breathe := 0.85 + 0.15 * sin(_time * 1.3)
+	for t in 5:
+		for i in 28:
+			if fmod(float(i * 7 + t * 3) + _time * 2.0, 5.0) < 3.4:
+				n.draw_rect(Rect2(_led_pos(t, i) + Vector2(2, 6), Vector2(4, 2)), Color(core_color, 0.85) if i % 4 else Color(red, 0.95))
+	var eye := Vector2(0, size.y * 0.06)
 	n.draw_circle(eye, 54.0, Color(red, 0.9 * breathe))
 	n.draw_circle(eye, 20.0, Color(1, 0.92, 0.88))
 
@@ -285,14 +353,15 @@ func _draw_fx() -> void:
 		for off in [0.0, SPAN]:
 			var s: Vector2 = p + Vector2(off, 0) + g.position
 			if s.x > -20 and s.x < size.x + 20:
-				_fx.draw_circle(s, 6.0, Color(red, 0.25))
-				_fx.draw_circle(s, 2.5, Color(1, 0.85, 0.8, 0.95))
+				_fx.draw_rect(Rect2(s - Vector2(5, 5), Vector2(10, 10)), Color(red, 0.25))
+				_fx.draw_rect(Rect2(s - Vector2(2.5, 2.5), Vector2(5, 5)), Color(1, 0.85, 0.8, 0.95))
 	# Embers rising off the floor's heat.
 	for e in _embers:
 		var y: float = fposmod(e[1] - _time * e[2], size.y + 40.0) - 20.0
 		var x: float = e[0] + sin(_time * 0.8 + e[4]) * 14.0
 		var a := clampf(y / size.y, 0.0, 1.0)
-		_fx.draw_circle(Vector2(x, y), e[3], Color(glow_color.lightened(0.3), 0.5 * a))
+		var r: float = e[3]
+		_fx.draw_rect(Rect2(x - r, y - r, r * 2.0, r * 2.0), Color(glow_color.lightened(0.3), 0.5 * a))
 	# A slow red scan sweeping the hall every 9 s.
 	var sweep := fmod(_time, 9.0) / 2.2
 	if sweep < 1.0:

@@ -59,7 +59,11 @@ func fire() -> bool:
 		var t := n as Node2D
 		if t == null or not t.has_method(&"pulse_hit"):
 			continue
-		if t.global_position.distance_to(origin) <= radius:
+		# A target can define its own reach (a relay answers anywhere from
+		# its terminal to its door); everything else uses the radius.
+		var in_reach := bool(t.call(&"pulse_reach", origin)) if t.has_method(&"pulse_reach") \
+			else t.global_position.distance_to(origin) <= radius
+		if in_reach:
 			t.call(&"pulse_hit", origin)
 			hits += 1
 	pulsed.emit(hits)

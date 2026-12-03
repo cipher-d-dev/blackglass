@@ -27,32 +27,27 @@ var _cam := Vector2.ZERO
 var _layers: Array = []  ## [node, depth, vertical factor]
 var _clouds: Array = []  ## [x, y, w, speed, depth]
 var _fx: Node2D
+var _specs: Array = []   ## [node, paint, tiled, bake resolution]
+var _baked: Dictionary = {}   ## node -> [texture, offset]
+## Bake region above and below the screen (layers scroll vertically a little).
+const BAKE_UP := 150.0
+const BAKE_DOWN := 700.0
 
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var sky := Node2D.new()
-	sky.draw.connect(_draw_sky.bind(sky))
-	add_child(sky)
+	_add_layer(_draw_sky, false, 0.5)
 	_fx = Node2D.new()
 	_fx.draw.connect(_draw_clouds)
 	add_child(_fx)
-	var far := Node2D.new()
-	far.draw.connect(_tiled.bind(far, _draw_far.bind(far)))
-	add_child(far)
-	_layers.append([far, 0.03, 0.2])
-	var mid := Node2D.new()
-	mid.draw.connect(_tiled.bind(mid, _draw_mid.bind(mid)))
-	add_child(mid)
-	_layers.append([mid, 0.08, 0.3])
-	var near := Node2D.new()
-	near.draw.connect(_tiled.bind(near, _draw_near.bind(near)))
-	add_child(near)
-	_layers.append([near, 0.2, 0.4])
+	_layers.append([_add_layer(_draw_far, true, 0.5), 0.03, 0.2])
+	_layers.append([_add_layer(_draw_mid, true), 0.08, 0.3])
+	_layers.append([_add_layer(_draw_near, true), 0.2, 0.4])
 	for i in 9:
 		_clouds.append([rng.randf_range(0, size.x + 600), rng.randf_range(0.05, 0.35) * size.y,
 			rng.randf_range(160, 420), rng.randf_range(4, 12), rng.randf_range(0.01, 0.03)])
+	_bake_all.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -66,12 +61,42 @@ func _process(delta: float) -> void:
 	_fx.queue_redraw()
 
 
-## Draw one SPAN-wide tile twice so the wrap is seamless.
-func _tiled(n: Node2D, fn: Callable) -> void:
-	for off: float in [0.0, SPAN]:
+## A static layer: drawn live until it is baked, then as one texture.
+func _add_layer(paint: Callable, tiled: bool, res: float = 1.0) -> Node2D:
+	var n := Node2D.new()
+	n.draw.connect(_paint_layer.bind(n, paint, tiled))
+	add_child(n)
+	_specs.append([n, paint, tiled, res])
+	return n
+
+
+func _paint_layer(n: Node2D, paint: Callable, tiled: bool) -> void:
+	if _baked.has(n):
+		var b: Array = _baked[n]
+		n.draw_texture_rect(b[0], Rect2(b[1], b[2]), false)
+		if tiled:
+			n.draw_texture_rect(b[0], Rect2(b[1] + Vector2(SPAN, 0), b[2]), false)
+		return
+	# Live: one SPAN-wide tile twice so the wrap is seamless.
+	for off: float in ([0.0, SPAN] if tiled else [0.0]):
 		n.draw_set_transform(Vector2(off, 0))
-		fn.call()
+		paint.call(n)
 	n.draw_set_transform(Vector2.ZERO)
+
+
+func _bake_all() -> void:
+	for sp in _specs:
+		var n: Node2D = sp[0]
+		var tiled: bool = sp[2]
+		var region := Rect2(-200, -BAKE_UP, SPAN + 400, size.y + BAKE_UP + BAKE_DOWN) if tiled else Rect2(Vector2.ZERO, size)
+		var b := await LayerBaker.bake(self, region, sp[1], sp[3])
+		if b.is_empty() or not is_inside_tree():
+			return
+		_baked[n] = b
+		n.material = LayerBaker.material()
+		n.queue_redraw()
+		if OS.is_debug_build() and OS.has_environment("HALCYON_BAKE_LOG"):
+			print("baked layer: %s at %s" % [(b[0] as Texture2D).get_size(), b[1]])
 
 
 ## A depth tone: 0 = far (almost sky), 1 = near (mid grey-blue).
@@ -81,7 +106,7 @@ func _tone(k: float) -> Color:
 
 # --------------------------------------------------------------------------
 
-func _draw_sky(n: Node2D) -> void:
+func _draw_sky(n: CanvasItem) -> void:
 	var steps := 20
 	for i in steps:
 		var a := float(i) / steps

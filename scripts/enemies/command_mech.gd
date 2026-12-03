@@ -298,7 +298,8 @@ class BossBar extends CanvasLayer:
 		var f := CinematicUI.FONT_SEMI
 		var title := "DIRECTOR HALE  ·  COMMAND UNIT"
 		var tw := f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		var y := 96.0
+		# Bottom centre, between the touch pads: the top belongs to hint blimps.
+		var y := _c.size.y - 58.0
 		_c.draw_string(f, Vector2((w - tw) * 0.5, y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.86, 0.82, a))
 		var pw := 120.0
 		var gap := 10.0
@@ -311,4 +312,4 @@ class BossBar extends CanvasLayer:
 			_c.draw_rect(r, Color(1, 0.4, 0.3, 0.6 * a), false, 1.0)
 		var sub := "PULSE THE RELAYS"
 		var sw := f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		_c.draw_string(f, Vector2((w - sw) * 0.5, y + 40.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.6, 0.9, 1.0, 0.8 * a))
+		_c.draw_string(f, Vector2((w - sw) * 0.5, y - 24.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.6, 0.9, 1.0, 0.8 * a))

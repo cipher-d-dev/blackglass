@@ -8,8 +8,11 @@ uniform float vignette_radius : hint_range(0.1, 1.5) = 0.85;
 uniform vec4 shadow_tint : source_color = vec4(0.0, 0.02, 0.06, 1.0);
 uniform float grain_amount : hint_range(0.0, 0.2) = 0.035;
 
+// Sine-free hash (cheap on mobile GPUs, same uniform grain).
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
 }
 
 void fragment() {

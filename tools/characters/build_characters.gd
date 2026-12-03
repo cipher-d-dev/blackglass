@@ -8,6 +8,8 @@ extends SceneTree
 
 const SRC := "res://assets/fbx/"
 const OUT := "res://assets/characters/"
+## Share of each surface's triangles kept by _decimate.
+const KEEP_RATIO := 0.15
 
 ## clip name -> [source file, loop]
 const CLIPS := {
@@ -77,6 +79,80 @@ func _init() -> void:
 	quit()
 
 
+## Keep each vertex's four strongest bone influences, renormalised.
+static func _four_bones(arrays: Array) -> Array:
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var nv := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	if nv == 0 or bones.size() == nv * 4:
+		return arrays
+	var per := bones.size() / nv
+	var nb := PackedInt32Array()
+	var nw := PackedFloat32Array()
+	nb.resize(nv * 4)
+	nw.resize(nv * 4)
+	for v in nv:
+		var pairs: Array = []
+		for k in per:
+			pairs.append([weights[v * per + k], bones[v * per + k]])
+		pairs.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+		var sum := 0.0
+		for k in 4:
+			sum += float(pairs[k][0])
+		for k in 4:
+			nb[v * 4 + k] = int(pairs[k][1])
+			nw[v * 4 + k] = float(pairs[k][0]) / sum if sum > 0.0 else (1.0 if k == 0 else 0.0)
+	arrays[Mesh.ARRAY_BONES] = nb
+	arrays[Mesh.ARRAY_WEIGHTS] = nw
+	return arrays
+
+
+## Simplify a surface with Godot's LOD generator: pick the generated LOD
+## nearest `ratio` of the triangles, then drop the vertices it no longer uses.
+static func _decimate(arrays: Array, ratio: float) -> Array:
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var tris := idx.size() / 3
+	if tris < 400:
+		return arrays
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	im.generate_lods(25.0, 60.0, [])
+	var best: PackedInt32Array = idx
+	var want := int(tris * ratio)
+	for l in im.get_surface_lod_count(0):
+		var li := im.get_surface_lod_indices(0, l)
+		if absi(li.size() / 3 - want) < absi(best.size() / 3 - want):
+			best = li
+	# Compact: only the vertices the chosen indices use, in first-use order.
+	var remap := {}
+	var order := PackedInt32Array()
+	var out_idx := PackedInt32Array()
+	out_idx.resize(best.size())
+	for i in best.size():
+		var v := best[i]
+		if not remap.has(v):
+			remap[v] = order.size()
+			order.append(v)
+		out_idx[i] = remap[v]
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	var nv := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	for a in Mesh.ARRAY_MAX:
+		var src = arrays[a]
+		if src == null or a == Mesh.ARRAY_INDEX:
+			continue
+		var per: int = src.size() / nv
+		var dst = src.duplicate()
+		dst.resize(order.size() * per)
+		for j in order.size():
+			for k in per:
+				dst[j * per + k] = src[order[j] * per + k]
+		out[a] = dst
+	out[Mesh.ARRAY_INDEX] = out_idx
+	print("  decimated %d -> %d tris, %d -> %d verts" % [tris, out_idx.size() / 3, nv, order.size()])
+	return out
+
+
 func _build_character(name: String, path: String) -> void:
 	var src: Node = (load(path) as PackedScene).instantiate()
 	var skel := src.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
@@ -105,7 +181,11 @@ func _build_character(name: String, path: String) -> void:
 			arrays[Mesh.ARRAY_TEX_UV2] = null
 			arrays[Mesh.ARRAY_TANGENT] = null
 			arrays[Mesh.ARRAY_COLOR] = null
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, srcmesh.surface_get_format(s) & (Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS))
+			# Phones: a black silhouette ~90 px tall needs a fraction of the
+			# scan's triangles, and 4 bone weights skin as well as 8.
+			arrays = _four_bones(arrays)
+			arrays = _decimate(arrays, KEEP_RATIO)
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var out := MeshInstance3D.new()
 		out.name = "Body"
 		out.mesh = mesh

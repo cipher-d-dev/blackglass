@@ -6,6 +6,9 @@ extends Node2D
 ## Hale's command unit (relay_hit). Origin = the door's foot on the deck.
 
 const WORLD_LAYER := 1
+const FONT := preload("res://assets/fonts/chakra_petch/ChakraPetch-Bold.ttf")
+## How far before the terminal a pulse still reaches it.
+const REACH_BACK := 260.0
 
 @export var door_height: float = 640.0
 @export var color: Color = Color(0.03, 0.03, 0.04)
@@ -41,8 +44,21 @@ func terminal_pos() -> Vector2:
 	return global_position + Vector2(-110, -70)
 
 
+## Anywhere from a little before the terminal up to the door, at any
+## height Kael can be at there (running, jumping, sliding down the door).
+func pulse_reach(origin: Vector2) -> bool:
+	var foot := global_position
+	return origin.x > terminal_pos().x - REACH_BACK and origin.x < foot.x + 60.0 \
+		and origin.y > foot.y - door_height - 40.0 and origin.y < foot.y + 40.0
+
+
+func _player_in_reach() -> bool:
+	var p := get_tree().get_first_node_in_group(&"player") as Node2D
+	return p != null and pulse_reach(p.global_position + Vector2(0, -50))
+
+
 func pulse_hit(origin: Vector2) -> void:
-	if opened or origin.distance_to(terminal_pos()) > 220.0:
+	if opened or not pulse_reach(origin):
 		return
 	opened = true
 	_shape.set_deferred(&"disabled", true)
@@ -96,6 +112,15 @@ func _draw() -> void:
 	if not opened:
 		draw_circle(t + Vector2(0, 6), 30.0 + 6.0 * sin(_time * 6.0), Color(c, 0.12))
 		draw_arc(t + Vector2(0, 6), 46.0 + fmod(_time * 60.0, 30.0), 0, TAU, 32, Color(c, 0.4 * (1.0 - fmod(_time * 60.0, 30.0) / 30.0)), 2.0)
+	# While Kael is in reach: say so, every time, over the terminal.
+	if not opened and _player_in_reach():
+		var touch := DisplayServer.is_touchscreen_available()
+		var label := "TAP TO PULSE" if touch else "PULSE  [F]"
+		var a := 0.65 + 0.35 * sin(_time * 7.0)
+		var at := t + Vector2(-110, -64)
+		draw_rect(Rect2(at + Vector2(10, -30), Vector2(200, 42)), Color(0.03, 0.03, 0.04, 0.85))
+		draw_rect(Rect2(at + Vector2(10, 10), Vector2(200, 2)), Color(live, a))
+		draw_string(FONT, at + Vector2(10, -2), label, HORIZONTAL_ALIGNMENT_CENTER, 200, 22, Color(1, 1, 1, a))
 	# Floor cable back toward the boss's side.
 	draw_line(Vector2(t.x, 0), Vector2(t.x - 600, 0), Color(c, 0.35), 2.0)
 	# The surge: a jagged bolt running from the terminal to the unit.
