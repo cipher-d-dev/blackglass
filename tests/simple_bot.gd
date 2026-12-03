@@ -23,6 +23,8 @@ var _hits := 0
 var _learner := false
 ## think=N: frames to look at a training prompt before answering it.
 var _think := 0
+## touch: answer training prompts with real screen touches (swipe / tap).
+var _touch := false
 ## profile: report CPU ms per frame, render stats and per-frame drawers.
 var _profile := false
 var _prof_frames := 0
@@ -46,6 +48,8 @@ func _init() -> void:
 			_linger = float(a.substr(7))
 		elif a.begins_with("scene="):
 			LEVEL = a.substr(6)
+		elif a == "touch":
+			_touch = true
 		elif a.begins_with("think="):
 			_think = int(a.substr(6))
 		elif a == "learner":
@@ -188,12 +192,15 @@ func _run() -> void:
 			var w := tut.waiting_for
 			for i in _think:
 				await process_frame
-			Input.action_release(w)
-			await process_frame
-			Input.action_press(w)
-			print("  tutorial: %s at x %.0f" % [w, p.global_position.x])
-			await process_frame
-			Input.action_release(w)
+			if _touch:
+				await _finger(w)
+			else:
+				Input.action_release(w)
+				await process_frame
+				Input.action_press(w)
+				await process_frame
+				Input.action_release(w)
+			print("  tutorial: %s at x %.0f%s" % [w, p.global_position.x, " (touch)" if _touch else ""])
 			continue
 		if _learner and tut != null and tut.slowing():
 			for act in [&"jump", &"slide", &"pulse"]:
@@ -310,6 +317,33 @@ func _drive(v: Vehicle) -> void:
 	elif v.get_floor_normal().x < -0.1:
 		Input.action_press(&"slide")
 		_cool = 0.3
+
+
+## A real finger: down, drag (swipe) or not (tap), up, as touch events.
+func _finger(action: StringName) -> void:
+	var at := Vector2(1500, 500)
+	var ev := InputEventScreenTouch.new()
+	ev.index = 3
+	ev.position = at
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await process_frame
+	if action != &"pulse":
+		var dir := -1.0 if action == &"jump" else 1.0
+		for i in 4:
+			var d := InputEventScreenDrag.new()
+			d.index = 3
+			d.position = at + Vector2(0, dir * 30.0 * (i + 1))
+			Input.parse_input_event(d)
+			at = d.position
+			await process_frame
+	var up := InputEventScreenTouch.new()
+	up.index = 3
+	up.position = at
+	up.pressed = false
+	Input.parse_input_event(up)
+	await process_frame
+	await process_frame
 
 
 func grounded_now(pl: PlayerController) -> bool:

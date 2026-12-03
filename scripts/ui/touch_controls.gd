@@ -93,7 +93,9 @@ func _on_down(index: int, p: Vector2) -> void:
 		get_tree().call_group(&"pause_menu", &"open")
 		get_viewport().set_input_as_handled()
 		return
-	if get_tree().paused:
+	# Paused: ignore touches (pause menu), except while the Level 1 training
+	# run is frozen on a prompt and waiting for exactly this gesture.
+	if get_tree().paused and not TutorialDirector.wants_touch:
 		return
 	if _scheme == "buttons":
 		var b := _button_at(p)

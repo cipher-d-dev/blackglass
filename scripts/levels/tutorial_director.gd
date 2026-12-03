@@ -39,6 +39,9 @@ const SLOW_FLOOR := 0.12
 
 ## Tests: run even under a test script.
 static var force: bool = false
+## True while frozen on a prompt: the touch controls accept gestures even
+## though the tree is paused.
+static var wants_touch: bool = false
 
 var level: Level
 var player: PlayerController
@@ -148,6 +151,7 @@ func _pulse() -> PulseAbility:
 
 
 func _exit_tree() -> void:
+	wants_touch = false
 	Engine.time_scale = 1.0
 	if waiting_for != &"" and is_inside_tree():
 		get_tree().paused = false
@@ -291,6 +295,7 @@ func _prompt_text(action: StringName, what: String) -> void:
 
 func _freeze() -> void:
 	_phase = 2
+	wants_touch = true
 	get_tree().paused = true
 	if _touch != null:
 		_touch_mode = _touch.process_mode
@@ -316,6 +321,7 @@ func _watch_input() -> void:
 
 
 func _release(act: StringName) -> void:
+	wants_touch = false
 	get_tree().paused = false
 	if _touch != null:
 		_touch.process_mode = _touch_mode
@@ -336,6 +342,7 @@ func _release(act: StringName) -> void:
 
 ## Back to normal without counting (respawn, skip).
 func _cancel() -> void:
+	wants_touch = false
 	if _phase == 2:
 		get_tree().paused = false
 		if _touch != null:
