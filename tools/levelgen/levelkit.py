@@ -75,6 +75,10 @@ def build(cfg, out):
         "hint": "res://scripts/ui/hint_label.gd",
         "crane": "res://scripts/environment/crane.gd",
         "spire": "res://scripts/environment/spire_backdrop.gd",
+        "blimp": "res://scripts/ui/hint_blimp.gd",
+        "glide": "res://scripts/systems/glide_zone.gd",
+        "stack": "res://scripts/environment/smokestack.gd",
+        "updraft": "res://scripts/systems/updraft.gd",
     }.items()}
     drone_scene = w.ext_resource("PackedScene", "res://scenes/enemies/sentinel_drone.tscn", "drone_scene")
     hunter_scene = w.ext_resource("PackedScene", "res://scenes/enemies/chase_hunter.tscn", "hunter_scene")
@@ -90,7 +94,8 @@ def build(cfg, out):
     w.node(cfg["node_name"], "Node2D", node_paths=["player", "camera", "spawn_point"],
            script=S["level"], player='NodePath("Player")', camera='NodePath("Camera")',
            spawn_point='NodePath("Spawn")', kill_y=float(cfg["kill_y"]),
-           intro_title=cfg["intro"][0], intro_sub=cfg["intro"][1])
+           intro_title=cfg["intro"][0], intro_sub=cfg["intro"][1],
+           entrance={"run": 0, "parachute": 1, "glider": 2}[cfg.get("entrance", "run")])
 
     w.node("SkyLayer", "CanvasLayer", ".", layer=-10)
     w.node("Sky", "Node2D", "SkyLayer", script=S["vsky"], size=(1280, 720), **cfg["sky"])
@@ -111,6 +116,7 @@ def build(cfg, out):
     for name, (sx, sy), base, props in layers:
         props = dict(props, **pal)
         props.update(cfg.get("layer_overrides", {}).get(name, {}))
+        base = props.pop("base_y", base)
         w.node(f"{name}Parallax", "Parallax2D", ".", z_index=-5, scroll_scale=(sx, sy), repeat_size=(1800, 0), repeat_times=1)
         w.node(f"{name}City", "Node2D", f"{name}Parallax", script=S["vista"], width=1800.0, base_y=float(base), **props)
         sp = cfg.get("spire")
@@ -130,6 +136,10 @@ def build(cfg, out):
         c = dict(c)
         pos = c.pop("pos")
         w.node(f"Crane{i}", "Node2D", "Dressing", position=pos, z_index=-1, script=S["crane"], **c)
+    for i, st in enumerate(cfg.get("stacks", [])):
+        st = dict(st)
+        pos = st.pop("pos")
+        w.node(f"Stack{i}", "Node2D", "Dressing", position=pos, z_index=-1, script=S["stack"], seed_value=i + 1, **st)
     for i, (x, y, lines, mode, size, post) in enumerate(cfg.get("billboards", [])):
         arr = "PackedStringArray(" + ", ".join(f'"{l}"' for l in lines) + ")"
         w.node(f"Board{i}", "Node2D", "Dressing", position=(x, y), script=S["board"], lines=arr, mode=mode,
@@ -156,6 +166,7 @@ def build(cfg, out):
                theme_override_fonts__font=font_md, theme_override_font_sizes__font_size=18, script=S["hint"],
                keyboard_text=kb, swipe_text=sw, buttons_text=bt, text=kb)
 
+    w.node("HintSky", "Node2D", ".", script=S["blimp"])
     w.node("Checkpoints", "Node2D", ".")
     for i, (x, y) in enumerate(cfg["checkpoints"]):
         w.node(f"CP{i}", "Area2D", "Checkpoints", position=(x, y), collision_layer=16, collision_mask=2, script=S["cp"])
@@ -174,6 +185,16 @@ def build(cfg, out):
                default_color="Color(0.09, 0.1, 0.13, 1)")
         w.node(f"SwingBarRim{i}", "Line2D", "Tricks", points=f"PackedVector2Array({bx0}, {by0 - 3}, {bx1}, {by1 - 3})",
                width=1.5, default_color="Color(0.45, 0.88, 1, 0.8)")
+
+    # Flight: glide zones past high edges, updraft columns.
+    w.node("Flight", "Node2D", ".")
+    for i, g in enumerate(cfg.get("glides", [])):
+        w.node(f"Glide{i}", "Area2D", "Flight", position=g["pos"], script=S["glide"],
+               mode=0 if g.get("mode", "glider") == "glider" else 1, size=g.get("size", (260, 600)),
+               card_offset=g.get("card", (-120, -150)), land_x=float(g.get("land_x", 0.0)))
+    for i, u in enumerate(cfg.get("updrafts", [])):
+        w.node(f"Updraft{i}", "Area2D", "Flight", position=u["pos"], script=S["updraft"], size=u["size"],
+               lift=float(u.get("lift", 420.0)), **({"tint": u["tint"]} if "tint" in u else {}))
 
     w.node("Enemies", "Node2D", ".")
     for i, ((x, y), (px, py)) in enumerate(cfg.get("drones", [])):

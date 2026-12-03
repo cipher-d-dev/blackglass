@@ -23,6 +23,10 @@
 [ext_resource type="Script" path="res://scripts/ui/hint_label.gd" id="hint"]
 [ext_resource type="Script" path="res://scripts/environment/crane.gd" id="crane"]
 [ext_resource type="Script" path="res://scripts/environment/spire_backdrop.gd" id="spire"]
+[ext_resource type="Script" path="res://scripts/ui/hint_blimp.gd" id="blimp"]
+[ext_resource type="Script" path="res://scripts/systems/glide_zone.gd" id="glide"]
+[ext_resource type="Script" path="res://scripts/environment/smokestack.gd" id="stack"]
+[ext_resource type="Script" path="res://scripts/systems/updraft.gd" id="updraft"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sentinel_drone.tscn" id="drone_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/chase_hunter.tscn" id="hunter_scene"]
 [ext_resource type="Shader" path="res://assets/effects/shaders/screen_grade.gdshader" id="grade"]
@@ -50,6 +54,7 @@ spawn_point = NodePath("Spawn")
 kill_y = 1400.0
 intro_title = "DISTRICT 03"
 intro_sub = "THE CENTRAL SPIRE · NIGHT"
+entrance = 1
 
 [node name="SkyLayer" type="CanvasLayer" parent="."]
 layer = -10
@@ -517,6 +522,9 @@ swipe_text = "CLIMB THE WALL"
 buttons_text = "CLIMB THE WALL"
 text = "CLIMB THE WALL"
 
+[node name="HintSky" type="Node2D" parent="."]
+script = ExtResource("blimp")
+
 [node name="Checkpoints" type="Node2D" parent="."]
 
 [node name="CP0" type="Area2D" parent="Checkpoints"]
@@ -644,6 +652,8 @@ points = PackedVector2Array(6820, -1463, 7080, -1463)
 width = 1.5
 default_color = Color(0.45, 0.88, 1, 0.8)
 
+[node name="Flight" type="Node2D" parent="."]
+
 [node name="Enemies" type="Node2D" parent="."]
 
 [node name="Drone0" parent="Enemies" instance=ExtResource("drone_scene")]
@@ -667,8 +677,8 @@ look_at = Vector2(10260.0, -2160.0)
 screens = Array[NodePath]([NodePath("../Dressing/Wanted0"), NodePath("../Dressing/Wanted1"), NodePath("../Dressing/Wanted2")])
 device = false
 kicker = "DISTRICT 03  ·  CENTRAL SPIRE"
-outro_title = "BLACKGLASS"
-outro_sub = "TO BE CONTINUED"
+outro_title = "THE HARBOR"
+outro_sub = "NEXT  ·  DISTRICT 04"
 camera_offset = Vector2(260.0, -230.0)
 par = Vector3(34, 45, 60)
 

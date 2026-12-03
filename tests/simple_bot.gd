@@ -7,6 +7,8 @@ extends SceneTree
 
 var LEVEL := "res://scenes/levels/level_01_rooftops.tscn"
 var classic := false
+## passive: no input at all while gliding (the glide must still make it).
+var passive := false
 var lvl: Level
 var p: PlayerController
 var _t := 0.0
@@ -23,6 +25,8 @@ func _init() -> void:
 			LEVEL = Progress.LEVELS[int(a.substr(6)) - 1].scene
 		elif a == "classic":
 			classic = true
+		elif a == "passive":
+			passive = true
 	GameSettings.control_scheme = "swipe" if classic else "simple"
 	GameSettings.apply()
 	_run.call_deferred()
@@ -41,6 +45,13 @@ func _run() -> void:
 	lvl.player_respawned.connect(func() -> void:
 		_respawns += 1
 		print("  respawn #%d at t=%.1f (best x %.0f)" % [_respawns, _t, _best_x]))
+	var glides := [0]
+	p.glide_changed.connect(func(on: bool) -> void:
+		if on:
+			glides[0] += 1
+			print("  glide at x %.0f y %.0f" % [p.global_position.x, p.global_position.y])
+		else:
+			print("  landed from glide at x %.0f y %.0f" % [p.global_position.x, p.global_position.y]))
 	var done := [false]
 	lvl.run_finished.connect(func(t: float) -> void: done[0] = true; print("FINISHED in %.2fs, respawns %d" % [t, _respawns]))
 	while _t < 150.0 and not done[0]:
@@ -62,7 +73,7 @@ func _run() -> void:
 		if not classic or _cool <= 0.0:
 			Input.action_release(&"jump")
 		Input.action_release(&"slide")
-		if _cool > 0.0:
+		if _cool > 0.0 or (passive and p.state == PlayerController.State.GLIDE):
 			continue
 		var z := p.active_trick_zone
 		if z != null and is_instance_valid(z) and z.can_trigger(p):

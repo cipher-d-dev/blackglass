@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="pause"]
 [ext_resource type="Script" path="res://scripts/ui/hint_label.gd" id="hint"]
 [ext_resource type="Script" path="res://scripts/environment/glass_pane.gd" id="glass"]
+[ext_resource type="Script" path="res://scripts/ui/hint_blimp.gd" id="blimp"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sentinel_drone.tscn" id="drone_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/chase_hunter.tscn" id="hunter_scene"]
 [ext_resource type="Shader" path="res://assets/effects/shaders/screen_grade.gdshader" id="grade"]
@@ -734,6 +735,9 @@ keyboard_text = "CLIMB THE WALL"
 swipe_text = ""
 buttons_text = ""
 text = "CLIMB THE WALL"
+
+[node name="HintSky" type="Node2D" parent="."]
+script = ExtResource("blimp")
 
 [node name="Reserved" type="Node2D" parent="."]
 

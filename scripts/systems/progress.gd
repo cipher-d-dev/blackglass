@@ -12,6 +12,12 @@ const LEVELS := [
 		"scene": "res://scenes/levels/level_02_transit.tscn"},
 	{"id": "level_03", "num": "03", "title": "THE SPIRE", "place": "CENTRAL SPIRE · NIGHT",
 		"scene": "res://scenes/levels/level_03_spire.tscn"},
+	{"id": "level_04", "num": "04", "title": "THE HARBOR", "place": "CONTAINER PORT · STORM",
+		"scene": "res://scenes/levels/level_04_harbor.tscn"},
+	{"id": "level_05", "num": "05", "title": "THE FOUNDRY", "place": "SMELTING WORKS · NIGHT",
+		"scene": "res://scenes/levels/level_05_foundry.tscn"},
+	{"id": "level_06", "num": "06", "title": "THE SKYWAY", "place": "ABOVE THE CITY · NIGHT",
+		"scene": "res://scenes/levels/level_06_skyway.tscn"},
 ]
 const RANKS := ["S", "A", "B", "C"]
 

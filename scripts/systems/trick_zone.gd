@@ -175,26 +175,30 @@ var _clock: float = 0.0
 func _process(delta: float) -> void:
 	_time += delta
 	_clock += delta
-	if _clock >= 1.0 / 20.0 and (Engine.is_editor_hint() or OnScreen.check(self, 500.0)):
+	if _clock >= 1.0 / 30.0 and (Engine.is_editor_hint() or OnScreen.check(self, 500.0)):
 		_clock = 0.0
 		queue_redraw()
 
 
+const CARD_KIND := {
+	Trick.SPEED_VAULT: "speed_vault", Trick.WALL_FLIP: "wall_flip", Trick.DIVE_ROLL: "dive_roll",
+	Trick.BAR_SWING: "bar_swing", Trick.RAIL_GRIND: "rail_grind",
+}
+
+
 func _draw() -> void:
-	# Cue: a glowing chevron at the take-off point showing the gesture, plus a
-	# faint dotted preview of the move. Mandatory spots get a double ring.
+	# Cue: a glass skill card (still of the move, its name, the gesture)
+	# projected from a pad at the take-off point, plus a faint dotted
+	# preview of the move. Fades away once the player is past.
 	var cyan := Color(0.45, 0.92, 1.0)
 	var near := _player != null and _player.active_trick_zone == self
 	var pulse := 0.55 + 0.45 * sin(_time * (8.0 if near else 3.0))
-	var c := Vector2(0, -120)
-	draw_circle(c, 20.0, Color(cyan, 0.08 + 0.1 * pulse))
-	draw_arc(c, 20.0, 0, TAU, 32, Color(cyan, 0.5 + 0.4 * pulse), 2.0, true)
-	if mandatory:
-		draw_arc(c, 26.0, 0, TAU, 32, Color(cyan, 0.35 + 0.3 * pulse), 1.5, true)
-	var up := gesture() == Gesture.UP
-	var s := 8.0
-	var dy := -1.0 if up else 1.0
-	draw_polyline(PackedVector2Array([c + Vector2(-s, -dy * s * 0.5), c + Vector2(0, dy * s * 0.6), c + Vector2(s, -dy * s * 0.5)]), Color(1, 1, 1, 0.85), 3.0, true)
+	var alpha := 1.0
+	if _player != null and not Engine.is_editor_hint():
+		var ahead := to_local(_player.global_position).x * float(direction)
+		alpha = clampf(1.0 - (ahead - span.x - 40.0) / 200.0, 0.0, 1.0)
+	var hot := 1.0 if near else 0.0
+	SkillCard.draw_card(self, Vector2(-40.0 * float(direction), -215.0), CARD_KIND[trick], _time, hot, mandatory, alpha, Vector2(0, -2))
 	var path := local_path()
 	for i in range(path.size() - 1):
 		var a := Vector2(path[i].x * float(direction), path[i].y - 44.0)
@@ -202,4 +206,4 @@ func _draw() -> void:
 		var n := int(a.distance_to(b) / 14.0)
 		for k in n:
 			if k % 2 == 0:
-				draw_circle(a.lerp(b, float(k) / float(maxi(n, 1))), 1.6, Color(cyan, 0.18 + 0.12 * pulse))
+				draw_circle(a.lerp(b, float(k) / float(maxi(n, 1))), 1.6, Color(cyan, (0.18 + 0.12 * pulse) * alpha))

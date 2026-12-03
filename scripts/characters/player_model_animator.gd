@@ -100,6 +100,14 @@ func _process(delta: float) -> void:
 					_loop("sprint", clampf(absf(v.x) / sprint_native_speed, 0.6, 2.2), 0.1)
 				else:
 					_loop("idle", 1.0, 0.2)
+			S.GLIDE:
+				# Hanging from the glider bar / parachute risers.
+				_loop("hang", 1.0, 0.2)
+				airborne = true
+			S.AIR when player.freefall:
+				# Skydive: belly-down, flailing.
+				_loop("fall_over", 1.0, 0.2)
+				airborne = true
 			S.AIR:
 				airborne = true
 				if _seg_name == "jump" and model.anim.current_animation_position < 0.6:

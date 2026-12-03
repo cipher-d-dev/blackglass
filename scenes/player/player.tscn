@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_ctrl"]
 [ext_resource type="Resource" path="res://resources/player/default_movement.tres" id="2_tuning"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_fx.gd" id="8_fx"]
 [ext_resource type="Script" path="res://scripts/characters/silhouette_model.gd" id="9_model"]
 [ext_resource type="Script" path="res://scripts/characters/player_model_animator.gd" id="10_manim"]
+[ext_resource type="Script" path="res://scripts/player/flight_gear.gd" id="11_gear"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(26, 82)
@@ -29,6 +30,11 @@ position = Vector2(0, -40)
 scale = Vector2(0.9, 0.9)
 script = ExtResource("3_rig")
 pose_name = "idle"
+
+[node name="FlightGear" type="Node2D" parent="." node_paths=PackedStringArray("player", "model")]
+script = ExtResource("11_gear")
+player = NodePath("..")
+model = NodePath("../Model")
 
 [node name="Model" type="Node2D" parent="."]
 script = ExtResource("9_model")

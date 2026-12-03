@@ -48,6 +48,7 @@ S = {k: w.ext_resource("Script", p, k) for k, p in {
     "pause": "res://scripts/ui/pause_menu.gd",
     "hint": "res://scripts/ui/hint_label.gd",
     "glass": "res://scripts/environment/glass_pane.gd",
+    "blimp": "res://scripts/ui/hint_blimp.gd",
 }.items()}
 drone_scene = w.ext_resource("PackedScene", "res://scenes/enemies/sentinel_drone.tscn", "drone_scene")
 hunter_scene = w.ext_resource("PackedScene", "res://scenes/enemies/chase_hunter.tscn", "hunter_scene")
@@ -237,6 +238,7 @@ for i, (x, y, kb, sw, bt) in enumerate(hints):
            theme_override_fonts__font=font_md, theme_override_font_sizes__font_size=18, script=S["hint"],
            keyboard_text=kb, swipe_text=sw, buttons_text=bt, text=kb)
 
+w.node("HintSky", "Node2D", ".", script=S["blimp"])
 w.node("Reserved", "Node2D", ".")
 for name, x0, x1, y in reserved:
     w.node(name, "Marker2D", "Reserved", position=(float(x0), float(y)))

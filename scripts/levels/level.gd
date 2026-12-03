@@ -19,6 +19,9 @@ static var play_intro: bool = false
 ## Title card for the drop-in intro (levels without the film hand-off).
 @export var intro_title: String = ""
 @export var intro_sub: String = ""
+## How Castro arrives in the drop-in intro: running in, skydiving with a
+## parachute, or flying in on a glider.
+@export_enum("run", "parachute", "glider") var entrance: int = 0
 
 var run_time: float = 0.0
 var running: bool = true
@@ -197,6 +200,16 @@ func _drop_in() -> void:
 	await get_tree().process_frame
 	ui.fade(0.0, 0.6)
 	ui.caption(intro_title, intro_sub, 2.2, Color(0.75, 0.92, 1.0))
+	if entrance != 0:
+		await _fly_in(ui, zoom, bias)
+		ui.letterbox(false, 0.6)
+		player.input_enabled = true
+		running = true
+		if hud != null:
+			hud.visible = true
+		await ui.wait(1.6)
+		ui.queue_free()
+		return
 	await ui.wait(1.2)
 	player.scripted_input_x = 1.0
 	if camera != null:
@@ -213,6 +226,50 @@ func _drop_in() -> void:
 		hud.visible = true
 	await ui.wait(1.6)
 	ui.queue_free()
+
+
+## Entrance by air: a skydive that opens into a parachute, or a glider
+## run in from the left; the camera is wide while he flies and closes in
+## as he lands. Returns once he is on the roof, running.
+func _fly_in(ui: CinematicUI, zoom: Vector2, bias: float) -> void:
+	var land := _respawn_at
+	if camera != null:
+		camera.zoom = zoom * 0.92
+		camera.vertical_bias = 0.0
+	if entrance == 1:
+		player.global_position = land + Vector2(-560, -1900)
+		player.velocity = Vector2(230, 200)
+		player.freefall = true
+		player.facing = 1
+		player.reset_physics_interpolation()
+		if camera != null:
+			camera.snap()
+		Audio.sfx(&"whoosh", null, -6.0)
+		var t := 0.0
+		while player.global_position.y < land.y - 560.0 and t < 4.0:
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+		player.start_glide(PlayerController.Glide.PARACHUTE)
+	else:
+		player.global_position = land + Vector2(-1200, -260)
+		player.velocity = Vector2(480, 0)
+		player.facing = 1
+		player.reset_physics_interpolation()
+		if camera != null:
+			camera.snap()
+		player.start_glide(PlayerController.Glide.GLIDER)
+	# Hold the flight on course for the roof, then the landing.
+	var t2 := 0.0
+	while player.state == PlayerController.State.GLIDE and t2 < 9.0:
+		await get_tree().physics_frame
+		t2 += get_physics_process_delta_time()
+	player.scripted_input_x = 1.0
+	if camera != null:
+		var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(camera, "zoom", zoom, 1.0)
+		tw.tween_property(camera, "vertical_bias", bias, 1.0)
+	await ui.wait(0.5)
+	player.scripted_input_x = 0.0
 
 
 func _on_shard(_s: DataShard) -> void:

@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://scripts/ui/hint_label.gd" id="hint"]
 [ext_resource type="Script" path="res://scripts/environment/crane.gd" id="crane"]
 [ext_resource type="Script" path="res://scripts/environment/spire_backdrop.gd" id="spire"]
+[ext_resource type="Script" path="res://scripts/ui/hint_blimp.gd" id="blimp"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sentinel_drone.tscn" id="drone_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/chase_hunter.tscn" id="hunter_scene"]
 [ext_resource type="Shader" path="res://assets/effects/shaders/screen_grade.gdshader" id="grade"]
@@ -659,6 +660,9 @@ keyboard_text = "S / ↓ AT THE MARKER: DIVE THROUGH"
 swipe_text = "SWIPE DOWN AT THE MARKER: DIVE THROUGH"
 buttons_text = "SLIDE AT THE MARKER: DIVE THROUGH"
 text = "S / ↓ AT THE MARKER: DIVE THROUGH"
+
+[node name="HintSky" type="Node2D" parent="."]
+script = ExtResource("blimp")
 
 [node name="Checkpoints" type="Node2D" parent="."]
 

@@ -51,6 +51,7 @@ blocks.append(("S7_Mast", ox + 1300, oy - 600, 120, 3200, dict(seed_value=103, p
 cfg = dict(
     node_name="Level03", level_id="level_03", kill_y=1400,
     intro=("DISTRICT 03", "THE CENTRAL SPIRE · NIGHT"),
+    entrance="parachute",
     sky=dict(top_color=col("0a0614"), mid_color=col("3a1030"), horizon_color=col("c2384a"), glow_color=col("ff8a70"),
              glow_x=0.6, horizon_y=0.8, alarm_color="Color(1, 0.25, 0.2, 0.5)", shaft_color="Color(1, 0.5, 0.45, 0.06)", seed_value=11),
     palette=dict(face_color=col("4a2140"), shade_color=col("311630"), edge_color=col("ff9a8a"), haze_color=col("b04a5c"),
@@ -73,7 +74,7 @@ cfg = dict(
     wanted_text="SPIRE ACCESS",
     wanted=[(ox + 360, oy, (250, 76), 120), (ox + 920, oy, (320, 96), 100), (ox + 640, oy, (360, 110), 330)],
     ending=dict(stop_x=ox + 420, look_at=(ox + 640, oy - 380), kicker="DISTRICT 03  ·  CENTRAL SPIRE",
-                outro=("BLACKGLASS", "TO BE CONTINUED"), par=(34, 45, 60)),
+                outro=("THE HARBOR", "NEXT  ·  DISTRICT 04"), par=(34, 45, 60)),
     drones=[((4300, top1 - 330), (380, 0)), ((5000, top1 - 370), (-300, 0)), ((5450, top1 - 300), (260, 0))],
     sky_drones=[(1400, -520, 20), (4800, -1300, -25), (8000, -1800, 15)],
     hints=[

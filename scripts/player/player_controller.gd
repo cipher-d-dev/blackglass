@@ -15,8 +15,9 @@ signal respawned
 signal head_bumped
 signal hurt(remaining_hp: int)
 signal trick_performed(trick_name: String)
+signal glide_changed(active: bool)
 
-enum State { GROUND, AIR, SLIDE, ROLL, WALL_RUN, WALL_SLIDE, VAULT, LEDGE_HANG, LEDGE_CLIMB, TRICK }
+enum State { GROUND, AIR, SLIDE, ROLL, WALL_RUN, WALL_SLIDE, VAULT, LEDGE_HANG, LEDGE_CLIMB, TRICK, GLIDE }
 
 const WALL_RUN_GROUP: StringName = &"wall_run"
 const STAND_SIZE := Vector2(26, 82)  # Matches the drawn body height (head top ~83 px).
@@ -70,6 +71,14 @@ var trick_zone_running: TrickZone
 var _trick_path: PackedVector2Array
 var _trick_duration: float = 0.5
 var _trick_exit: Vector2
+## Flight: GLIDE carries a hang glider (fast, flat) or a parachute (slow).
+enum Glide { GLIDER, PARACHUTE }
+var glide_mode: Glide = Glide.GLIDER
+## Skydive before the canopy opens (visual only; the state is AIR).
+var freefall: bool = false
+## Set every physics frame by an Updraft the player is inside (px/s of lift).
+var updraft: float = 0.0
+var _flares: int = 0
 ## Optional Health child; the player is unkillable without one.
 @onready var health: Health = get_node_or_null(^"Health") as Health
 
@@ -112,6 +121,7 @@ func _physics_process(delta: float) -> void:
 		State.LEDGE_HANG: _state_ledge_hang(delta)
 		State.LEDGE_CLIMB: _state_ledge_climb(delta)
 		State.TRICK: _state_trick(delta)
+		State.GLIDE: _state_glide(delta)
 
 	if state == State.LEDGE_HANG or state == State.LEDGE_CLIMB or state == State.TRICK:
 		return  # Scripted positioning; no physics move.
@@ -148,7 +158,7 @@ func _read_input(delta: float) -> void:
 
 func _check_trick_gesture() -> void:
 	var zone := active_trick_zone
-	if zone == null or state == State.TRICK or not is_instance_valid(zone):
+	if zone == null or state == State.TRICK or state == State.GLIDE or not is_instance_valid(zone):
 		return
 	var up := Input.is_action_just_pressed(&"jump")
 	var down := Input.is_action_just_pressed(&"slide") or Input.is_action_just_pressed(&"move_down")
@@ -245,6 +255,11 @@ func _after_move() -> void:
 			if not on_floor:
 				_coyote = tuning.coyote_time
 				_change_state(State.AIR)
+		State.GLIDE:
+			if on_floor:
+				_land(minf(_pre_move_velocity.y, tuning.roll_land_speed * 0.5))
+			elif is_on_wall():
+				end_glide()
 		State.AIR, State.VAULT, State.WALL_RUN, State.WALL_SLIDE:
 			if on_floor and _pre_move_velocity.y >= 0.0:
 				_land(_pre_move_velocity.y)
@@ -538,6 +553,45 @@ func _try_ledge_grab() -> bool:
 	return true
 
 
+## Open the glider / parachute (from a GlideZone or a level entrance).
+func start_glide(mode: Glide = Glide.GLIDER) -> void:
+	glide_mode = mode
+	freefall = false
+	_flares = 2
+	_set_short(false)
+	trick_zone_running = null
+	velocity.y = minf(velocity.y, 160.0)
+	_change_state(State.GLIDE)
+
+
+## Let go: back to a normal fall.
+func end_glide() -> void:
+	if state != State.GLIDE:
+		return
+	_change_state(State.AIR)
+
+
+## Glider: fast and flat, sinking slowly; updrafts lift it. JUMP flares for
+## a short climb (twice per flight), SLIDE lets go. Parachute: slow, steady.
+func _state_glide(delta: float) -> void:
+	var glider := glide_mode == Glide.GLIDER
+	var speed := 500.0 if glider else 210.0
+	if not auto_run and input_x != 0.0:
+		speed *= 1.0 + 0.2 * input_x * float(facing)
+	velocity.x = move_toward(velocity.x, float(facing) * speed, 700.0 * delta)
+	var sink := (100.0 if glider else 150.0) - updraft
+	velocity.y = move_toward(velocity.y, sink, (900.0 if updraft <= 0.0 else 1400.0) * delta)
+	updraft = 0.0
+	if _jump_buffer > 0.0 and _flares > 0 and glider:
+		_jump_buffer = 0.0
+		_flares -= 1
+		velocity.y = -320.0
+		jumped.emit(&"flare")
+	elif _slide_buffer > 0.0:
+		_slide_buffer = 0.0
+		end_glide()
+
+
 func _land(impact: float) -> void:
 	_wall_runs_used.clear()
 	_jump_cut_allowed = false
@@ -588,6 +642,7 @@ func reposition(at: Vector2) -> void:
 
 
 func respawn(at: Vector2) -> void:
+	freefall = false
 	global_position = at
 	velocity = Vector2.ZERO
 	_wall_runs_used.clear()
@@ -647,6 +702,8 @@ func _change_state(new_state: State) -> void:
 	state = new_state
 	state_time = 0.0
 	state_changed.emit(old, new_state)
+	if old == State.GLIDE or new_state == State.GLIDE:
+		glide_changed.emit(new_state == State.GLIDE)
 
 
 func _set_short(short: bool) -> void:
