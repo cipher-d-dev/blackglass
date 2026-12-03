@@ -138,11 +138,11 @@ func _process(delta: float) -> void:
 		var want := SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 		if _vp.render_target_update_mode != want:
 			_vp.render_target_update_mode = want
-		# A re-enabled viewport shows its stale last frame until it redraws:
-		# keep the sprite hidden for two frames.
-		if want == SubViewport.UPDATE_ALWAYS:
-			_warm = 2
-			_sprite.visible = false
+			# A re-enabled viewport shows its stale last frame until it
+			# redraws: keep the sprite hidden for two frames.
+			if want == SubViewport.UPDATE_ALWAYS:
+				_warm = 2
+				_sprite.visible = false
 			if anim != null:
 				anim.active = want == SubViewport.UPDATE_ALWAYS
 	if anim != null and _hold_at >= 0.0 and anim.current_animation_position >= _hold_at:
