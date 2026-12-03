@@ -70,3 +70,7 @@ func _draw() -> void:
 
 func _text(font: Font, t: String, pos: Vector2, sz: int, c: Color) -> void:
 	draw_string(font, pos, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c)
+
+
+func countdown_remaining() -> float:
+	return _remaining

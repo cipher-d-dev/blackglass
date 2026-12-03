@@ -187,3 +187,16 @@ func hips_2d() -> Vector2:
 func set_body_offset(o: Vector2) -> void:
 	if _sprite != null:
 		_sprite.position = Vector2(0, -1.0 * px_per_unit) + o
+
+
+## A bone's position in this node's 2D space, as drawn (includes the body
+## offset), e.g. "RightHand" to attach a prop. Returns NAN if missing.
+func bone_2d(bone: String) -> Vector2:
+	if _skel == null:
+		return Vector2(NAN, NAN)
+	var i := _skel.find_bone(bone)
+	if i < 0:
+		return Vector2(NAN, NAN)
+	var p := _skel.global_transform * _skel.get_bone_global_pose(i).origin
+	var off := _sprite.position - Vector2(0, -1.0 * px_per_unit)
+	return Vector2(p.z * px_per_unit * float(facing), -p.y * px_per_unit) + off

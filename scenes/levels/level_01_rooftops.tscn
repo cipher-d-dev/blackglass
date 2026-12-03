@@ -552,8 +552,8 @@ size = Vector2(1000.0, 1300.0)
 seed_value = 37
 
 [node name="S7_Beyond" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(16300.0, -900.0)
-size = Vector2(700.0, 1900.0)
+position = Vector2(16420.0, -330.0)
+size = Vector2(900.0, 1200.0)
 seed_value = 44
 warning_light = true
 

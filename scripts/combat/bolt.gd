@@ -58,9 +58,22 @@ func _pop() -> void:
 
 
 func _draw() -> void:
+	# A laser slug: long tapered glow trail, flickering hot core, crackle
+	# sparks, and a bright spike across the head.
 	var red := Color(1.0, 0.25, 0.15)
-	var tail := -direction * 26.0
-	draw_line(tail, Vector2.ZERO, Color(red, 0.35), 6.0)
-	draw_line(tail * 0.5, Vector2.ZERO, Color(red, 0.7), 4.0)
-	draw_circle(Vector2.ZERO, 11.0, Color(red, 0.2))
-	draw_circle(Vector2.ZERO, 5.0, Color(1.0, 0.7, 0.6))
+	var n := direction.normalized()
+	var side := n.orthogonal()
+	var grow := clampf(_age * 10.0, 0.25, 1.0)
+	var tail := -n * 58.0 * grow
+	draw_colored_polygon(PackedVector2Array([side * 7.0, tail, -side * 7.0]), Color(red, 0.22))
+	draw_colored_polygon(PackedVector2Array([side * 3.5, tail * 0.75, -side * 3.5]), Color(1.0, 0.45, 0.3, 0.6))
+	draw_line(tail * 0.5, Vector2.ZERO, Color(1.0, 0.85, 0.75, 0.9), 2.0)
+	var f := 0.8 + 0.2 * sin(_age * 90.0)
+	draw_circle(Vector2.ZERO, 16.0 * f, Color(red, 0.12))
+	draw_circle(Vector2.ZERO, 9.0 * f, Color(red, 0.3))
+	draw_circle(Vector2.ZERO, 4.5, Color(1.0, 0.92, 0.86))
+	draw_line(-side * 12.0 * f, side * 12.0 * f, Color(1.0, 0.7, 0.6, 0.45), 1.0)
+	for i in 3:
+		var k := fposmod(_age * 7.0 + float(i) * 0.33, 1.0)
+		var p := tail * k + side * sin(_age * 50.0 + float(i) * 2.0) * 6.0 * k
+		draw_circle(p, 1.4, Color(1.0, 0.7, 0.5, 0.8 * (1.0 - k)))

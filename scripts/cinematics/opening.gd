@@ -8,8 +8,9 @@ extends Node2D
 ##   mid-film), cities are baked to textures, hidden shots don't render;
 ## - the camera only ever moves with eased tweens.
 ##
-## Ends on Castro's foot striking the floor -> white flash -> Level 1, where
-## the game itself smashes him through the server-room glass.
+## Ends on Iris's "Run." -> black -> Level 1, which opens tight on Castro in
+## the server room: he smashes through the glass and the camera pulls out
+## into gameplay.
 ## Story canon (owner-approved): Castro, Engineer Iris Vale, Halcyon.
 
 const NEXT_SCENE := "res://scenes/levels/level_01_rooftops.tscn"
@@ -45,6 +46,102 @@ class HeadMarker extends Node2D:
 		position = crowd.position + crowd.head(index)
 
 
+## A glow pinned to a bone of a model (device in a hand, a lit wrist).
+## With `to_model` set, it travels to that model's bone as `travel` goes 0..1.
+class BoneGlow extends Node2D:
+	var model: SilhouetteModel
+	var bone: String = "RightHand"
+	var to_model: SilhouetteModel
+	var to_bone: String = "LeftHand"
+	var travel: float = 0.0
+	var color: Color = Color(0.45, 0.92, 1.0)
+	var strength: float = 1.0
+	var radius: float = 10.0
+	var ping: float = -1.0          # >= 0 while a signal ring expands
+	var _t: float = 0.0
+	func _bone_pos(m: SilhouetteModel, b: String) -> Vector2:
+		var p := m.bone_2d(b)
+		return m.global_position + p * m.scale if not is_nan(p.x) else m.global_position
+	func _process(delta: float) -> void:
+		_t += delta
+		if ping >= 0.0:
+			ping += delta
+		if model != null:
+			var p := _bone_pos(model, bone)
+			if to_model != null and travel > 0.0:
+				var q := _bone_pos(to_model, to_bone)
+				var mid := p.lerp(q, 0.5) + Vector2(0, -30.0)
+				var k := ease(travel, -2.0)
+				p = p.lerp(mid, k).lerp(mid.lerp(q, k), k)
+			global_position = p
+		queue_redraw()
+	func _draw() -> void:
+		if strength <= 0.0:
+			return
+		var f := 0.85 + 0.15 * sin(_t * 9.0)
+		for i in 5:
+			draw_circle(Vector2.ZERO, radius * (1.0 + float(i) * 1.1) * f, Color(color, 0.16 * strength / float(i + 1)))
+		draw_circle(Vector2.ZERO, radius * 0.45, Color(1, 1, 1, 0.9 * strength))
+		if ping >= 0.0:
+			for i in 3:
+				var k := fposmod(ping * 0.8 - float(i) * 0.3, 1.0)
+				draw_arc(Vector2.ZERO, radius + k * 260.0, 0, TAU, 48, Color(color, 0.6 * (1.0 - k) * strength), 2.0)
+
+
+## Festival stage on the right: a lit truss arch, a glowing UNITY sign,
+## spotlights; and bleachers on the left for the seated crowd.
+class FestivalSet extends Node2D:
+	const FONT := preload("res://assets/fonts/chakra_petch/ChakraPetch-Bold.ttf")
+	var t: float = 0.0
+	func _process(d: float) -> void:
+		t += d
+		queue_redraw()
+	func _draw() -> void:
+		var ink := Color(0.016, 0.018, 0.028)
+		var gold := Color(1.0, 0.8, 0.5)
+		# Stage.
+		var sx := 1010.0
+		for i in 3:
+			var a := sin(t * (0.6 + 0.2 * float(i)) + float(i) * 2.0) * 0.35
+			var top := Vector2(sx - 160.0 + float(i) * 160.0, 330.0)
+			var dir := Vector2(sin(a - 0.5), -cos(a - 0.5)) * 520.0
+			draw_polygon(PackedVector2Array([top, top + dir.rotated(-0.06), top + dir.rotated(0.06)]),
+				PackedColorArray([Color(1.0, 0.85, 0.6, 0.22), Color(1.0, 0.85, 0.6, 0.0), Color(1.0, 0.85, 0.6, 0.0)]))
+		draw_rect(Rect2(sx - 260, 540, 520, 72), ink)
+		draw_line(Vector2(sx - 260, 540), Vector2(sx + 260, 540), Color(gold, 0.8), 2.0)
+		for side in [-1.0, 1.0]:
+			var x: float = sx + side * 240.0
+			draw_rect(Rect2(x - 10, 300, 20, 240), ink)
+			var y := 300.0
+			while y < 540.0:
+				draw_line(Vector2(x - 10, y), Vector2(x + 10, y + 24), Color(gold, 0.35), 1.0)
+				y += 24.0
+		draw_rect(Rect2(sx - 250, 290, 500, 22), ink)
+		for i in 9:
+			var lx := sx - 220.0 + float(i) * 55.0
+			draw_circle(Vector2(lx, 314), 5.0, Color(1.0, 0.9, 0.7, 0.9))
+			draw_circle(Vector2(lx, 314), 14.0, Color(1.0, 0.8, 0.5, 0.18))
+		var fs := 54
+		var word := "UNITY"
+		var w := FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		for i in 4:
+			draw_string(FONT, Vector2(sx - w * 0.5, 470), word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs + i * 2, Color(1.0, 0.75, 0.4, 0.08))
+		draw_string(FONT, Vector2(sx - w * 0.5, 470), word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1.0, 0.92, 0.75, 0.95))
+		# Bleachers: two seat rows on a stepped frame.
+		var x0 := -260.0
+		var x1 := 430.0
+		draw_colored_polygon(PackedVector2Array([Vector2(x0, 612), Vector2(x0, 556), Vector2(x0 + 40, 556), Vector2(x0 + 40, 584),
+			Vector2(x1, 584), Vector2(x1 + 30, 612)]), ink)
+		for row in 2:
+			var seat := 586.0 - float(row) * 28.0
+			draw_rect(Rect2(x0, seat, x1 - x0, 5), ink)
+			draw_line(Vector2(x0, seat), Vector2(x1, seat), Color(gold, 0.55), 1.5)
+		var lx2 := x0 + 20.0
+		while lx2 < x1:
+			draw_line(Vector2(lx2, 586), Vector2(lx2, 612), Color(gold, 0.18), 2.0)
+			lx2 += 46.0
+
+
 func _ready() -> void:
 	cam = Camera2D.new()
 	cam.position = Vector2(640, 360)
@@ -71,13 +168,12 @@ func _play() -> void:
 	await _shot_blast()
 	await _shot_panic()
 	await _shot_swarm()
+	await _shot_iris()
 	await _shot_castro()
 	await _shot_gap()
-	await _shot_iris()
 	await _shot_room()
 	await _shot_hands()
 	await _shot_found()
-	await _shot_sprint()
 	_finish()
 
 
@@ -184,6 +280,8 @@ func _drone(parent: Node, pos: Vector2, eye: Color, s: float, beam_alpha: float 
 	dv.beam_alpha = beam_alpha
 	dv.beam_enabled = beam_alpha > 0.0
 	dv.beam_length = beam_len
+	dv.drift = 6.0 + 6.0 * randf()
+	dv.drift_seed = randf() * 10.0
 	parent.add_child(dv)
 	return dv
 
@@ -223,7 +321,8 @@ func _build_all() -> void:
 	_cities["warm"] = _city(WARM, 11)
 	_cities["alarm"] = _city(ALARM, 40)
 
-	# 1. Festival: fireworks, string lights, a cheering crowd on the plaza.
+	# 1. Festival: fireworks, string lights, a stage on the right, bleachers
+	# on the left with a seated crowd, a standing crowd facing the stage.
 	var s := _shot("festival")
 	var fw := Fireworks.new()
 	fw.area = Rect2(-150, 20, 1600, 260)
@@ -236,14 +335,24 @@ func _build_all() -> void:
 	lights.alive_ratio = 1.0
 	s.add_child(lights)
 	_ground(s, 612.0)
+	s.add_child(FestivalSet.new())
+	d.seated = []
+	for row in [1, 0]:
+		var sc := SilhouetteCrowd.new()
+		sc.position = Vector2(-250, 612.0 - float(row) * 28.0)
+		sc.width_px = 660.0
+		sc.px_per_unit = 60.0
+		sc.rim_color = Color(GOLD, 0.45)
+		s.add_child(sc)
+		d.seated.append(sc)
 	var crowd := SilhouetteCrowd.new()
-	crowd.position = Vector2(-240, 616)
-	crowd.width_px = 1760.0
-	crowd.px_per_unit = 62.0
-	crowd.rim_color = Color(GOLD, 0.45)
+	crowd.position = Vector2(440, 616)
+	crowd.width_px = 300.0
+	crowd.px_per_unit = 64.0
+	crowd.rim_color = Color(GOLD, 0.5)
 	s.add_child(crowd)
 	d.festival_crowd = crowd
-	d.festival_drones = [_drone(s, Vector2(-120, 190), CYAN, 0.8, 0.05, 420.0), _drone(s, Vector2(1500, 240), CYAN, 0.6, 0.05, 420.0)]
+	d.festival_drones = [_drone(s, Vector2(-120, 170), CYAN, 0.8, 0.05, 420.0), _drone(s, Vector2(1500, 230), CYAN, 0.6, 0.05, 420.0)]
 
 	# 2. Watched: a giant scan screen, people walking, a drone, tracking frames.
 	s = _shot("watched")
@@ -271,18 +380,11 @@ func _build_all() -> void:
 	s.add_child(br)
 	d.brackets = br
 
-	# 3. The drone's eye.
+	# 3. The drone's eye: an extreme close-up of a SENTINEL in the rain.
 	s = _shot("eye")
-	var eye_bg := GlowBackdrop.new()
-	eye_bg.position = Vector2(-400, -120)
-	eye_bg.size = Vector2(2100, 960)
-	eye_bg.top_color = Color(0.01, 0.015, 0.03)
-	eye_bg.bottom_color = Color(0.06, 0.06, 0.12)
-	eye_bg.glow_color = Color(0.4, 0.8, 1.0, 0.35)
-	eye_bg.glow_center = Vector2(0.5, 0.45)
-	eye_bg.glow_radius = 420.0
-	s.add_child(eye_bg)
-	var eye := _drone(s, Vector2(640, 300), CYAN, 9.5)
+	var eye := DroneCloseup.new()
+	eye.position = Vector2(0, 0)
+	s.add_child(eye)
 	d.eye = eye
 
 	# 4. The blast.
@@ -322,11 +424,11 @@ func _build_all() -> void:
 	screen2.size = Vector2(500, 230)
 	s.add_child(screen2)
 	d.panic_screen = screen2
-	d.panic_drones = [_drone(s, Vector2(220, 80), RED, 1.5, 0.22, 760.0), _drone(s, Vector2(1060, 70), RED, 1.5, 0.22, 760.0)]
+	d.panic_drones = [_drone(s, Vector2(200, 90), RED, 1.5, 0.22, 760.0), _drone(s, Vector2(1080, 60), RED, 1.2, 0.2, 760.0), _drone(s, Vector2(-80, 200), RED, 0.9, 0.16, 600.0)]
 	for dv: DroneVisual in d.panic_drones:
-		dv.alert = 0.6
+		dv.alert = randf_range(0.4, 0.9)
 		dv.auto_sweep = false
-		dv.beam_spread = 10.0
+		dv.beam_spread = randf_range(8.0, 13.0)
 	_ground(s, 612.0)
 	var runners := SilhouetteCrowd.new()
 	runners.position = Vector2(-300, 616)
@@ -339,16 +441,20 @@ func _build_all() -> void:
 	# 6. SENTINEL takes the sky.
 	s = _shot("swarm")
 	var swarm := Node2D.new()
-	swarm.position = Vector2(-760, 0)
+	swarm.position = Vector2(0, 0)
 	s.add_child(swarm)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
-	for row in 3:
-		for col in 6:
-			var dv := _drone(swarm, Vector2(float(col) * 170.0 + float(row) * 60.0 + rng.randf_range(-20, 20), 110.0 + float(row) * 80.0),
-				RED, 0.55 + 0.25 * float(row), 0.07 if (row + col) % 2 == 0 else 0.0, 600.0)
-			dv.alert = 1.0
-			dv.beam_angle = rng.randf_range(-20, 20)
+	d.swarm_drones = []
+	for i in 16:
+		var depth := rng.randf()
+		var dv := _drone(swarm, Vector2(rng.randf_range(-80, 900), rng.randf_range(80, 380) - depth * 60.0),
+			RED, 0.4 + 0.7 * depth, 0.07 if rng.randf() < 0.45 else 0.0, 600.0)
+		dv.alert = 1.0
+		dv.beam_angle = rng.randf_range(-25, 25)
+		dv.modulate = Color(1, 1, 1).lerp(Color(1.0, 0.6, 0.5), 1.0 - depth)
+		dv.z_index = int(depth * 10.0)
+		d.swarm_drones.append([dv, depth, rng.randf_range(0.0, 1.0)])
 	d.swarm = swarm
 
 	# 7. Castro on the rooftop, backlit by the burning district.
@@ -359,7 +465,14 @@ func _build_all() -> void:
 	roof.seed_value = 4
 	roof.rim_color = Color(1.0, 0.55, 0.3, 0.9)
 	s.add_child(roof)
-	d.castro = _model(s, "castro", Vector2(500, 600), 150.0, Color(1.0, 0.55, 0.3, 0.7), 1.4)
+	d.castro = _model(s, "castro", Vector2(520, 600), 95.0, Color(1.0, 0.55, 0.3, 0.7), 1.6)
+	var wrist := BoneGlow.new()
+	wrist.model = d.castro
+	wrist.bone = "LeftHand"
+	wrist.radius = 5.0
+	wrist.strength = 0.0
+	s.add_child(wrist)
+	d.wrist = wrist
 
 	# 8. The gap.
 	s = _shot("gap")
@@ -372,71 +485,58 @@ func _build_all() -> void:
 		s.add_child(b)
 	d.gap_castro = _model(s, "castro", Vector2(-120, 540), 78.0, Color(1.0, 0.55, 0.3, 0.6), 1.5)
 
-	# 9-12. The server room.
-	for name in ["iris", "room", "found"]:
+	# The server room (Iris's extraction, Castro's arrival, the handover,
+	# found). One room design; each shot has its own copy.
+	for name in ["iris", "room", "hands", "found"]:
 		s = _shot(name)
 		var room := PerspectiveRoom.new()
 		room.position = Vector2(-80, -40)
 		room.size = Vector2(1440, 800)
 		room.back = Rect2(470, 180, 500, 330)
+		if name == "hands":
+			room.terminal_text = ""
 		s.add_child(room)
 		d[name + "_room"] = room
-	d.iris_alone = _model(_shots.iris, "iris", Vector2(720, 610), 170.0, Color(1.0, 0.5, 0.28, 0.6), 1.3)
-	d.room_iris = _model(_shots.room, "iris", Vector2(860, 610), 120.0, Color(1.0, 0.5, 0.28, 0.55))
+	d.iris_alone = _model(_shots.iris, "iris", Vector2(690, 610), 150.0, Color(1.0, 0.5, 0.28, 0.6), 1.4)
+	var dev := BoneGlow.new()
+	dev.model = d.iris_alone
+	dev.bone = "RightHand"
+	dev.strength = 0.0
+	_shots.iris.add_child(dev)
+	d.iris_device = dev
+	d.room_iris = _model(_shots.room, "iris", Vector2(820, 610), 120.0, Color(1.0, 0.5, 0.28, 0.55))
 	d.room_castro = _model(_shots.room, "castro", Vector2(-160, 616), 120.0, Color(CYAN, 0.5))
+	d.hand_iris = _model(_shots.hands, "iris", Vector2(790, 690), 230.0, Color(1.0, 0.5, 0.28, 0.7), 1.2)
+	d.hand_castro = _model(_shots.hands, "castro", Vector2(530, 696), 230.0, Color(CYAN, 0.6), 1.2)
+	var dev2 := BoneGlow.new()
+	dev2.model = d.hand_iris
+	dev2.bone = "RightHand"
+	dev2.to_model = d.hand_castro
+	dev2.to_bone = "LeftHand"
+	dev2.radius = 13.0
+	_shots.hands.add_child(dev2)
+	d.hand_device = dev2
 	d.found_drone = _drone(_shots.found, Vector2(560, 250), RED, 1.6)
 	d.found_drone.alert = 1.0
 	d.found_iris = _model(_shots.found, "iris", Vector2(860, 610), 120.0, Color(RED, 0.65))
 	d.found_castro = _model(_shots.found, "castro", Vector2(690, 612), 120.0, Color(RED, 0.65))
 
-	s = _shot("hands")
-	var hb := GlowBackdrop.new()
-	hb.position = Vector2(-400, -120)
-	hb.size = Vector2(2100, 960)
-	hb.top_color = Color(0.02, 0.03, 0.05)
-	hb.bottom_color = Color(0.35, 0.15, 0.1)
-	hb.glow_color = Color(1.0, 0.45, 0.25, 0.45)
-	hb.glow_center = Vector2(0.5, 0.4)
-	hb.glow_radius = 520.0
-	s.add_child(hb)
-	var hands := HandCloseup.new()
-	hands.position = Vector2(640, 380)
-	s.add_child(hands)
-	d.hands = hands
-
-	# 13. The sprint at the glass.
-	s = _shot("sprint")
-	var sb := GlowBackdrop.new()
-	sb.position = Vector2(-400, -120)
-	sb.size = Vector2(3000, 960)
-	sb.top_color = Color(0.06, 0.02, 0.03)
-	sb.bottom_color = Color(0.5, 0.18, 0.1)
-	sb.glow_color = Color(1.0, 0.4, 0.2, 0.5)
-	sb.glow_center = Vector2(0.75, 0.55)
-	sb.glow_radius = 620.0
-	s.add_child(sb)
-	_ground(s, 600.0)
-	var glass := GlassPane.new()
-	glass.slow_motion = false
-	glass.position = Vector2(1180, 240)
-	glass.size = Vector2(14, 360)
-	s.add_child(glass)
-	d.sprint_castro = _model(s, "castro", Vector2(160, 600), 110.0, Color(1.0, 0.5, 0.28, 0.6), 3.0)
-
 	# Crowds get their people (each crowd is one render).
-	_fill_crowd(d.festival_crowd, 22, ["cheer", "cheer_b", "clap_stand", "fist_pump", "clap"], 0.0)
+	_fill_crowd(d.festival_crowd, 6, ["cheer", "cheer_b", "clap_stand", "fist_pump", "clap"], 0.0, 0.88)
+	_fill_crowd(d.seated[0], 9, ["cheer_sit", "clap_sit"], 0.0, 0.88)
+	_fill_crowd(d.seated[1], 9, ["cheer_sit", "clap_sit"], 0.0, 0.88)
 	_fill_crowd(d.watchers, 22, ["cheer", "clap_stand", "fist_pump", "idle"], 0.0)
 	_fill_crowd(d.walkers, 12, ["walk"], 1.0)
 	_fill_crowd(d.runners, 14, ["sprint", "run_panic"], 2.0)
 
 
 ## Populate a crowd. motion: 0 = in place, 1 = walking, 2 = fleeing.
-func _fill_crowd(c: SilhouetteCrowd, n: int, clips: Array, motion: float) -> void:
+func _fill_crowd(c: SilhouetteCrowd, n: int, clips: Array, motion: float, face_right: float = 0.5) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = n * 13 + int(c.px_per_unit)
 	for i in n:
 		var x := (float(i) + rng.randf_range(0.1, 0.9)) / float(n) * c.width_px
-		var face := 1 if rng.randf() < 0.5 else -1
+		var face := 1 if rng.randf() < face_right else -1
 		# Mostly the lighter model: crowds must stay cheap on phones.
 		var who := "iris" if rng.randf() < 0.7 else "castro"
 		var clip: String = clips[rng.randi() % clips.size()]
@@ -493,82 +593,150 @@ func _shot_watched() -> void:
 	await ui.wait(1.6)
 
 
-## 3. Close on the drone's eye: cyan... then red.
+## 3. Extreme close on a SENTINEL in the rain: the lens is calm cyan...
+## then the aperture snaps shut and it burns red.
 func _shot_eye() -> void:
 	_show("eye")
-	_camera(Vector2(640, 330), 1.18, 3.4)
-	await ui.wait(1.3)
-	create_tween().tween_property(d.eye, "eye_color", RED, 0.12)
-	d.eye.alert = 1.0
+	cam.zoom = Vector2.ONE * 1.02
+	_camera(Vector2(640, 350), 1.14, 3.4)
+	await ui.wait(1.4)
+	_move(d.eye, "alarm", 1.0, 0.25, Tween.TRANS_QUAD, Tween.EASE_OUT)
 	Audio.sfx(&"lock_on")
 	_shake(4.0, 0.2)
-	await ui.wait(1.8)
+	await ui.wait(1.7)
 
 
 ## 4. The blast: the central spire erupts; the festival dies.
 func _shot_blast() -> void:
 	_show("blast", "warm")
 	cam.position = Vector2(640, 380)
-	_camera(Vector2(640, 360), 1.06, 3.6)
+	_camera(Vector2(640, 360), 1.06, 4.2)
 	await ui.wait(1.0)
 	d.boom.detonate()
 	d.blast_fireworks.stop()
 	Audio.sfx(&"explosion")
 	Audio.set_intensity(0.6)
-	ui.flash(0.45)
-	_shake(18.0, 0.8)
-	_move(_cities.warm, "modulate", Color(1.5, 0.62, 0.48), 1.6)
+	ui.flash(0.3)
+	_shake(18.0, 0.9)
+	_move(_cities.warm, "modulate", Color(1.4, 0.6, 0.48), 1.2)
+	# Reaction ripples out from the blast: nearest first.
 	var c: SilhouetteCrowd = d.watchers
-	for i in c.members.size():
-		c.play(i, "idle", 1.0, 0.3)
-	await ui.wait(2.4)
+	var order := range(c.members.size())
+	order.sort_custom(func(i: int, j: int) -> bool: return absf(c.feet(i).x + c.position.x - 636.0) < absf(c.feet(j).x + c.position.x - 636.0))
+	for k in order.size():
+		var i: int = order[k]
+		var clip: String = ["fall_over", "injured", "idle", "run_panic"][(i * 7) % 4]
+		var tw := create_tween()
+		tw.tween_interval(0.05 + float(k) * 0.03)
+		tw.tween_callback(func() -> void: c.play(i, clip, randf_range(0.9, 1.2), 0.15))
+	await ui.wait(2.9)
 
 
-## 5. BLACKOUT PROTOCOL: screens flip, red beams, the crowd runs.
+## 5. The city's screens cut to an emergency broadcast: the official story.
+## Drones drop into the plaza and hunt; the crowd runs.
 func _shot_panic() -> void:
 	_show("panic", "alarm")
 	cam.zoom = Vector2.ONE * 1.02
-	_camera(Vector2(640, 350), 1.1, 4.8)
+	_camera(Vector2(640, 340), 1.1, 5.6)
 	Audio.set_intensity(1.0)
-	await ui.wait(0.45)
+	await ui.wait(0.4)
 	d.panic_screen.switch_to_alarm()
 	Audio.sfx(&"lock_on", null, -4.0)
-	for i in 2:
+	# Each drone hunts on its own rhythm: different paths, speeds and sweeps.
+	var targets := [Vector2(330, 120), Vector2(900, 110), Vector2(140, 260)]
+	for i in d.panic_drones.size():
 		var dv: DroneVisual = d.panic_drones[i]
-		var tw := create_tween().set_loops(2)
-		tw.tween_property(dv, "beam_angle", 35.0 if i == 0 else -35.0, 0.9).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(dv, "beam_angle", -25.0 if i == 0 else 25.0, 0.9).set_trans(Tween.TRANS_SINE)
+		var tw := create_tween()
+		tw.tween_interval(0.2 * float(i))
+		tw.tween_property(dv, "position", targets[i], randf_range(1.6, 2.6)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(dv, "position", targets[i] + Vector2(randf_range(-160, 160), randf_range(-30, 40)), randf_range(1.8, 2.8)).set_trans(Tween.TRANS_SINE)
+		var bt := create_tween().set_loops(3)
+		var a0 := randf_range(20, 45) * (1.0 if i % 2 == 0 else -1.0)
+		bt.tween_property(dv, "beam_angle", a0, randf_range(0.6, 1.1)).set_trans(Tween.TRANS_SINE)
+		bt.tween_property(dv, "beam_angle", -a0 * randf_range(0.4, 0.9), randf_range(0.7, 1.2)).set_trans(Tween.TRANS_SINE)
 	_shake(5.0, 0.4)
-	await ui.wait(4.0)
+	await ui.wait(5.0)
 
 
-## 6. SENTINEL takes the sky.
+## 6. SENTINEL takes the sky: drones arrive in uneven waves, at different
+## heights and speeds, drifting and banking.
 func _shot_swarm() -> void:
 	_show("swarm", "alarm")
-	_move(d.swarm, "position:x", 900.0, 4.2)
+	for e in d.swarm_drones:
+		var dv: DroneVisual = e[0]
+		var depth: float = e[1]
+		var delay: float = e[2] * 1.4
+		var from := dv.position - Vector2(900.0 + 300.0 * depth, randf_range(-60, 60))
+		var to := dv.position + Vector2(randf_range(120, 380) * (0.6 + depth), randf_range(-40, 40))
+		dv.position = from
+		var tw := create_tween()
+		tw.tween_interval(delay)
+		tw.tween_property(dv, "position", to, randf_range(2.6, 3.8) - depth * 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	Audio.sfx(&"bolt_fire", null, -6.0)
-	_camera(Vector2(640, 330), 1.1, 4.2)
-	await ui.wait(3.8)
+	_camera(Vector2(640, 330), 1.1, 4.4)
+	await ui.wait(4.2)
 
 
-## 7. Castro on a rooftop, backlit by the fire. He turns, and runs.
+## 7. Meanwhile, deep in the city's server hall: Iris finishes pulling the
+## BLACKGLASS files onto a device. The alarm finds her; she sends a
+## distress ping and staggers away from the terminal.
+func _shot_iris() -> void:
+	_show("iris")
+	var room: PerspectiveRoom = d.iris_room
+	var iris: SilhouetteModel = d.iris_alone
+	var dev: BoneGlow = d.iris_device
+	room.terminal_progress = 0.72
+	iris.facing = 1
+	iris.segment("gather", 0.4, 1.6, 0.9, 0.0)
+	cam.position = Vector2(780, 430)
+	cam.zoom = Vector2.ONE * 1.2
+	_camera(Vector2(760, 420), 1.3, 5.4)
+	ui.caption("SERVER HALL 7", "SAME NIGHT", 2.0, Color(0.8, 0.95, 1.0))
+	_move(room, "terminal_progress", 1.0, 1.6, Tween.TRANS_LINEAR)
+	await ui.wait(1.7)
+	Audio.sfx(&"device_beep")
+	_move(dev, "strength", 1.0, 0.3)
+	await ui.wait(0.5)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(room, "alarm", 0.8, 0.4)
+	tw.tween_property(room, "sweep", 1.0, 3.0)
+	Audio.sfx(&"lock_on", null, -3.0)
+	iris.facing = -1
+	iris.play("injured_hurt", 0.25)
+	await ui.wait(0.8)
+	dev.ping = 0.0
+	Audio.sfx(&"device_beep", null, 2.0)
+	ui.subtitle("BLACKGLASS  ·  DISTRESS PING SENT", 2.4, CYAN)
+	await ui.wait(2.4)
+
+
+## 8. Castro on a rooftop, backlit by the fire. His wrist lights up with
+## her ping. He turns, and runs.
 func _shot_castro() -> void:
 	_show("castro", "alarm")
 	var c: SilhouetteModel = d.castro
+	var wrist: BoneGlow = d.wrist
 	c.facing = -1
 	c.play("idle", 0.0)
-	cam.position = Vector2(520, 380)
-	_camera(Vector2(520, 430), 1.16, 5.0)
-	ui.caption("CASTRO", "", 2.4, Color(1.0, 0.92, 0.85))
-	await ui.wait(2.8)
+	cam.position = Vector2(520, 420)
+	cam.zoom = Vector2.ONE * 1.05
+	_camera(Vector2(540, 440), 1.18, 5.0)
+	ui.caption("CASTRO", "", 2.2, Color(1.0, 0.92, 0.85))
+	await ui.wait(1.6)
+	Audio.sfx(&"device_beep")
+	wrist.ping = 0.0
+	_move(wrist, "strength", 1.0, 0.2)
+	ui.subtitle("SIGNAL  ·  I. VALE  ·  SERVER HALL 7", 1.6, CYAN)
+	await ui.wait(1.5)
 	c.facing = 1
 	c.play("sprint", 0.25, 1.1)
 	Audio.sfx(&"whoosh", null, -4.0)
-	_move(c, "position:x", 1600.0, 1.2, Tween.TRANS_QUAD, Tween.EASE_IN)
-	await ui.wait(1.05)
+	_move(c, "position:x", 1500.0, 1.3, Tween.TRANS_QUAD, Tween.EASE_IN)
+	_move(wrist, "strength", 0.3, 0.8)
+	await ui.wait(1.1)
 
 
-## 8. Wide: he leaps a rooftop gap and lands in a roll, still running.
+## 9. Wide: he leaps a rooftop gap and lands in a roll, still running.
 func _shot_gap() -> void:
 	_show("gap", "alarm")
 	var c: SilhouetteModel = d.gap_castro
@@ -594,51 +762,44 @@ func _shot_gap() -> void:
 	await ui.wait(0.95)
 
 
-## 9. Meanwhile: Iris alone in the server room, hurt, clutching the device.
-func _shot_iris() -> void:
-	_show("iris")
-	var room: PerspectiveRoom = d.iris_room
-	var iris: SilhouetteModel = d.iris_alone
-	iris.facing = -1
-	iris.play("injured_hurt", 0.0)
-	cam.position = Vector2(660, 430)
-	cam.zoom = Vector2.ONE * 1.2
-	_camera(Vector2(690, 420), 1.32, 4.0)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(room, "alarm", 0.6, 0.6)
-	tw.tween_property(room, "sweep", 1.0, 2.8)
-	await ui.wait(2.4)
-	_move(room, "alarm", 0.0, 0.8)
-	await ui.wait(1.3)
-
-
 ## 10. Castro runs in and kneels by her.
 func _shot_room() -> void:
 	_show("room")
 	var iris: SilhouetteModel = d.room_iris
 	var c: SilhouetteModel = d.room_castro
+	d.room_room.alarm = 0.35
 	iris.facing = -1
 	iris.segment("gather", 1.4, 2.2, 1.0, 0.0)
 	c.facing = 1
 	c.play("sprint", 0.0, 1.2)
 	_camera(Vector2(660, 370), 1.06, 4.4)
-	await _move(c, "position:x", 620.0, 1.3, Tween.TRANS_QUAD, Tween.EASE_OUT).finished
+	await _move(c, "position:x", 600.0, 1.3, Tween.TRANS_QUAD, Tween.EASE_OUT).finished
 	c.segment("kneel", 0.9, 2.3, 1.5, 0.15)
-	await ui.wait(2.3)
+	await ui.wait(2.1)
 
 
-## 11. Extreme close-up: the device passes from her hand to his.
+## 11. Close two-shot: the device passes from her hand to his.
 func _shot_hands() -> void:
 	_show("hands")
-	_camera(Vector2(640, 360), 1.08, 4.4)
+	var iris: SilhouetteModel = d.hand_iris
+	var c: SilhouetteModel = d.hand_castro
+	d.hands_room.alarm = 0.25
+	iris.facing = -1
+	iris.segment("gather", 2.0, 2.2, 1.0, 0.0)
+	c.facing = 1
+	c.segment("kneel", 2.3, 2.35, 1.0, 0.0)
+	cam.position = Vector2(660, 470)
+	cam.zoom = Vector2.ONE * 1.15
+	_camera(Vector2(660, 480), 1.3, 4.6)
 	ui.subtitle("IRIS:  It wasn't an attack. They planned it.", 2.6)
-	_move(d.hands, "progress", 1.0, 2.0)
-	await ui.wait(2.1)
+	await ui.wait(1.0)
+	_move(d.hand_device, "travel", 1.0, 1.8)
+	await ui.wait(1.9)
 	Audio.sfx(&"device_beep")
 	var s := create_tween()
-	s.tween_property(d.hands, "surge", 1.0, 0.2)
-	s.tween_property(d.hands, "surge", 0.3, 0.8)
-	await ui.wait(1.6)
+	s.tween_property(d.hand_device, "radius", 30.0, 0.2)
+	s.tween_property(d.hand_device, "radius", 15.0, 0.8)
+	await ui.wait(1.4)
 
 
 ## 12. Found: a red searchlight floods the room. He stands.
@@ -663,36 +824,12 @@ func _shot_found() -> void:
 	await ui.wait(1.9)
 
 
-## 13. He sprints at the glass; close on the foot strike; white.
-func _shot_sprint() -> void:
-	_show("sprint")
-	var c: SilhouetteModel = d.sprint_castro
-	c.facing = 1
-	c.play("sprint", 0.0, 1.35)
-	cam.position = Vector2(560, 400)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(c, "position:x", 1000.0, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(cam, "position", Vector2(900, 400), 1.5).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(cam, "zoom", Vector2(1.2, 1.2), 1.5).set_trans(Tween.TRANS_SINE)
-	await ui.wait(1.5)
-	# Extreme close: the last foot strike.
-	cam.position = Vector2(c.position.x + 20, 560)
-	cam.zoom = Vector2(3.6, 3.6)
-	Audio.sfx(&"land_hard", null, 2.0)
-	_shake(10.0, 0.25)
-	await ui.wait(0.35)
-	if not ui.skipping:
-		Audio.sfx(&"whoosh")
-	await ui.flash(0.08)
-	ui._fade.color = Color(1, 1, 1, 1)
-
-
 func _finish() -> void:
 	if _done:
 		return
 	_done = true
 	Level.play_intro = true
-	await ui.fade(1.0, 0.12)
+	await ui.fade(1.0, 0.25)
 	if ResourceLoader.exists(NEXT_SCENE):
 		get_tree().change_scene_to_file(NEXT_SCENE)
 	else:

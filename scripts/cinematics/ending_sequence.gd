@@ -22,9 +22,6 @@ const FONT_MED := preload("res://assets/fonts/chakra_petch/ChakraPetch-Medium.tt
 
 var ui: CinematicUI
 var finished: bool = false
-var _results: Label
-var _prompt: Label
-var _waiting_input: bool = false
 
 
 func _ready() -> void:
@@ -56,88 +53,61 @@ func _play(run_time: float) -> void:
 	p.scripted_input_x = 0.0
 	await ui.wait(0.4)
 
-	# Camera lifts to the district beyond; every screen turns on him.
+	# Camera eases up and ahead of him: the next district, its screens.
 	if camera != null:
 		camera.target = null
-		var ct := create_tween()
-		ct.tween_property(camera, "global_position", look_at, 1.6).set_trans(Tween.TRANS_SINE)
+		var ct := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
+		ct.tween_property(camera, "global_position", p.global_position + Vector2(260, -230), 1.8)
 	await ui.wait(1.0)
 	for path in screens:
 		var b := get_node_or_null(path) as Billboard
 		if b == null:
 			continue
 		b.mode = 0
-		b.lines = PackedStringArray(["UNCLEARED PERSON", "REPORT ON SIGHT"])
+		b.lines = PackedStringArray(["UNCLEARED", "PERSON"])
 		b.show_silhouette = true
-		await ui.wait(0.25)
-	await ui.wait(1.4)
+		Audio.sfx(&"lock_on", null, -8.0)
+		await ui.wait(0.3)
+	await ui.wait(1.0)
 
-	# The device wakes.
+	# The device wakes: Stage 2 is coming.
 	var dev := DeviceReadout.new()
 	ui.add_child(dev)
 	dev.show_device()
 	Audio.set_intensity(0.0)
 	Audio.sfx(&"device_beep")
-	await ui.wait(3.4)
+	await ui.wait(3.0)
 	var fade := create_tween()
 	fade.tween_property(dev, "modulate:a", 0.0, 0.5)
 	await ui.wait(0.6)
-	await ui.caption("BLACKGLASS", "TO BE CONTINUED", 2.6)
-
-	_show_results(run_time)
+	await ui.caption("BLACKGLASS", "TO BE CONTINUED", 2.2)
+	ui.letterbox(false, 0.4)
+	await _show_results(run_time, dev.countdown_remaining())
 	finished = true
-	if auto_continue:
-		return
-	_waiting_input = true
 
 
-func _show_results(run_time: float) -> void:
-	var lines := PackedStringArray()
-	lines.append("DISTRICT ESCAPED")
-	lines.append("TIME   %s" % RunHUD._fmt(run_time))
-	if level.shards_total > 0:
-		lines.append("DATA   %d / %d" % [level.shards_collected, level.shards_total])
-	lines.append("TRICKS   %d" % level.tricks_performed)
-	_results = Label.new()
-	_results.text = "\n".join(lines)
-	_results.add_theme_font_override(&"font", FONT_BOLD)
-	_results.add_theme_font_size_override(&"font_size", 30)
-	_results.add_theme_color_override(&"font_color", Color(0.85, 0.95, 1.0))
-	_results.add_theme_constant_override(&"line_spacing", 8)
-	_results.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_results.set_anchors_preset(Control.PRESET_CENTER)
-	_results.offset_left = -400.0
-	_results.offset_right = 400.0
-	_results.offset_top = -120.0
-	_results.offset_bottom = 120.0
-	_results.modulate.a = 0.0
-	ui.add_child(_results)
-	_prompt = Label.new()
-	_prompt.text = "TAP TO CONTINUE"
-	_prompt.add_theme_font_override(&"font", FONT_MED)
-	_prompt.add_theme_font_size_override(&"font_size", 18)
-	_prompt.add_theme_color_override(&"font_color", Color(0.6, 0.85, 1.0))
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_prompt.offset_left = -300.0
-	_prompt.offset_right = 300.0
-	_prompt.offset_top = -140.0
-	_prompt.offset_bottom = -110.0
-	_prompt.modulate.a = 0.0
-	ui.add_child(_prompt)
-	var tw := create_tween()
-	tw.tween_property(_results, "modulate:a", 1.0, 0.6)
-	tw.tween_property(_prompt, "modulate:a", 1.0, 0.4)
-
-
-func _input(event: InputEvent) -> void:
-	if not _waiting_input:
-		return
-	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) \
-		or (event is InputEventScreenTouch and event.pressed) \
-		or (event is InputEventMouseButton and event.pressed)
-	if pressed:
-		_waiting_input = false
-		get_viewport().set_input_as_handled()
+func _show_results(run_time: float, countdown: float) -> void:
+	var hud := level.get_node_or_null(^"HUD")
+	var level_id := "level_01"
+	if hud != null and "level_id" in hud:
+		level_id = str(hud.get("level_id"))
+	var cfg := ConfigFile.new()
+	var best := -1.0
+	if cfg.load(RunHUD.SAVE_PATH) == OK:
+		best = float(cfg.get_value("best", level_id, -1.0))
+	var rs := ResultsScreen.new()
+	rs.run_time = run_time
+	rs.best_time = best
+	rs.new_record = best >= 0.0 and absf(best - run_time) < 0.001
+	rs.shards = level.shards_collected
+	rs.shards_total = level.shards_total
+	rs.tricks = level.tricks_performed
+	rs.countdown = countdown
+	ui.add_child(rs)
+	rs.retry_pressed.connect(func() -> void:
+		await ui.fade(1.0, 0.4)
+		get_tree().reload_current_scene())
+	rs.continue_pressed.connect(func() -> void:
 		await ui.fade(1.0, 0.5)
-		get_tree().change_scene_to_file(TITLE_SCENE)
+		get_tree().change_scene_to_file(TITLE_SCENE))
+	await rs.reveal()

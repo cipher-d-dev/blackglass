@@ -85,16 +85,22 @@ func _draw() -> void:
 	var n := lines.size()
 	if n == 0:
 		return
-	var line_h := float(font_size) * 1.15
-	var start_y := panel.get_center().y - line_h * float(n) * 0.5 + float(font_size) * 0.85
+	# Shrink the font until every line fits in the space beside the icon.
+	var avail := panel.size.x - 16.0 - text_shift * 2.0
+	var fs := font_size
+	for i in n:
+		while fs > 8 and FONT.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > avail:
+			fs -= 1
+	var line_h := float(fs) * 1.15
+	var start_y := panel.get_center().y - line_h * float(n) * 0.5 + float(fs) * 0.85
 	for i in n:
 		var text := lines[i]
-		var w := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		var pos := Vector2(-w * 0.5 + text_shift, start_y + line_h * float(i))
+		var w := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var pos := Vector2(panel.get_center().x - w * 0.5 + text_shift, start_y + line_h * float(i))
 		var c := Color(ink, flick if not glitch else 0.0)
 		if glitch:
 			continue
 		# Slight horizontal tear on one line now and then.
 		if fmod(phase * 2.0 + float(i), 3.7) < 0.12:
 			pos.x += 6.0
-		draw_string(FONT, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, c)
+		draw_string(FONT, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c)

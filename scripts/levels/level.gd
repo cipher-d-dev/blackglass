@@ -96,31 +96,52 @@ func _on_checkpoint(cp: Checkpoint) -> void:
 	_respawn_at = cp.global_position
 
 
-## Opening handoff: Castro is already running when the level appears; the
-## letterbox slides away and control arrives mid-stride.
+## Opening handoff, continuing the film: the camera starts tight on Castro
+## inside the server room (letterboxed), he sprints and smashes through the
+## glass, and the camera pulls out to the gameplay framing as he lands;
+## control arrives mid-stride.
 func _intro() -> void:
 	running = false
 	player.input_enabled = false
-	player.scripted_input_x = 1.0
-	player.velocity.x = player.tuning.max_run_speed
+	player.scripted_input_x = 0.0
 	var hud := get_node_or_null(^"HUD") as CanvasLayer
 	if hud != null:
 		hud.visible = false
 	var ui := CinematicUI.new()
 	ui.allow_skip = false
 	add_child(ui)
-	ui.flash(0.6)  # Continue out of the film's white flash.
-	await ui.letterbox(true, 0.01)
-	# If the level opens inside a room with a window, run through it first.
+	ui.letterbox(true, 0.01)
+	ui.fade(1.0, 0.01)
+	var bias := 110.0
+	var zoom := Vector2.ONE
+	if camera != null:
+		bias = camera.vertical_bias
+		zoom = camera.zoom
+		camera.vertical_bias = 30.0
+		camera.zoom = zoom * 2.3
+		camera.snap()
+	await get_tree().process_frame
+	ui.fade(0.0, 0.35)
+	await ui.wait(0.45)
+	# He goes.
+	player.scripted_input_x = 1.0
 	var glass := get_node_or_null(^"Glass") as GlassPane
 	var t := 0.0
+	var pulled := false
 	if glass != null:
-		# Through the window, out over the drop, and landed on the roof below.
-		while not (glass.broken and player.global_position.x > glass.global_position.x + 60.0 and player.is_on_floor()) and t < 3.5:
+		while not (glass.broken and player.global_position.x > glass.global_position.x + 60.0 and player.is_on_floor()) and t < 4.0:
 			await get_tree().physics_frame
 			t += get_physics_process_delta_time()
+			if glass.broken and not pulled and camera != null:
+				pulled = true
+				var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				tw.tween_property(camera, "zoom", zoom, 1.3)
+				tw.tween_property(camera, "vertical_bias", bias, 1.3)
 	else:
 		await ui.wait(0.7)
+	if camera != null and not pulled:
+		camera.zoom = zoom
+		camera.vertical_bias = bias
 	ui.letterbox(false, 0.7)
 	ui.caption("ESCAPE THE DISTRICT", "", 1.4, Color(0.75, 0.92, 1.0))
 	await ui.wait(0.5)

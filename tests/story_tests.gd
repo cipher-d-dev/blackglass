@@ -55,8 +55,10 @@ func _run() -> void:
 		var lvl := current_scene as Level
 		await _frames(5)
 		var p := lvl.player
-		var intro_running := not p.input_enabled and p.scripted_input_x > 0.0
-		await _frames(60 * 3)
+		var intro_running := not p.input_enabled
+		await _frames(60)
+		intro_running = intro_running and p.scripted_input_x > 0.0
+		await _frames(60 * 4)
 		_check("level intro runs in, then hands control back",
 			"" if (intro_running and p.input_enabled and lvl.running) else "intro=%s input=%s running=%s" % [intro_running, p.input_enabled, lvl.running])
 

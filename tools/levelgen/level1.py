@@ -113,7 +113,7 @@ blocks = [
     ("S7_Booth",       14750, -450,  160,  230, dict(seed_value=35, props=False, warning_light=True)),
     ("S7_Wall",        15100, -760,  200, 1800, dict(seed_value=36, wall_run=True, wall_run_left=True, warning_light=True)),
     ("S7_Outside",     15300, -420, 1000, 1300, dict(seed_value=37)),
-    ("S7_Beyond",      16300, -900,  700, 1900, dict(seed_value=44, warning_light=True)),
+    ("S7_Beyond",      16420, -330,  900, 1200, dict(seed_value=44, warning_light=True)),
 ]
 checkpoints = [(1300, 0), (2700, 60), (4620, 0), (6100, -160), (8700, -160), (9300, -700), (11620, -480), (13120, -220), (14420, -220)]
 shards = [(4450, -360), (8050, -300), (9040, -960), (10400, -830), (14830, -500)]
