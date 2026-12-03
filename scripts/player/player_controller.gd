@@ -641,7 +641,9 @@ func reposition(at: Vector2) -> void:
 	respawned.emit()
 
 
-func respawn(at: Vector2) -> void:
+## Put the player at `at`, ready to run. `heal` refills health (level
+## start); checkpoint respawns after a fall keep it.
+func respawn(at: Vector2, heal: bool = true) -> void:
 	freefall = false
 	global_position = at
 	velocity = Vector2.ZERO
@@ -650,7 +652,8 @@ func respawn(at: Vector2) -> void:
 	_hurt_lock = 0.0
 	_change_state(State.AIR)
 	if health != null:
-		health.restore()
+		if heal or health.is_dead():
+			health.restore()
 		health.grant_invulnerability(1.0)
 	reset_physics_interpolation()
 	respawned.emit()

@@ -58,6 +58,14 @@ func restore() -> void:
 	restored.emit(hp)
 
 
+## Give back `amount` hit points (capped at max_hp).
+func heal(amount: int = 1) -> void:
+	if hp >= max_hp:
+		return
+	hp = mini(hp + amount, max_hp)
+	restored.emit(hp)
+
+
 ## Grace period with no damage (e.g. right after a respawn).
 func grant_invulnerability(seconds: float) -> void:
 	_invuln = maxf(_invuln, seconds)

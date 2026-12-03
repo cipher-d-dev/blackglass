@@ -8,6 +8,31 @@ In Server Hall 7, engineer **Iris Vale**, badly hurt, has pulled the files on **
 
 The game is his escape across six sealed districts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry and the Skyway. He has no weapons and no armour, only speed and the routes over the city he knows better than anyone. Who planned the attack and what the key unlocks are left open for later chapters.
 
+**Download:** the latest APK is on the [Releases page](https://github.com/cipher-d-dev/blackglass/releases/latest) (Android 7.0+, sideload).
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Halcyon on Unity Festival night](docs/screenshots/01_festival.jpg) | ![The central spire is bombed](docs/screenshots/02_blast.jpg) |
+| *Opening film: Halcyon, Unity Festival night* | *The spire is bombed* |
+| ![Iris hands Castro the device](docs/screenshots/03_handoff.jpg) | ![District 01, the rooftops](docs/screenshots/04_rooftops.jpg) |
+| *"It wasn't an attack. They planned it."* | *District 01: tips on the blimp, skill cards at the marks* |
+| ![SENTINEL drones lock on](docs/screenshots/05_sentinels.jpg) | ![Parachute drop into District 03](docs/screenshots/06_parachute.jpg) |
+| *SENTINEL drones: stun them with a pulse or stay out of the beam* | *District 03 opens with a parachute drop* |
+| ![The hunter chase in the Skyway](docs/screenshots/07_skyway.jpg) | ![Scanned: game over](docs/screenshots/08_scanned.jpg) |
+| *District 06: the hunter chase on the lower ring* | *Lose all three bars and SENTINEL has you* |
+
+![District select](docs/screenshots/09_levels.jpg)
+
+## How it plays
+
+Castro runs on his own (Simple mode); you time the moves. Swipe up to jump, vault and wall-run; swipe down to slide, dive and grind; tap to pulse and stun a drone. Skill marks show a glass card with the move before you reach it. Some districts throw in a glider or a parachute.
+
+Three health bars. A SENTINEL hit costs one, a new checkpoint gives one back. Falling sends you back to the last checkpoint but doesn't heal you. Lose all three and you've been **scanned**: the run is over and the district restarts from the beginning.
+
+Six districts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry and the Skyway. Each is ranked on time, and finishing one opens the next.
+
 - **Design:** [GAME_DESIGN.md](GAME_DESIGN.md)
 - **Plan & progress:** [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)
 - **Third-party assets:** [ASSET_CREDITS.md](ASSET_CREDITS.md)

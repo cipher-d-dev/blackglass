@@ -69,6 +69,8 @@ func _physics_process(delta: float) -> void:
 	if running:
 		run_time += delta
 	_update_music_intensity()
+	if player.health != null and player.health.is_dead():
+		return  # Game over is showing; nothing more to do here.
 	if player.global_position.y > kill_y:
 		respawn_player()
 	# Simple controls: if Castro is pinned against a wall he can't get over,
@@ -83,19 +85,26 @@ func _physics_process(delta: float) -> void:
 		_stuck = 0.0
 
 
+## Back to the last checkpoint after a fall (or from the pause menu).
+## Health carries over: falling is not a way to heal.
 func respawn_player() -> void:
-	player.respawn(_respawn_at)
+	player.respawn(_respawn_at, false)
 	if camera != null:
 		camera.snap()
 	player_respawned.emit()
 
 
+## The last bar is gone: SENTINEL has scanned him and the run is over.
+## The level has to be restarted from the beginning.
 func _on_player_died() -> void:
-	# Short beat so the hit reads, then back to the checkpoint.
+	if not running:
+		return
+	running = false
 	player.input_enabled = false
-	await get_tree().create_timer(0.6).timeout
-	player.input_enabled = true
-	respawn_player()
+	player.scripted_input_x = 0.0
+	var go := GameOverScreen.new()
+	go.player = player
+	add_child(go)
 
 
 ## Music rises while a drone is locked on or a chase is running.
@@ -115,6 +124,9 @@ func _update_music_intensity() -> void:
 
 func _on_checkpoint(cp: Checkpoint) -> void:
 	_respawn_at = cp.global_position
+	# Each new checkpoint gives back one bar.
+	if player.health != null and not player.health.is_dead():
+		player.health.heal(1)
 
 
 ## Opening handoff, continuing the film: the camera starts tight on Castro
