@@ -104,3 +104,12 @@ The character animations are baked from Mixamo FBX files into `assets/characters
 ## Never commit
 
 Keystores, signing passwords, the Mavuly SDK key, or build output. `.gitignore` covers the usual paths. Put local secrets in `secrets/` (ignored).
+
+The Mavuly tracker reads its App Key from `secrets/mavuly.cfg` (ignored by Git, packed into the APK at export):
+
+```
+[mavuly]
+app_key="pk_live_..."
+```
+
+Without it the game runs normally and simply doesn't track.

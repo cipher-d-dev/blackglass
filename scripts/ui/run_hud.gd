@@ -122,6 +122,8 @@ func _process(_delta: float) -> void:
 			add_child(_fps_label)
 		_fps_label.visible = true
 		_fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+		if MavulyTracker.status != "off":
+			_fps_label.text += "  ·  MAVULY: " + MavulyTracker.status
 	elif _fps_label != null:
 		_fps_label.visible = false
 

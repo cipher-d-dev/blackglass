@@ -24,6 +24,8 @@ var _continue_i: int = -1
 
 func _ready() -> void:
 	GameSettings.load_settings()
+	# Mavuly Hackathon user tracking: real Android app only (see the class).
+	MavulyTracker.start(get_tree())
 	# Every launch opens with the film (hold or tap SKIP to pass it).
 	var film := load(NEXT_SCENE) as PackedScene
 	if film != null and not _film_played():

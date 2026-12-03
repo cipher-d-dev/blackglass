@@ -209,6 +209,7 @@ Footsteps (surface-aware if time allows), jump/land/slide/wall-run, pulse charge
 - Android APK, landscape, offline. Distributed through the Mavuly Launch/Download link; testers install it directly.
 - A web export is **not** planned (owner decision); it can be revisited if wanted.
 - Mavuly telemetry: integrate only from official documentation, with no fabricated or automated engagement. The SDK key is never committed.
+- **Built (Mavuly's "Option 2: in-app SDK tracker", from the instructions Mavuly sent participants):** `MavulyTracker` starts from the boot screen. On launch it POSTs `session-start` (`appKey`, `deviceId`) to `https://api.mavuly.com/api/v1/hackathon/sdk/`, then a `heartbeat` (`sessionId`) every 30 s while the app is in the foreground. It runs only in the real Android app (not the editor, desktop, tests or bots). Failures are silent, with a few spaced retries for session-start and no loops. The device ID is random, made once and stored on the device. The key is read from `secrets/mavuly.cfg` (git-ignored; packed into the APK by the export include filter). The status shows next to the FPS counter (Settings → Show FPS).
 
 ## Ending (Level 10)
 
