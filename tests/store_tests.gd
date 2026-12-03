@@ -64,6 +64,13 @@ func _run() -> void:
 	Store.set_style("style_cyan")
 	_check("styles: wearing one changes the rim", Store.rim_color().a > 0.5)
 
+	_wipe()
+	Store.training = true
+	_check("training: every skill is free, gear is not",
+		Store.owns("skill_wall_flip") and Store.owns("skill_bar_swing") and not Store.owns("gear_jet_pack") and not Store.equipped("gear_kinetic_boots"))
+	Store.training = false
+	_check("training ends: skills lock again, nothing was granted", not Store.owns("skill_wall_flip") and Store.balance() == 0)
+
 	# Field unlocks in a real trick zone.
 	_wipe()
 	await _test("a locked optional trick does nothing when you're broke", _t_locked_broke)

@@ -52,6 +52,9 @@ const ORDER := ["skill_speed_vault", "skill_dive_roll", "skill_bar_swing", "skil
 
 ## Tests and tools: treat everything as owned (and never write the save).
 static var unlock_all: bool = false
+## True while the Level 1 training run is coaching: every skill is free to
+## use (nothing is granted or saved). Locks start once the player graduates.
+static var training: bool = false
 
 static var _loaded: bool = false
 static var _balance: int = 0
@@ -107,7 +110,7 @@ static func price(id: String) -> int:
 
 static func owns(id: String) -> bool:
 	_load()
-	return unlock_all or price(id) == 0 or _owned.has(id)
+	return unlock_all or (training and id.begins_with("skill_")) or price(id) == 0 or _owned.has(id)
 
 
 ## Owned gear that the courier has switched on.

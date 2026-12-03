@@ -98,6 +98,7 @@ static func wanted(lvl: Level) -> bool:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	player = level.player
+	Store.training = true
 	for k in LESSONS:
 		_done[k] = 0
 	_build_ui()
@@ -152,6 +153,7 @@ func _pulse() -> PulseAbility:
 
 func _exit_tree() -> void:
 	wants_touch = false
+	Store.training = false
 	Engine.time_scale = 1.0
 	if waiting_for != &"" and is_inside_tree():
 		get_tree().paused = false
@@ -343,6 +345,7 @@ func _release(act: StringName) -> void:
 ## Back to normal without counting (respawn, skip).
 func _cancel() -> void:
 	wants_touch = false
+	Store.training = false
 	if _phase == 2:
 		get_tree().paused = false
 		if _touch != null:
@@ -404,6 +407,7 @@ func _on_trick(trick_name: String) -> void:
 
 func _graduate() -> void:
 	active = false
+	Store.training = false
 	_grad_t = 0.0
 	if _phase != 3:
 		Engine.time_scale = 1.0
