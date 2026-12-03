@@ -64,8 +64,16 @@ var _start: Vector2
 ## the glass (the car draws over him). Bike: the sitting pose on the seat.
 func rider_clip() -> Array:
 	if kind == Kind.BIKE:
-		return ["sit_pose", -1.0, true, rider_offset, _tilt]
-	return ["drive", -1.0, true, driver_offset, _tilt, 0.8]
+		return ["sit_pose", -1.0, true, _seat(rider_offset), _tilt]
+	return ["drive", -1.0, true, _seat(driver_offset), _tilt, 0.8]
+
+
+## The rider's offset (tuned at rest, relative to the player, who rides at
+## origin + (0, -8)) carried with the drawn body as it rises and tilts.
+func _seat(offset: Vector2) -> Vector2:
+	var player_at := Vector2(0, -8)
+	var local := offset + player_at - Vector2(0, -_radius())
+	return _body_origin() + local.rotated(_tilt) - player_at
 
 
 func _wheelbase() -> float:
@@ -280,14 +288,18 @@ func _landed(vy: float) -> void:
 func _suspension(delta: float) -> void:
 	var space := get_world_2d().direct_space_state
 	var r := _radius()
+	# Travel scales with the wheelbase: on a ramp the long car's wheels sit
+	# much further apart in height than the bike's, and the probe must start
+	# above a ramp surface that is higher than the body's origin.
+	var travel := _wheelbase() * 0.36
 	for i in 2:
 		var x := (-0.5 if i == 0 else 0.5) * _wheelbase()
-		var from := global_position + Vector2(x, -r - 20.0)
-		var q := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 80), WORLD_MASK)
+		var from := global_position + Vector2(x, -r - travel - 10.0)
+		var q := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, r + travel * 2.0 + 30.0), WORLD_MASK)
 		var hit := space.intersect_ray(q)
 		var want := 14.0  # Hanging droop in the air.
 		if not hit.is_empty():
-			want = clampf(hit.position.y - global_position.y, -14.0, 14.0)
+			want = clampf(hit.position.y - global_position.y, -travel, travel)
 		_wheel_y[i] = lerpf(_wheel_y[i], want, 1.0 - exp(-18.0 * delta))
 	var lean := atan2(_wheel_y[1] - _wheel_y[0], _wheelbase())
 	_tilt = lerpf(_tilt, lean + (-0.05 if _boost > 0.0 else 0.0), 1.0 - exp(-10.0 * delta))
