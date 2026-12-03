@@ -42,6 +42,8 @@ Data shards are money. Spend **DATA** in the **STORE** on new skills (Bar Swing,
 - **Design:** [GAME_DESIGN.md](GAME_DESIGN.md)
 - **Plan & progress:** [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)
 - **Third-party assets:** [ASSET_CREDITS.md](ASSET_CREDITS.md)
+- **Hackathon submission:** [HACKATHON.md](HACKATHON.md)
+- **Privacy:** [PRIVACY.md](PRIVACY.md)
 
 ## Tech
 
@@ -52,7 +54,7 @@ Data shards are money. Spend **DATA** in the **STORE** on new skills (Bar Swing,
 | Renderer | Compatibility (OpenGL ES 3) |
 | Target | Android APK, landscape, offline, single-player |
 | Base resolution | 1280×720, `canvas_items` stretch, `expand` aspect (wider phones see more of the level) |
-| Package id | `com.cipherd.blackglass` |
+| Package id | `com.cipherd.halcyon` |
 
 ## Running the project
 

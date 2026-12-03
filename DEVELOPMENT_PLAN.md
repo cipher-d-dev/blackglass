@@ -35,6 +35,8 @@ Lead engineer (cloud) can reach *Validated* and partially *Play-tested* (scripte
 
 *Original plan (for reference): Wed 0+1, Thu 2, Fri 3+4, Sat 5+6, Sun 7+8.*
 
+**Actual (3 Dec evening):** Phases 0–6 are implemented and Phase 7–8 work has started, about two days ahead. The game grew to ten districts with vehicles, bosses, a store and a training run; the first public build (v0.19.1) is on GitHub Releases. The remaining days go to **device testing**, fixes, a release-signed build, the demo video and submission. The submission checklist and countdown live in [HACKATHON.md](HACKATHON.md).
+
 If behind schedule, cut in this order: extra optional trick spots → ending cinematic polish → data shards/rank → extra effects. Never cut: movement feel, touch controls, one complete level, stability.
 
 ## Phases and acceptance checks
@@ -106,17 +108,33 @@ Build order (each step tested before the next):
 - [ ] Human review of the story beats and dialogue: owner.
 
 ### Phase 6 — UI, touch, audio, polish
-- Main menu, pause/resume/restart, HUD, game over/retry, level complete (with time, best time, shards, rank).
-- Final touch layout, SFX, music, effects, screen shake, animation polish.
+- [x] Main menu, title and loading screens, pause/resume/restart, settings.
+- [x] HUD, game over when health runs out (v0.11.0), level complete with time, best time, shards and rank.
+- [x] Touch: **Simple** controls by default (auto-run, swipe up/down, tap to pulse); Classic swipe and on-screen buttons in Settings; camera Wide/Close.
+- [x] Tutorial: hints worded for keyboard, swipe or buttons; Level 1 training run with slow-motion prompts (v0.17.0).
+- [x] Original synthesized SFX and adaptive music (main theme, gameplay and chase loops).
+- [x] Art pass: painted-look world, mocap silhouette characters (Mixamo clips), app icon, adaptive icon, boot splash.
+- [x] Performance for phones: 720p rendering, fewer draw calls, decimated characters, baked backdrop layers (v0.15.0).
+- [ ] **Device-tested**: whole level playable by touch, UI readable on a phone, pause/restart on app switch (owner / testers).
 - Accept: whole level playable by touch, readable UI on a phone, pause/restart correct, responsive.
 
 ### Phase 7 — Release candidate
-- App name, package id, launcher icon (incl. adaptive/themed icon), permissions (none), release signing with a keystore kept **outside** the repo, size, startup, pause/resume on app switch, performance, crash check, clean install.
+- [x] App name **Halcyon**, package id `com.cipherd.halcyon`, launcher icon incl. adaptive/themed layers.
+- [x] Permissions: Internet only (for the Mavuly tracker).
+- [x] Architectures arm64-v8a + armeabi-v7a (32-bit kept for Android Go phones). APK 67 MB.
+- [ ] Release signing with a keystore kept **outside** the repo (published builds are still debug-signed).
+- [ ] Startup time, pause/resume on app switch, performance and crash check on real phones.
+- [ ] Clean install of the final build on a phone that never had the game.
 - Accept: fresh install works, game completable, no blockers.
 
 ### Phase 8 — Mavuly integration and submission
-- Integrate the tracker only from official docs; key not committed.
-- Repo public, description, demo video (≤ 50 MB, 720p/1080p MP4), optional pitch deck, final APK, submit via https://mavuly.com/hackathon/submit.
+- [x] Tracker integrated from Mavuly's official instructions (Option 2: session-start + 30 s heartbeat); App Key kept in `secrets/`, not committed (v0.18.0).
+- [x] Repo public; first public build on GitHub Releases (v0.19.1, tag `Halcyon`).
+- [x] Privacy note ([PRIVACY.md](PRIVACY.md)) and submission guide ([HACKATHON.md](HACKATHON.md)).
+- [ ] Tracker sessions confirmed on the Mavuly dashboard from a real phone.
+- [ ] Demo video (≤ 5 min, ideally 30–50 MB, 720p/1080p MP4).
+- [ ] Project description; optional pitch deck.
+- [ ] Final APK released and submitted via https://mavuly.com/hackathon/submit (one submission for the team).
 
 ## Environment (recorded 2 Dec 2026)
 
@@ -151,6 +169,13 @@ Build order (each step tested before the next):
 | 2 Dec | Level 1 ending hook: wanted screens + device Stage 2 countdown | Owner delegated → engineering |
 | 2 Dec | Commits now authored as the owner (cipher-d-dev); Claude stays as co-author | Owner |
 | 2 Dec | Package id `com.cipherd.blackglass` (cannot change after public release without breaking updates) | Engineering, owner to confirm |
+| 3 Dec | Simple controls (auto-run, swipe up/down) become the phone default; Classic and buttons stay in Settings | Owner |
+| 3 Dec | Android export keeps 32-bit ARM alongside arm64 (Android Go phones are 32-bit) | Engineering |
+| 3 Dec | Scope grows from one level to ten districts in three acts, with vehicles, mechatrons and a final boss | Owner |
+| 3 Dec | Game renamed **HALCYON**, hero renamed **Kael**; package id becomes `com.cipherd.halcyon` (done before the first public release; test installs of older builds must be uninstalled by hand) | Owner |
+| 3 Dec | Store with DATA currency (earned in-game only; no real-money purchases), locked skills that unlock in their zone, gear and styles | Owner |
+| 3 Dec | Mavuly tracker added (official Option 2); INTERNET permission turned on with it | Engineering |
+| 3 Dec | Web build and iPhone: not built. iOS needs TestFlight (Mac + paid Apple account); a web link is allowed by the rules but needs owner sign-off and answers from Mavuly (see HACKATHON.md) | Open, owner to decide |
 
 ## Progress
 
@@ -160,6 +185,9 @@ Build order (each step tested before the next):
 - **2 Dec:** Phase 3 implemented. Level 1 graybox built and validated by bot and route tests. Controller fixes found while building it: down = slide while running, roll → slide, slide/standstill vaults, vault → wall-run chaining, wall-run approach-speed memory, slide-jump carries momentum, ledge reach 26 → 36 px. APK v0.3.0. **Waiting on:** owner play-test.
 - **2 Dec:** Phase 4 implemented. Health, pulse, Sentinel drones, chase hunter, trick system (5 tricks, 6 spots), HUD. Validated: 13 movement + 6 combat + 7 trick tests pass; bot finishes Level 1 in 37.4 s performing all 6 tricks, fighting the drones and surviving the chase; all optional routes reachable. APK v0.4.0. **Waiting on:** owner play-test.
 - **2 Dec:** Phase 5 implemented. Opening motion comic, intro handoff, Level 1 ending with results; title → opening → level → ending → title. Fixed: the swing bar was invisible in v0.4.0 (points saved as text). All 7 suites pass. APK v0.5.0. **Waiting on:** owner review of story beats.
+- **2 Dec (night):** Phase 6. Level 1 opens by bursting through a server-room window; swipe controls, settings, main and pause menus; original synthesized audio and adaptive music; tutorial hints; art pass (facades, movement effects); about 5x fewer draw calls and 720p rendering on phones. Opening rebuilt as an in-engine silhouette film.
+- **3 Dec (early):** Mocap silhouette characters from Mixamo clips replace the drawn rig; painted-look Level 1; app icon, adaptive icon and boot splash; music v0.7.0. Simple controls become the default (v0.8.0). Levels 2–6, flight (glider, parachute), skill cards, hint blimps and a paged level select (v0.9–v0.10). Game over when health runs out (v0.11.0). Film dialogue with name plates (v0.12.0).
+- **3 Dec (day):** Renamed to HALCYON, hero Kael. SENTINEL mechatrons; drivable car and motorbike; story twist. Levels 7 The Towers, 8 The Expressway, 9 The Uplink, 10 The Core (boss, epilogue film, credits, STORY COMPLETE); title and loading screens (v0.13.0). Performance for budget phones (v0.15.0). Store (v0.16.0). Level 1 training run (v0.17.0). Mavuly tracker (v0.18.0). Training-run touch fixes; **v0.19.1 published on GitHub Releases** (`halcyon-0.19.1-debug.apk`, 67 MB). **Waiting on:** first install and play-through on a physical phone.
 
 ## Running the tests
 
@@ -171,9 +199,17 @@ godot --headless --path . --fixed-fps 60 --script res://tests/story_tests.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/sandbox_bot.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/level01_bot.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/level01_routes.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/audio_tests.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/game_over_tests.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/simple_tests.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/store_tests.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/touch_tests.gd
+godot --headless --path . --script res://tests/tracker_tests.gd
 ```
 
 All exit with code 0 on success.
+
+Other scripts in `tests/` are tools rather than pass/fail tests: `simple_bot.gd` plays a level with the Simple controls (`-- level=N`) and reports how far it got; `perf_probe.gd` measures CPU time and draw calls (run windowed); `gear_preview.gd`, `settings_preview.gd` and `store_preview.gd` render videos for a visual check and **wipe the save**.
 
 Regenerate a graybox level after editing its layout (graybox phase only):
 
