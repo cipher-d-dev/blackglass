@@ -42,6 +42,8 @@ var _state_time: float = 0.0
 var _sweep_phase: float = 0.0
 var _beam_deg: float = 0.0
 var _vel: Vector2 = Vector2.ZERO
+## Set when the level is finished: never sees or shoots again.
+var _stood_down: bool = false
 
 @onready var visual: DroneVisual = $Visual
 
@@ -170,8 +172,16 @@ func _aim_point() -> Vector2:
 	return _target.global_position + Vector2(0, -44) if _target != null else global_position + Vector2(0, 200)
 
 
+## Level cleared: stop hunting (beam relaxes, back to a quiet patrol).
+func stand_down() -> void:
+	_stood_down = true
+	visual.aim_strength = 0.0
+	if state == State.ALERT or state == State.COOLDOWN:
+		_enter(State.SEARCH)
+
+
 func _can_see_target(use_cone: bool) -> bool:
-	if _target == null or not is_inside_tree():
+	if _stood_down or _target == null or not is_inside_tree():
 		return false
 	var to := _aim_point() - _eye()
 	if to.length() > detect_range:
@@ -185,7 +195,7 @@ func _can_see_target(use_cone: bool) -> bool:
 
 
 func _fire() -> void:
-	if _target == null:
+	if _stood_down or _target == null:
 		return
 	# Lead the target slightly so standing still is never safe,
 	# but sprinting or jumping at the right moment always is.

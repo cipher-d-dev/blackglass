@@ -22,6 +22,7 @@ func _ready() -> void:
 	cs.shape = c
 	add_child(cs)
 	add_to_group(PulseAbility.TARGET_GROUP)
+	add_to_group(&"bolts")
 	body_entered.connect(_on_body)
 
 
@@ -45,6 +46,12 @@ func _on_body(body: Node2D) -> void:
 
 func pulse_hit(_origin: Vector2) -> void:
 	_pop()
+
+
+## Level cleared: shots still in the air fizzle out.
+func fizzle() -> void:
+	if not _dead:
+		_pop()
 
 
 func _pop() -> void:

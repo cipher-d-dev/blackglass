@@ -50,6 +50,13 @@ func deactivate() -> void:
 	visual.aim_strength = 0.0
 
 
+## Level cleared: break off the chase.
+func stand_down() -> void:
+	super.stand_down()
+	if active:
+		deactivate()
+
+
 func reset_to(at: Vector2) -> void:
 	active = false
 	visible = false

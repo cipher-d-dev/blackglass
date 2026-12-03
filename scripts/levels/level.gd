@@ -296,6 +296,10 @@ func finish() -> void:
 	if not running:
 		return
 	running = false
+	# Cleared: nothing hunts him through the ending.
+	get_tree().call_group(&"sentinels", &"stand_down")
+	get_tree().call_group(&"mechs", &"stand_down")
+	get_tree().call_group(&"bolts", &"fizzle")
 	run_finished.emit(run_time)
 
 
