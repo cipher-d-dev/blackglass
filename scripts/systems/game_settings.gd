@@ -6,14 +6,17 @@ extends RefCounted
 
 const PATH := "user://settings.cfg"
 
-## "swipe" (default) or "buttons".
-static var control_scheme: String = "swipe"
+## "simple" (default: auto-run, swipe up = jump, down = slide, like
+## Vector), or the classic modes "swipe" / "buttons" (steer yourself).
+static var control_scheme: String = "simple"
 static var music_volume: float = 0.8
 static var sfx_volume: float = 0.9
 static var screen_shake: bool = true
 ## "performance" renders at 720p and scales up (default on phones);
 ## "quality" renders at full screen resolution.
 static var show_fps: bool = false
+## "wide" (see more of the city) or "close" (Castro bigger on screen).
+static var camera_view: String = "wide"
 static var graphics: String = "performance" if OS.has_feature("mobile") else "quality"
 static var _loaded: bool = false
 
@@ -30,8 +33,9 @@ static func load_settings() -> void:
 		screen_shake = bool(cfg.get_value("video", "screen_shake", screen_shake))
 		graphics = String(cfg.get_value("video", "graphics", graphics))
 		show_fps = bool(cfg.get_value("video", "show_fps", show_fps))
-	if control_scheme != "swipe" and control_scheme != "buttons":
-		control_scheme = "swipe"
+		camera_view = String(cfg.get_value("video", "camera", camera_view))
+	if not control_scheme in ["simple", "swipe", "buttons"]:
+		control_scheme = "simple"
 	apply()
 
 
@@ -43,6 +47,7 @@ static func save() -> void:
 	cfg.set_value("video", "screen_shake", screen_shake)
 	cfg.set_value("video", "graphics", graphics)
 	cfg.set_value("video", "show_fps", show_fps)
+	cfg.set_value("video", "camera", camera_view)
 	cfg.save(PATH)
 	apply()
 
@@ -51,6 +56,11 @@ static func apply() -> void:
 	_set_bus("Music", music_volume)
 	_set_bus("SFX", sfx_volume)
 	FollowCamera.shake_enabled = screen_shake
+	PlayerController.auto_run = control_scheme == "simple"
+	FollowCamera.view_zoom = 1.3 if camera_view == "close" else 1.0
+	var t2 := Engine.get_main_loop() as SceneTree
+	if t2 != null:
+		t2.call_group(&"follow_camera", &"apply_view")
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree != null and tree.root != null:
 		# Viewport mode draws the 2D scene at the 1280x720 base size and

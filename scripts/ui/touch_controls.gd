@@ -101,7 +101,7 @@ func _on_down(index: int, p: Vector2) -> void:
 			_touches[index] = {"kind": "button", "button": b}
 			_press(_buttons[b].action)
 		return
-	if p.x < size.x * 0.5:
+	if p.x < size.x * 0.5 and _scheme != "simple":
 		var action := &"move_left" if p.x < size.x * 0.25 else &"move_right"
 		_touches[index] = {"kind": "move", "action": action}
 		_press(action)
@@ -225,9 +225,10 @@ func _draw_swipe_hints() -> void:
 	var hint := Color(0.85, 0.93, 1.0, 0.16)
 	var left_on := _is_held(&"move_left")
 	var right_on := _is_held(&"move_right")
-	_draw_icon("left", Vector2(size.x * 0.125, y), 18.0, Color(accent, 0.7) if left_on else hint)
-	_draw_icon("right", Vector2(size.x * 0.375, y), 18.0, Color(accent, 0.7) if right_on else hint)
-	draw_line(Vector2(size.x * 0.25, size.y - 120), Vector2(size.x * 0.25, size.y - 24), Color(1, 1, 1, 0.05), 1.0)
+	if _scheme != "simple":
+		_draw_icon("left", Vector2(size.x * 0.125, y), 18.0, Color(accent, 0.7) if left_on else hint)
+		_draw_icon("right", Vector2(size.x * 0.375, y), 18.0, Color(accent, 0.7) if right_on else hint)
+		draw_line(Vector2(size.x * 0.25, size.y - 120), Vector2(size.x * 0.25, size.y - 24), Color(1, 1, 1, 0.05), 1.0)
 	# Swipe trails on the right half.
 	for t in _touches.values():
 		if String(t.kind) == "gesture":

@@ -47,6 +47,10 @@ var _pending_jump_after_slide: int = 0
 
 
 func _init() -> void:
+	# These tests drive the classic controls.
+	GameSettings.load_settings()
+	GameSettings.control_scheme = "swipe"
+	GameSettings.apply()
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_p = _level.get_node("Player")

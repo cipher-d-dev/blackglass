@@ -27,9 +27,14 @@ func refresh() -> void:
 	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	var t := keyboard_text
 	if touch:
-		t = swipe_text if GameSettings.control_scheme == "swipe" else buttons_text
+		t = buttons_text if GameSettings.control_scheme == "buttons" else swipe_text
 	if t.is_empty():
 		t = keyboard_text
+	if GameSettings.control_scheme == "simple":
+		# Simple mode runs for you: drop the run instructions.
+		t = t.replace("HOLD LEFT SIDE TO RUN · ", "").replace("A / D  RUN      ", "")
+		if t == "RUN":
+			t = ""
 	text = t
 
 

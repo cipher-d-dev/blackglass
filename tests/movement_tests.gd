@@ -15,6 +15,10 @@ var _seen_states: Dictionary = {}
 
 
 func _init() -> void:
+	# These tests drive the classic controls.
+	GameSettings.load_settings()
+	GameSettings.control_scheme = "swipe"
+	GameSettings.apply()
 	_run_all.call_deferred()
 
 

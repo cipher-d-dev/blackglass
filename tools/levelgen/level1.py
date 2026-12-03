@@ -157,7 +157,7 @@ drones = [  # position, patrol offset
 ]
 chase = dict(start_x=11450, end_x=15080, hunter_at=(11000, -900))
 hints = [  # x, y, keyboard text, swipe text, buttons text
-    (-980, -330, "A / D  RUN      W / SPACE  JUMP", "HOLD LEFT SIDE TO RUN · SWIPE UP TO JUMP", "◀ ▶ RUN · JUMP BUTTON TO JUMP"),
+    (-980, -330, "A / D  RUN      W / SPACE  JUMP", "HOLD LEFT SIDE TO RUN · SWIPE UP TO JUMP · DOWN TO SLIDE", "◀ ▶ RUN · JUMP BUTTON TO JUMP"),
     (1180, -260, "S / ↓ AT THE MARKER: DIVE THROUGH", "SWIPE DOWN AT THE MARKER: DIVE THROUGH", "SLIDE AT THE MARKER: DIVE THROUGH"),
     (2820, -130, "S / ↓ / SHIFT WHILE RUNNING: SLIDE", "SWIPE DOWN WHILE RUNNING: SLIDE", "SLIDE BUTTON WHILE RUNNING"),
     (3600, -200, "OR RUN AND JUMP INTO THE CYAN WALL", "", ""),

@@ -571,7 +571,7 @@ theme_override_fonts/font = ExtResource("font_md")
 theme_override_font_sizes/font_size = 18
 script = ExtResource("hint")
 keyboard_text = "A / D  RUN      W / SPACE  JUMP"
-swipe_text = "HOLD LEFT SIDE TO RUN · SWIPE UP TO JUMP"
+swipe_text = "HOLD LEFT SIDE TO RUN · SWIPE UP TO JUMP · DOWN TO SLIDE"
 buttons_text = "◀ ▶ RUN · JUMP BUTTON TO JUMP"
 text = "A / D  RUN      W / SPACE  JUMP"
 

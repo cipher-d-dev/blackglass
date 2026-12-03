@@ -23,6 +23,7 @@ var shards_total: int = 0
 var shards_collected: int = 0
 var tricks_performed: int = 0
 var _respawn_at: Vector2
+var _stuck: float = 0.0
 
 
 func _ready() -> void:
@@ -61,6 +62,16 @@ func _physics_process(delta: float) -> void:
 	_update_music_intensity()
 	if player.global_position.y > kill_y:
 		respawn_player()
+	# Simple controls: if Castro is pinned against a wall he can't get over,
+	# put him back at the checkpoint instead of running in place forever.
+	if PlayerController.auto_run and running and player.input_enabled \
+			and player.state == PlayerController.State.GROUND and absf(player.velocity.x) < 15.0:
+		_stuck += delta
+		if _stuck > 1.6:
+			_stuck = 0.0
+			respawn_player()
+	else:
+		_stuck = 0.0
 
 
 func respawn_player() -> void:

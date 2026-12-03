@@ -15,6 +15,10 @@ var _log_states: Dictionary = {}
 
 
 func _init() -> void:
+	# These tests drive the classic controls.
+	GameSettings.load_settings()
+	GameSettings.control_scheme = "swipe"
+	GameSettings.apply()
 	var scene: PackedScene = load("res://scenes/levels/movement_sandbox.tscn")
 	_level = scene.instantiate()
 	root.add_child(_level)

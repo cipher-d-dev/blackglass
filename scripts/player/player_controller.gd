@@ -34,6 +34,10 @@ var scripted_input_x: float = 0.0
 
 var state: State = State.AIR
 var facing: int = 1
+## Simple controls: Castro runs forward on his own; the player only jumps
+## and slides. Airborne he keeps going the way he faces (no steering), so
+## wall jumps between two walls still work; ledges climb automatically.
+static var auto_run: bool = false
 var input_x: float = 0.0
 var state_time: float = 0.0
 ## Last wall touched: -1 = wall on the left, 1 = wall on the right.
@@ -128,6 +132,10 @@ func _read_input(delta: float) -> void:
 	else:
 		input_x = signf(input_x)
 	_jump_held = Input.is_action_pressed(&"jump")
+	if auto_run:
+		var grounded := state == State.GROUND or state == State.SLIDE or state == State.ROLL
+		input_x = 1.0 if grounded else float(facing)
+		_jump_held = true  # Every jump is a full jump: one rhythm to learn.
 	if Input.is_action_just_pressed(&"jump"):
 		_jump_buffer = tuning.jump_buffer_time
 	# Slide: dedicated button, or down while running (what most players try first).

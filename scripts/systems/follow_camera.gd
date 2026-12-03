@@ -18,6 +18,8 @@ extends Camera2D
 
 ## Global switch for screen shake (settings menu).
 static var shake_enabled: bool = true
+## Camera setting: 1.0 = wide, >1 = closer (set by GameSettings).
+static var view_zoom: float = 1.0
 
 var _lead: float = 0.0
 var _shake_time: float = 0.0
@@ -27,6 +29,8 @@ var _focus_y: float = 0.0
 
 func _ready() -> void:
 	process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	add_to_group(&"follow_camera")
+	zoom = Vector2.ONE * view_zoom
 	if target == null:
 		push_warning("FollowCamera: no target assigned.")
 		return
@@ -67,6 +71,12 @@ func _process(delta: float) -> void:
 		offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake_amount * k
 		if _shake_time <= 0.0:
 			offset = Vector2.ZERO
+
+
+## Settings changed mid-run: ease to the new zoom.
+func apply_view() -> void:
+	var tw := create_tween().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "zoom", Vector2.ONE * view_zoom, 0.4)
 
 
 ## Short, purposeful screen shake (impacts only).
