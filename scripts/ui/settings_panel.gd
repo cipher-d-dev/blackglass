@@ -9,6 +9,7 @@ var _scheme_button: Button
 var _shake_button: Button
 var _gfx_button: Button
 var _fps_button: Button
+var _tut_button: Button
 var _cam_button: Button
 var _scheme_caption: Label
 
@@ -60,6 +61,13 @@ func _ready() -> void:
 		GameSettings.show_fps = not GameSettings.show_fps
 		_refresh())
 	v.add_child(UIKit.row("Show FPS", _fps_button))
+	_tut_button = Button.new()
+	_tut_button.custom_minimum_size = Vector2(260, 56)
+	_tut_button.pressed.connect(func() -> void:
+		var order := ["first", "always", "off"]
+		GameSettings.tutorial = order[(order.find(GameSettings.tutorial) + 1) % order.size()]
+		_refresh())
+	v.add_child(UIKit.row("Level 1 tutorial", _tut_button))
 	var back := UIKit.button("BACK", _close, 260)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(back)
@@ -83,6 +91,7 @@ func _refresh() -> void:
 	_shake_button.text = "ON" if GameSettings.screen_shake else "OFF"
 	_gfx_button.text = "PERFORMANCE" if GameSettings.graphics == "performance" else "QUALITY"
 	_fps_button.text = "ON" if GameSettings.show_fps else "OFF"
+	_tut_button.text = {"first": "FIRST PLAY", "always": "ALWAYS", "off": "OFF"}.get(GameSettings.tutorial, "FIRST PLAY")
 	_cam_button.text = "CLOSE" if GameSettings.camera_view == "close" else "WIDE"
 	_scheme_caption.text = {
 		"simple": "Runs for you · swipe up jump · swipe down slide · tap pulse",

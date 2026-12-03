@@ -177,6 +177,10 @@ Readability: cyan rim = walkable, cyan chevrons = wall-run, red = Sentinel/dange
 - Hidden **data shards** on harder optional routes (5 in Level 1; implemented, counted in the HUD and results).
 - End-of-run rank based on time and shards.
 
+### Level 1 training run [AGREED 3 Dec: owner's idea; details PROPOSED]
+
+The first play of Level 1 is a guided tutorial (`TutorialDirector`). It senses each move the way the test bot does (gap or wall ahead, low ceiling, trick window, wall to kick off, drone in Pulse range). The first times a move is due, time slows to a stop on that exact moment, Kael is ringed, and a prompt shows the gesture for the player's controls (an animated swipe or tap on touch, the key on a keyboard). The run waits until they do it, resumes, and praises them ("NICE!", "GREAT!"). A wrong gesture shakes the prompt. Moves done unprompted count too. A checklist at the top (Jump ×2, Dive Roll, Slide, Speed Vault, Wall Jump ×2, Pulse ×2, Bar Swing) ticks off; when it is complete (or after the bar swing near the end): "TRAINING COMPLETE · YOU'RE ON YOUR OWN", and the normal hint blimp returns. A locked optional skill shows a note to buy it in the store instead of a prompt. SKIP TRAINING is on screen; Settings has "Level 1 tutorial": FIRST PLAY (default) / ALWAYS / OFF.
+
 ### DATA economy and the store [AGREED 3 Dec: owner's idea; prices PROPOSED]
 
 Data shards are the currency (**DATA**). A shard pays 1 the first time it is ever collected; shards already taken show as ghosts and pay nothing, so a level can't be farmed. A level's first clear pays 3 and its first S rank 5. The results screen shows DATA EARNED; the HUD shows the wallet under the shard tally.

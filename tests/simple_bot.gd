@@ -19,6 +19,10 @@ var _cool := 0.0
 var _linger := 0.0
 var _log_x := 0.0
 var _hits := 0
+## learner: in the training run, never act before the tutorial's prompt.
+var _learner := false
+## think=N: frames to look at a training prompt before answering it.
+var _think := 0
 ## profile: report CPU ms per frame, render stats and per-frame drawers.
 var _profile := false
 var _prof_frames := 0
@@ -42,6 +46,15 @@ func _init() -> void:
 			_linger = float(a.substr(7))
 		elif a.begins_with("scene="):
 			LEVEL = a.substr(6)
+		elif a.begins_with("think="):
+			_think = int(a.substr(6))
+		elif a == "learner":
+			_learner = true
+			TutorialDirector.force = true
+			GameSettings.tutorial = "always"
+		elif a == "tutorial":
+			TutorialDirector.force = true
+			GameSettings.tutorial = "always"
 		elif a == "classic":
 			classic = true
 		elif a == "passive":
@@ -156,6 +169,9 @@ func _run() -> void:
 	if boss != null:
 		boss.hp_changed.connect(func(hp: int) -> void: print("  boss hp %d at t=%.1f" % [hp, _t]))
 		boss.defeated.connect(func() -> void: print("  boss defeated at t=%.1f" % _t))
+	var tut0 := lvl.get_node_or_null(^"Tutorial") as TutorialDirector
+	if tut0 != null:
+		tut0.graduated.connect(func() -> void: print("  TUTORIAL GRADUATED at x %.0f t=%.1f" % [p.global_position.x, _t]))
 	var done := [false]
 	lvl.run_finished.connect(func(t: float) -> void: done[0] = true; _prof_report(); print("FINISHED in %.2fs, respawns %d, hp %d, hits %d" % [t, _respawns, p.health.hp, _hits]))
 	var censused := false
@@ -166,6 +182,23 @@ func _run() -> void:
 		if _profile and not censused and _t > 20.0:
 			censused = true
 			print("CENSUS t=20 " + _census())
+		var tut := lvl.get_node_or_null(^"Tutorial") as TutorialDirector
+		if tut != null and tut.waiting_for != &"" and paused:
+			# Frozen on a training prompt: answer it (a fresh press).
+			var w := tut.waiting_for
+			for i in _think:
+				await process_frame
+			Input.action_release(w)
+			await process_frame
+			Input.action_press(w)
+			print("  tutorial: %s at x %.0f" % [w, p.global_position.x])
+			await process_frame
+			Input.action_release(w)
+			continue
+		if _learner and tut != null and tut.slowing():
+			for act in [&"jump", &"slide", &"pulse"]:
+				Input.action_release(act)
+			continue
 		_cool -= d
 		_best_x = maxf(_best_x, p.global_position.x)
 		if _best_x - _log_x > 1000.0:

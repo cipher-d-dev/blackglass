@@ -60,6 +60,13 @@ func _ready() -> void:
 			_intro()
 		else:
 			_drop_in()
+	Engine.time_scale = 1.0
+	# Level 1 doubles as a guided training run on the first play.
+	if TutorialDirector.wanted(self):
+		var tut := TutorialDirector.new()
+		tut.name = "Tutorial"
+		tut.level = self
+		add_child(tut)
 	var lid := level_id()
 	for sh in find_children("*", "DataShard", true, false):
 		shards_total += 1

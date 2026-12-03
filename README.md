@@ -35,6 +35,8 @@ Three health bars. A SENTINEL hit costs one, a new checkpoint gives one back. Fa
 
 Ten districts in three acts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry, the Skyway, the Towers, the Expressway, the Uplink and the Core. On the way: SENTINEL drones, a hunter that chases you, mechatrons that shake the roofs, a car across the expressway, a crane ride up the Uplink, and a boss at the Core. Each district is ranked on time, and finishing one opens the next.
 
+The first time you play the Rooftops it's a training run: time slows down at each new move, the screen shows the gesture, and the game waits until you do it. Once every move is ticked off, you're on your own.
+
 Data shards are money. Spend **DATA** in the **STORE** on new skills (Bar Swing, Rail Grind, Wall Flip are locked at first; try one in its zone and it buys itself), gear (Kinetic Boots for a double jump, a Jet Pack, Pulse Gauntlet, Shard Magnet, Reinforced Jacket) and rim-light styles for Kael. Required moves always unlock, even when you're broke.
 
 - **Design:** [GAME_DESIGN.md](GAME_DESIGN.md)

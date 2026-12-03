@@ -55,6 +55,9 @@ var _air_jumps: int = 0
 const JET_FUEL := 0.9
 var jet_fuel: float = JET_FUEL
 var jetting: bool = false
+## The tutorial presses an action for the player after a freeze-frame:
+## read as "just pressed" on the next physics frame.
+var _forced: StringName = &""
 var _slide_buffer: float = 0.0
 var _coyote: float = 0.0
 var _wall_coyote: float = 0.0
@@ -170,7 +173,20 @@ func _physics_process(delta: float) -> void:
 	_after_move()
 
 
+func force_press(action: StringName) -> void:
+	_forced = action
+
+
+func _just(action: StringName) -> bool:
+	return Input.is_action_just_pressed(action) or _forced == action
+
+
 func _read_input(delta: float) -> void:
+	_read_input_inner(delta)
+	_forced = &""
+
+
+func _read_input_inner(delta: float) -> void:
 	if not input_enabled or _hurt_lock > 0.0:
 		input_x = scripted_input_x if not input_enabled else 0.0
 		_jump_held = false
@@ -185,10 +201,10 @@ func _read_input(delta: float) -> void:
 		var grounded := state == State.GROUND or state == State.SLIDE or state == State.ROLL
 		input_x = 1.0 if grounded else float(facing)
 		_jump_held = true  # Every jump is a full jump: one rhythm to learn.
-	if Input.is_action_just_pressed(&"jump"):
+	if _just(&"jump"):
 		_jump_buffer = tuning.jump_buffer_time
 	# Slide: dedicated button, or down while running (what most players try first).
-	if Input.is_action_just_pressed(&"slide") or (Input.is_action_just_pressed(&"move_down") and absf(velocity.x) >= tuning.slide_min_entry_speed):
+	if _just(&"slide") or (Input.is_action_just_pressed(&"move_down") and absf(velocity.x) >= tuning.slide_min_entry_speed):
 		_slide_buffer = 0.12
 	if _wall_lock > 0.0 and int(input_x) == _wall_lock_dir:
 		input_x = 0.0  # Ignore steering back into the wall just jumped from.
@@ -199,8 +215,8 @@ func _check_trick_gesture() -> void:
 	var zone := active_trick_zone
 	if zone == null or state == State.TRICK or state == State.GLIDE or not is_instance_valid(zone):
 		return
-	var up := Input.is_action_just_pressed(&"jump")
-	var down := Input.is_action_just_pressed(&"slide") or Input.is_action_just_pressed(&"move_down")
+	var up := _just(&"jump")
+	var down := _just(&"slide") or Input.is_action_just_pressed(&"move_down")
 	var want_up := zone.gesture() == TrickZone.Gesture.UP
 	if not ((want_up and up) or (not want_up and down)):
 		return

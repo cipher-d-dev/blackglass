@@ -18,6 +18,8 @@ static var show_fps: bool = false
 ## "wide" (see more of the city) or "close" (Kael bigger on screen).
 static var camera_view: String = "close"
 static var graphics: String = "performance" if OS.has_feature("mobile") else "quality"
+## Level 1 guided tutorial: "first" (until Level 1 is cleared), "always", "off".
+static var tutorial: String = "first"
 static var _loaded: bool = false
 
 
@@ -34,6 +36,7 @@ static func load_settings() -> void:
 		graphics = String(cfg.get_value("video", "graphics", graphics))
 		show_fps = bool(cfg.get_value("video", "show_fps", show_fps))
 		camera_view = String(cfg.get_value("video", "camera", camera_view))
+		tutorial = String(cfg.get_value("game", "tutorial", tutorial))
 	if not control_scheme in ["simple", "swipe", "buttons"]:
 		control_scheme = "simple"
 	apply()
@@ -48,6 +51,7 @@ static func save() -> void:
 	cfg.set_value("video", "graphics", graphics)
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("video", "camera", camera_view)
+	cfg.set_value("game", "tutorial", tutorial)
 	cfg.save(PATH)
 	apply()
 
