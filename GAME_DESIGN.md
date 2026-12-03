@@ -66,7 +66,7 @@ Only: the attack → the engineer's handover → the protagonist becomes a targe
 ### Ten districts, three acts [structure PROPOSED, owner asked for 10 levels 3 Dec]
 
 - **Act I, the escape (01–03):** Rooftops, Transit Yards, Central Spire.
-- **Act II, the hunt (04–07):** Harbor, Foundry (the first mechatron), Skyway (the hunter), **The Grid** (07: Kael plugs the device into a data node and is pulled through SENTINEL's network, an abstract world).
+- **Act II, the hunt (04–07):** Harbor, Foundry (the first mechatron), Skyway (the hunter), **The Archive** (07: Kael plugs the device into a data node and is pulled into SENTINEL's memory of the city, an abstract world).
 - **Act III, the broadcast (08–10):** **The Expressway** (08: the car), **The Uplink** (09: a half-built broadcast tower, cranes), **The Core** (10: SENTINEL's command deck; boss, Director Hale's piloted command mech; the key is transmitted).
 
 ### The twist and the ending [AGREED 3 Dec: owner chose ending A with twist 1]
@@ -77,7 +77,7 @@ Only: the attack → the engineer's handover → the protagonist becomes a targe
 
 **Foreshadowing (built into the levels, never explained):**
 - One white-eyed drone appears at a distance in Districts 03, 06 and 09. It watches and never fires.
-- The Grid (07) shows SENTINEL's own text in the SOS readout's typeface: *COURIER: PROCEED.*
+- The Archive (07) shows SENTINEL's own text in the SOS readout's typeface: *COURIER: PROCEED.*
 - The opening SOS readout and the final drone readout use the same typeface and the same tick sound.
 
 The README teases the question (how did one injured engineer reach every courier channel in a sealed city?) but never answers it.

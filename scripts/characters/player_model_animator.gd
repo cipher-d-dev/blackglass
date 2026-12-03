@@ -123,8 +123,8 @@ func _process(delta: float) -> void:
 				_loop("hang", 1.0, 0.2)
 				airborne = true
 			S.AIR when player.freefall:
-				# Skydive: belly-down, flailing.
-				_loop("fall_over", 1.0, 0.2)
+				# Skydive: belly-down, arms out (Mixamo "Falling").
+				_loop("sky_fall", 1.0, 0.25)
 				airborne = true
 			S.AIR:
 				airborne = true

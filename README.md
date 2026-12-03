@@ -33,7 +33,7 @@ Kael runs on his own (Simple mode); you time the moves. Swipe up to jump, vault 
 
 Three health bars. A SENTINEL hit costs one, a new checkpoint gives one back. Falling sends you back to the last checkpoint but doesn't heal you. Lose all three and you've been **scanned**: the run is over and the district restarts from the beginning.
 
-Ten districts in three acts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry, the Skyway, the Grid, the Expressway, the Uplink and the Core. On the way: SENTINEL drones, a hunter that chases you, mechatrons that shake the roofs, a car across the expressway, a crane ride up the Uplink, and a boss at the Core. Each district is ranked on time, and finishing one opens the next.
+Ten districts in three acts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry, the Skyway, the Archive, the Expressway, the Uplink and the Core. On the way: SENTINEL drones, a hunter that chases you, mechatrons that shake the roofs, a car across the expressway, a crane ride up the Uplink, and a boss at the Core. Each district is ranked on time, and finishing one opens the next.
 
 - **Design:** [GAME_DESIGN.md](GAME_DESIGN.md)
 - **Plan & progress:** [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)

@@ -15,6 +15,8 @@ var _t := 0.0
 var _best_x := -99999.0
 var _respawns := 0
 var _cool := 0.0
+## linger=N: keep running N seconds after the finish (to record endings).
+var _linger := 0.0
 var _log_x := 0.0
 var _hits := 0
 
@@ -24,6 +26,10 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("level="):
 			LEVEL = Progress.LEVELS[int(a.substr(6)) - 1].scene
+		elif a == "intro":
+			Level.play_intro = true
+		elif a.begins_with("linger="):
+			_linger = float(a.substr(7))
 		elif a.begins_with("scene="):
 			LEVEL = a.substr(6)
 		elif a == "classic":
@@ -70,6 +76,10 @@ func _run() -> void:
 			print("  glide at x %.0f y %.0f" % [p.global_position.x, p.global_position.y])
 		else:
 			print("  landed from glide at x %.0f y %.0f" % [p.global_position.x, p.global_position.y]))
+	var boss := lvl.get_node_or_null(^"Enemies/Boss")
+	if boss != null:
+		boss.hp_changed.connect(func(hp: int) -> void: print("  boss hp %d at t=%.1f" % [hp, _t]))
+		boss.defeated.connect(func() -> void: print("  boss defeated at t=%.1f" % _t))
 	var done := [false]
 	lvl.run_finished.connect(func(t: float) -> void: done[0] = true; print("FINISHED in %.2fs, respawns %d, hp %d, hits %d" % [t, _respawns, p.health.hp, _hits]))
 	while _t < 150.0 and not done[0]:
@@ -91,6 +101,7 @@ func _run() -> void:
 		if not classic or _cool <= 0.0:
 			Input.action_release(&"jump")
 		Input.action_release(&"slide")
+		Input.action_release(&"pulse")
 		if _cool > 0.0 or (passive and p.state == PlayerController.State.GLIDE):
 			continue
 		if p.state == PlayerController.State.VEHICLE:
@@ -100,6 +111,17 @@ func _run() -> void:
 		if p.state == PlayerController.State.GROUND and _wave_close(p):
 			Input.action_press(&"jump")
 			_cool = 0.35
+			continue
+		# Level 10: pulse a sealed relay door from beside its terminal.
+		for r in get_nodes_in_group(&"relays"):
+			var rg := r as RelayGate
+			if rg != null and not rg.opened and rg.global_position.x > p.global_position.x \
+					and p.global_position.distance_to(rg.terminal_pos()) < 150.0:
+				Input.action_press(&"pulse")
+				print("  relay pulse at x %.0f" % p.global_position.x)
+				_cool = 0.2
+				break
+		if _cool > 0.0:
 			continue
 		if grounded_now(p):
 			var g := _gate_ahead(p)
@@ -128,6 +150,10 @@ func _run() -> void:
 			_cool = 0.25
 	if not done[0]:
 		print("NOT FINISHED: best x %.0f, respawns %d (finish x %.0f), now at %s state %s" % [_best_x, _respawns, (lvl.get_node(^"Finish") as Node2D).global_position.x, p.global_position, PlayerController.State.keys()[p.state]])
+	var l := 0.0
+	while l < _linger:
+		await physics_frame
+		l += 1.0 / 60.0
 	quit()
 
 

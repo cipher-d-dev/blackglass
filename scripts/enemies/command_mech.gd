@@ -15,11 +15,15 @@ signal defeated
 
 const BoltScript := preload("res://scripts/combat/bolt.gd")
 
-@export var follow_distance: float = 560.0
+@export var follow_distance: float = 400.0
 @export var max_speed: float = 400.0
 @export var leap_distance: float = 1150.0
 @export var volley_every: float = 4.2
 @export var max_hp: int = 3
+## Dormant until Kael runs past this x (it powers up behind him).
+@export var wake_x: float = -1e9
+## It never walks or leaps left of this (the deck's start).
+@export var min_x: float = -1e9
 
 var hp: int = 3
 var active: bool = false
@@ -68,13 +72,13 @@ func _walk(delta: float) -> void:
 	var px := _player.global_position.x
 	if not active:
 		# Wakes when Kael comes into view.
-		if absf(px - global_position.x) < 900.0:
+		if px > wake_x and absf(px - global_position.x) < 900.0:
 			_wake()
 		return
 	if _leap >= 0.0:
 		_leap_step(delta)
 		return
-	var target := px - follow_distance
+	var target := maxf(px - follow_distance, min_x)
 	var diff := target - global_position.x
 	if diff > leap_distance - follow_distance:
 		_start_leap(Vector2(target + 120.0, _ground_y))
@@ -108,7 +112,7 @@ func _wake() -> void:
 		_player.respawned.connect(_on_player_respawned)
 	_bar = BossBar.new()
 	_bar.boss = self
-	get_tree().current_scene.add_child(_bar)
+	add_child(_bar)  # A CanvasLayer: ignores the hull transform.
 
 
 ## Kael fell and came back at a checkpoint: drop back behind him so the
@@ -117,7 +121,7 @@ func _on_player_respawned() -> void:
 	if _dying >= 0.0 or _player == null:
 		return
 	_leap = -1.0
-	position = Vector2(_player.global_position.x - follow_distance - 380.0, _ground_y)
+	position = Vector2(maxf(_player.global_position.x - follow_distance - 380.0, min_x), _ground_y)
 	_volley_t = 3.0
 	_enter(State.WALK)
 

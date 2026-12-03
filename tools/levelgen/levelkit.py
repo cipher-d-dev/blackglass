@@ -263,6 +263,16 @@ def build(cfg, out):
         for i, t in enumerate(cfg["system_texts"]):
             w.node(f"SystemText{i}", "Node2D", "Dressing", position=t["pos"], script=st, text=t["text"],
                    trigger_range=float(t.get("range", 420.0)))
+    if cfg.get("boss"):
+        bs = w.ext_resource("Script", "res://scripts/enemies/command_mech.gd", "boss")
+        b = cfg["boss"]
+        w.node("Boss", "Node2D", "Enemies", position=b["pos"], script=bs, patrol_half=0.0,
+               wake_x=float(b.get("wake_x", -1e9)), min_x=float(b.get("min_x", -1e9)))
+    if cfg.get("relays"):
+        rg = w.ext_resource("Script", "res://scripts/systems/relay_gate.gd", "relay")
+        for i, r in enumerate(cfg["relays"]):
+            w.node(f"Relay{i}", "Node2D", ".", position=r[:2], script=rg,
+                   door_height=float(r[2]) if len(r) > 2 else 640.0)
     chase = cfg.get("chase")
     if chase:
         w.node("Hunter", None, "Enemies", instance=hunter_scene, position=chase["hunter_at"])
@@ -271,7 +281,10 @@ def build(cfg, out):
 
     e = cfg["ending"]
     screens = ", ".join(f'NodePath("../Dressing/Wanted{i}")' for i in range(len(cfg.get("wanted", []))))
-    w.node("Ending", "Node", ".", node_paths=["level", "camera"], script=S["ending"], level='NodePath("..")',
+    end_script = S["ending"]
+    if e.get("finale"):
+        end_script = w.ext_resource("Script", "res://scripts/cinematics/finale_sequence.gd", "finale")
+    w.node("Ending", "Node", ".", node_paths=["level", "camera"], script=end_script, level='NodePath("..")',
            camera='NodePath("../Camera")', stop_x=float(e["stop_x"]), look_at=e["look_at"],
            screens=f"Array[NodePath]([{screens}])", device=False, kicker=e["kicker"],
            outro_title=e["outro"][0], outro_sub=e["outro"][1], camera_offset=e.get("camera_offset", (260, -230)),
