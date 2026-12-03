@@ -77,7 +77,7 @@ cfg = dict(
     wanted_text="SKYWAY CONTROL",
     wanted=[(ox + 360, oy, (250, 76), 120), (ox + 920, oy, (320, 96), 100), (ox + 640, oy, (360, 110), 330)],
     ending=dict(stop_x=ox + 420, look_at=(ox + 640, oy - 380), kicker="DISTRICT 06  ·  THE SKYWAY",
-                outro=("THE ARCHIVE", "NEXT  ·  DISTRICT 07"), par=(56, 74, 98)),
+                outro=("THE TOWERS", "NEXT  ·  DISTRICT 07"), par=(56, 74, 98)),
     drones=[((5000, top - 330), (360, 0)), ((5700, top - 360), (-280, 0)), ((7400, -1150), (300, 0)), ((8300, -1100), (-260, 0)),
             ((11300, -560), (300, 0)), ((16200, -250), (-300, 0))],
     watchers=[(13200, -1500, 150)],
