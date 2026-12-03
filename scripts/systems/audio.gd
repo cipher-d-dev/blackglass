@@ -11,6 +11,7 @@ extends Node
 const SFX_PATH := "res://assets/audio/sfx/%s.ogg"
 const MUSIC_CALM := "res://assets/audio/music/music_calm.ogg"
 const MUSIC_INTENSE := "res://assets/audio/music/music_intense.ogg"
+const MUSIC_THEME := "res://assets/audio/music/music_theme.ogg"
 const AMBIENCE := "res://assets/audio/sfx/ambience_rain.ogg"
 
 ## Per-sound mix (dB) so loud synth hits sit under the music correctly.
@@ -25,6 +26,9 @@ const MIX := {
 static var _host: Audio
 static var _cache: Dictionary = {}
 
+var _theme: AudioStreamPlayer
+var _theme_on: bool = false
+var _theme_k: float = 0.0
 var _calm: AudioStreamPlayer
 var _intense: AudioStreamPlayer
 var _rain: AudioStreamPlayer
@@ -103,6 +107,15 @@ static func music(on: bool) -> void:
 		host._set_music(on)
 
 
+## Main theme (title screen, opening film) instead of the gameplay pair.
+static func theme(on: bool) -> void:
+	var host := _get_host()
+	if host != null:
+		host._theme_on = on
+		if on and host._theme != null and host._theme.stream != null and not host._theme.playing and host._music_on:
+			host._theme.play()
+
+
 static func set_intensity(value: float) -> void:
 	var host := _get_host()
 	if host != null:
@@ -113,6 +126,7 @@ func _ready() -> void:
 	_calm = _make_player(MUSIC_CALM, &"Music")
 	_intense = _make_player(MUSIC_INTENSE, &"Music")
 	_rain = _make_player(AMBIENCE, &"SFX")
+	_theme = _make_player(MUSIC_THEME, &"Music")
 	if _music_on:
 		_start()
 
@@ -144,8 +158,10 @@ func _start() -> void:
 	if _calm.stream == null:
 		return
 	_calm.play()
-	_intense.play()  # Same length and tempo: they stay in sync.
+	_intense.play()
 	_rain.play()
+	if _theme_on and _theme.stream != null:
+		_theme.play()
 
 
 func _process(delta: float) -> void:
@@ -153,10 +169,17 @@ func _process(delta: float) -> void:
 		return
 	_intensity = move_toward(_intensity, _target_intensity if _music_on else 0.0, delta * 0.8)
 	var master := 1.0 if _music_on else 0.0
-	_calm.volume_db = linear_to_db(maxf(0.0001, 0.85 * master))
-	_intense.volume_db = linear_to_db(maxf(0.0001, _intensity * master))
+	_theme_k = move_toward(_theme_k, 1.0 if _theme_on else 0.0, delta * 0.6)
+	var game := 1.0 - _theme_k
+	_theme.volume_db = linear_to_db(maxf(0.0001, 0.9 * _theme_k * master))
+	if _theme_k <= 0.0 and _theme.playing:
+		_theme.stop()
+	# Calm and chase are separate loops: the chase fades over the calm one.
+	_calm.volume_db = linear_to_db(maxf(0.0001, 0.8 * (1.0 - 0.7 * _intensity) * game * master))
+	_intense.volume_db = linear_to_db(maxf(0.0001, 0.9 * _intensity * game * master))
 	_rain.volume_db = linear_to_db(maxf(0.0001, 0.55 * master))
 	if not _music_on and _calm.playing and _intensity <= 0.0:
 		_calm.stop()
 		_intense.stop()
 		_rain.stop()
+		_theme.stop()

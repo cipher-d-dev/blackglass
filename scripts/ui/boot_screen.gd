@@ -19,6 +19,7 @@ var _menu: VBoxContainer
 func _ready() -> void:
 	GameSettings.load_settings()
 	Audio.music(true)
+	Audio.theme(true)
 	Audio.set_intensity(0.0)
 	get_tree().paused = false
 	Engine.time_scale = 1.0

@@ -80,6 +80,7 @@ func _play(run_time: float) -> void:
 	var fade := create_tween()
 	fade.tween_property(dev, "modulate:a", 0.0, 0.5)
 	await ui.wait(0.6)
+	Audio.theme(true)
 	await ui.caption("BLACKGLASS", "TO BE CONTINUED", 2.2)
 	ui.letterbox(false, 0.4)
 	await _show_results(run_time, dev.countdown_remaining())

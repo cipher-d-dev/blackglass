@@ -151,6 +151,7 @@ func _ready() -> void:
 	add_child(ui)
 	ui.fade(1.0, 0.01)
 	Audio.music(true)
+	Audio.theme(true)
 	Audio.set_intensity(0.0)
 	_play.call_deferred()
 
