@@ -15,6 +15,10 @@ const SPOTS := [
 	[Vector2(4050, -40), false],
 	[Vector2(4300, -900), true],
 	[Vector2(7100, -820), true],
+	[Vector2(8300, -500), false],
+	[Vector2(11000, -340), false],
+	[Vector2(3150, -40), false],
+	[Vector2(15780, -760), false],
 ]
 
 
@@ -38,6 +42,10 @@ func _run() -> void:
 			var c := lvl.get_node_or_null(n) as CanvasLayer
 			if c != null:
 				c.visible = false
+		# Skill cards float over trick and glide zones: not in the snapshot.
+		for z in lvl.find_children("*", "Area2D", true, false):
+			if z is TrickZone or z is GlideZone:
+				(z as CanvasItem).visible = false
 		var p := lvl.player
 		p.input_enabled = false
 		p.respawn(SPOTS[i][0])

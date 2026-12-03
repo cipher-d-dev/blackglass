@@ -1,7 +1,8 @@
 extends Control
 ## Level select, three districts per page: each card shows a real snapshot
 ## of the level (tools/ui/render_level_previews.gd), its best time and rank.
-## Locked cards say what opens them; the last page teases districts to come.
+## Locked cards say what opens them; spare slots on the last page tease
+## what comes after the Core.
 ## Page with the arrows, a swipe, or left/right past the edge cards.
 ## BACK returns to the title. (The film is only the game's opening.)
 
@@ -15,8 +16,10 @@ const PER_PAGE := 3
 const ACCENTS := [
 	Color(0.45, 0.9, 1.0), Color(1.0, 0.78, 0.55), Color(1.0, 0.45, 0.4),
 	Color(0.55, 1.0, 0.9), Color(1.0, 0.6, 0.3), Color(0.72, 0.66, 1.0),
+	Color(0.92, 0.94, 1.0), Color(1.0, 0.55, 0.62), Color(1.0, 0.76, 0.56), Color(1.0, 0.36, 0.3),
 ]
-const SOON := ["07", "08", "09"]
+## Spare slots after the last district: the story is to be continued.
+const SOON := ["11", "12"]
 
 var _time: float = 0.0
 var _fade: ColorRect
@@ -39,7 +42,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UIKit.theme()
-	_pages = ceili(float(Progress.LEVELS.size()) / PER_PAGE) + 1
+	_pages = ceili(float(Progress.LEVELS.size()) / PER_PAGE)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -215,7 +218,7 @@ func _draw_card(art: Control, b: Button, i: int, open: bool) -> void:
 	var art_h := h * 0.58
 	var focus := b.has_focus() or b.is_hovered()
 	var real := i < Progress.LEVELS.size()
-	var accent: Color = ACCENTS[i] if real else Color(0.6, 0.68, 0.78)
+	var accent: Color = ACCENTS[i % ACCENTS.size()] if real else Color(0.6, 0.68, 0.78)
 	var shot := Rect2(0, 0, w, art_h)
 	if real:
 		var info: Dictionary = Progress.LEVELS[i]
@@ -247,8 +250,8 @@ func _draw_card(art: Control, b: Button, i: int, open: bool) -> void:
 	art.draw_rect(Rect2(0, art_h, w, h - art_h), Color(0.02, 0.028, 0.04, 0.97))
 	art.draw_rect(Rect2(0, art_h, w, 3), Color(accent, 0.9 if focus else 0.5))
 	var num: String = Progress.LEVELS[i].num if real else SOON[mini(i - Progress.LEVELS.size(), SOON.size() - 1)]
-	var title: String = Progress.LEVELS[i].title if real else "DISTRICT " + num
-	var place: String = Progress.LEVELS[i].place if real else "IN DEVELOPMENT"
+	var title: String = Progress.LEVELS[i].title if real else "TO BE CONTINUED"
+	var place: String = Progress.LEVELS[i].place if real else "AFTER THE CORE"
 	art.draw_string(FONT_BOLD, Vector2(18, art_h + 58), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 52, Color(accent, 0.9 if real else 0.4))
 	art.draw_string(FONT_BOLD, Vector2(96, art_h + 40), title, HORIZONTAL_ALIGNMENT_LEFT, w - 110, 26, Color(0.95, 0.98, 1.0, 1.0 if real else 0.5))
 	art.draw_string(FONT_MED, Vector2(96, art_h + 64), place, HORIZONTAL_ALIGNMENT_LEFT, w - 110, 14, Color(0.6, 0.72, 0.82))
