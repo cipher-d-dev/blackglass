@@ -1,24 +1,48 @@
 extends Node2D
-## Opening film (~55 s), silhouette cinema built in-engine: rigged silhouette
-## characters animated every frame, backlit graphic sets, a moving camera,
-## fast cuts and almost no text. Ends on Castro's foot striking the floor ->
-## white flash -> Level 1, where the game itself smashes him through the
-## server-room glass.
+## Opening film (~52 s), built in-engine: mocap-animated silhouette
+## characters (Mixamo clips via SilhouetteModel / SilhouetteCrowd) on the
+## same painted city as the game, long camera moves and few cuts.
 ##
-## Story canon (owner-approved): Castro, Engineer Iris Vale, Halcyon. The
-## failsafe, the faction and Iris's own role are left open.
+## Smoothness rules:
+## - every shot is built during the opening black (nothing is created
+##   mid-film), cities are baked to textures, hidden shots don't render;
+## - the camera only ever moves with eased tweens.
+##
+## Ends on Castro's foot striking the floor -> white flash -> Level 1, where
+## the game itself smashes him through the server-room glass.
+## Story canon (owner-approved): Castro, Engineer Iris Vale, Halcyon.
 
 const NEXT_SCENE := "res://scenes/levels/level_01_rooftops.tscn"
 const RED := Color(1.0, 0.28, 0.16)
 const CYAN := Color(0.45, 0.92, 1.0)
-const GOLD := Color(1.0, 0.78, 0.45)
-const INK := Color(0.012, 0.014, 0.02)
-const SCAN_IMAGE := "res://assets/opening/bg_scan.jpg"
+const GOLD := Color(1.0, 0.8, 0.5)
+const INK := Color(0.016, 0.018, 0.028)
+
+## Palettes for the painted city.
+const WARM := {
+	"sky": [Color("150a2e"), Color("53296c"), Color("ffad6e"), Color("ffe0b0")],
+	"face": Color("6c4a88"), "shade": Color("442a64"), "edge": Color("ffd3a2"), "haze": Color("f0a47a"),
+	"win_dark": Color("39245a"), "win_lit": Color("fff1cf"), "glow": Color("ffc87a"), "lit": 0.24,
+}
+const ALARM := {
+	"sky": [Color("1c0507"), Color("5e1210"), Color("ff6a3a"), Color("ffb489")],
+	"face": Color("6a2c2a"), "shade": Color("3c1414"), "edge": Color("ff9a6a"), "haze": Color("de5c38"),
+	"win_dark": Color("381010"), "win_lit": Color("ffd2a2"), "glow": Color("ff8a50"), "lit": 0.07,
+}
 
 var ui: CinematicUI
 var cam: Camera2D
-var stage: Node2D
 var _done: bool = false
+var _cities: Dictionary = {}
+var _shots: Dictionary = {}
+
+
+## Follows a crowd member's head so ScanBrackets can lock onto it.
+class HeadMarker extends Node2D:
+	var crowd: SilhouetteCrowd
+	var index: int
+	func _process(_d: float) -> void:
+		position = crowd.position + crowd.head(index)
 
 
 func _ready() -> void:
@@ -34,93 +58,147 @@ func _ready() -> void:
 	_play.call_deferred()
 
 
+func _play() -> void:
+	ui.skip_requested.connect(_finish, CONNECT_ONE_SHOT)
+	await ui.letterbox(true, 0.01)
+	_build_all()
+	# Let bakes and first renders settle while the screen is still black.
+	for i in 6:
+		await get_tree().process_frame
+	await _shot_festival()
+	await _shot_watched()
+	await _shot_eye()
+	await _shot_blast()
+	await _shot_panic()
+	await _shot_swarm()
+	await _shot_castro()
+	await _shot_gap()
+	await _shot_iris()
+	await _shot_room()
+	await _shot_hands()
+	await _shot_found()
+	await _shot_sprint()
+	_finish()
+
+
 # --------------------------------------------------------------------------
-# Helpers
+# Building blocks
 # --------------------------------------------------------------------------
 
-func _new_stage() -> Node2D:
-	if stage != null:
-		stage.queue_free()
-	stage = Node2D.new()
-	add_child(stage)
-	move_child(stage, 0)
+func _city(pal: Dictionary, seed_base: int) -> Node2D:
+	var root := Node2D.new()
+	root.visible = false
+	add_child(root)
+	move_child(root, 0)
+	var sky := VistaSky.new()
+	sky.position = Vector2(-320, -140)
+	sky.size = Vector2(1920, 900)
+	sky.top_color = pal.sky[0]
+	sky.mid_color = pal.sky[1]
+	sky.horizon_color = pal.sky[2]
+	sky.glow_color = pal.sky[3]
+	sky.horizon_y = 0.8
+	sky.shaft_color = Color(pal.sky[3], 0.06)
+	if pal == ALARM:
+		sky.alarm_color = Color(1.0, 0.35, 0.2, 0.8)
+		sky.glow_x = 0.6
+	root.add_child(sky)
+	var specs := [
+		[0.9, 560.0, Vector2(250, 470), Vector2(45, 110), 9.0, 0.3],
+		[0.6, 590.0, Vector2(170, 380), Vector2(90, 190), 15.0, 0.6],
+		[0.3, 620.0, Vector2(120, 300), Vector2(160, 280), 23.0, 1.0],
+	]
+	for i in specs.size():
+		var sp: Array = specs[i]
+		var l := VistaLayer.new()
+		l.seed_value = seed_base + i * 7
+		l.width = 2300.0
+		l.position = Vector2(-340, 0)
+		l.depth = sp[0]
+		l.base_y = sp[1]
+		l.height_range = sp[2]
+		l.width_range = sp[3]
+		l.floor_h = sp[4]
+		l.detail = sp[5]
+		l.face_color = pal.face
+		l.shade_color = pal.shade
+		l.edge_color = pal.edge
+		l.haze_color = pal.haze
+		l.window_dark = pal.win_dark
+		l.window_lit = pal.win_lit
+		l.glow_color = pal.glow
+		l.lit_ratio = pal.lit
+		l.fog_height = 170.0
+		root.add_child(l)
+	return root
+
+
+func _shot(name: String) -> Node2D:
+	var n := Node2D.new()
+	n.name = name
+	n.visible = false
+	add_child(n)
+	_shots[name] = n
+	return n
+
+
+## Show one shot (and its city), hide everything else, reset the camera.
+func _show(shot: String, city: String = "") -> Node2D:
+	for k in _cities:
+		(_cities[k] as Node2D).visible = (k == city)
+		(_cities[k] as Node2D).modulate = Color.WHITE
+	for k in _shots:
+		(_shots[k] as Node2D).visible = (k == shot)
 	cam.position = Vector2(640, 360)
 	cam.zoom = Vector2.ONE
 	cam.offset = Vector2.ZERO
 	cam.rotation = 0.0
-	return stage
+	return _shots[shot]
 
 
-func _actor(parent: Node, pos: Vector2, s: float, warm: Color, cool: Color, kit := true) -> RigActor:
-	var a := RigActor.new()
-	a.rig_scale = s
-	a.position = pos
-	parent.add_child(a)
-	a.rig.body_color = INK
-	a.rig.far_color = INK.lightened(0.05)
-	a.light(warm, cool)
-	if not kit:
-		a.rig.show_scarf = false
-		a.rig.show_bag = false
-		a.rig.show_device = false
-		a.rig.show_hood = randf() < 0.3
-	else:
-		a.rig.show_device = false
-	return a
+func _ground(parent: Node, y: float, color: Color = INK) -> void:
+	var g := ColorRect.new()
+	g.color = color
+	g.position = Vector2(-600, y)
+	g.size = Vector2(2600, 600)
+	parent.add_child(g)
 
 
-func _crowd(parent: Node, count: int, y: float, x0: float, x1: float, s: float, warm: Color, cool: Color) -> Array[RigActor]:
-	var out: Array[RigActor] = []
-	var rng := RandomNumberGenerator.new()
-	rng.seed = count * 31 + int(y)
-	for i in count:
-		var a := _actor(parent, Vector2(lerpf(x0, x1, (float(i) + rng.randf() * 0.6) / float(count)), y + rng.randf_range(-6, 6)),
-			s * rng.randf_range(0.85, 1.1), warm, cool, false)
-		a.face(-1 if rng.randf() < 0.5 else 1)
-		out.append(a)
-	return out
+func _model(parent: Node, character: String, pos: Vector2, ppu: float, rim: Color, res := 1.5) -> SilhouetteModel:
+	var m := SilhouetteModel.new()
+	m.character = character
+	m.px_per_unit = ppu
+	m.res_scale = res
+	m.position = pos
+	m.rim_color = rim
+	m.body_color = INK
+	parent.add_child(m)
+	return m
 
 
-func _backdrop(parent: Node, top: Color, bottom: Color, glow: Color, center := Vector2(0.5, 0.78), radius := 600.0, shafts := 0) -> GlowBackdrop:
-	var b := GlowBackdrop.new()
-	b.position = Vector2(-400, -120)
-	b.size = Vector2(2100, 960)
-	b.top_color = top
-	b.bottom_color = bottom
-	b.glow_color = glow
-	b.glow_center = center
-	b.glow_radius = radius
-	b.shafts = shafts
-	parent.add_child(b)
-	return b
+func _drone(parent: Node, pos: Vector2, eye: Color, s: float, beam_alpha: float = 0.0, beam_len: float = 500.0) -> DroneVisual:
+	var dv := DroneVisual.new()
+	dv.eye_color = eye
+	dv.position = pos
+	dv.scale = Vector2(s, s)
+	dv.beam_alpha = beam_alpha
+	dv.beam_enabled = beam_alpha > 0.0
+	dv.beam_length = beam_len
+	parent.add_child(dv)
+	return dv
 
 
-func _skyline(parent: Node, base: float, hmin: float, hmax: float, body: Color, lit: float, seed_v: int) -> SkylineLayer:
-	var l := SkylineLayer.new()
-	l.bake = false
-	l.seed_value = seed_v
-	l.width = 2200.0
-	l.position = Vector2(-460, 0)
-	l.base_y = base
-	l.height_range = Vector2(hmin, hmax)
-	l.width_range = Vector2(40, 120)
-	l.body_color = body
-	l.rim_color = Color(1, 1, 1, 0.06)
-	l.fog_color = Color(0, 0, 0, 0)
-	l.lit_ratio = lit
-	l.warm_ratio = 0.7
-	l.window_size = Vector2(3, 3)
-	l.window_spacing = Vector2(8, 9)
-	l.sign_chance = 0.0
-	parent.add_child(l)
-	return l
+func _move(node: Object, prop: String, to: Variant, time: float, trans := Tween.TRANS_SINE, ease := Tween.EASE_IN_OUT) -> Tween:
+	var tw := create_tween()
+	tw.tween_property(node, prop, to, time).set_trans(trans).set_ease(ease)
+	return tw
 
 
-func _push(to_zoom: float, time: float, to_pos := Vector2(-1, -1)) -> void:
-	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
+## A smooth camera move (position + zoom together).
+func _camera(to_pos: Vector2, to_zoom: float, time: float, ease := Tween.EASE_IN_OUT) -> void:
+	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(ease)
+	tw.tween_property(cam, "position", to_pos, time)
 	tw.tween_property(cam, "zoom", Vector2.ONE * to_zoom, time)
-	if to_pos.x >= 0.0:
-		tw.tween_property(cam, "position", to_pos, time)
 
 
 func _shake(amount: float, time: float) -> void:
@@ -135,477 +213,471 @@ func _shake(amount: float, time: float) -> void:
 
 
 # --------------------------------------------------------------------------
-# The film
+# Build every shot up front (during the black), so the film never hitches.
 # --------------------------------------------------------------------------
 
-func _play() -> void:
-	ui.skip_requested.connect(_finish, CONNECT_ONE_SHOT)
-	await ui.letterbox(true, 0.01)
-	await _shot_festival()
-	await _shot_watched()
-	await _shot_eye()
-	await _shot_blast()
-	await _shot_panic()
-	await _shot_swarm()
-	await _shot_castro()
-	await _shot_feet()
-	await _shot_gap()
-	await _shot_iris()
-	await _shot_room()
-	await _shot_hands()
-	await _shot_found()
-	await _shot_sprint()
-	_finish()
+var d: Dictionary = {}
 
 
-## 1. Halcyon, festival night: a black skyline against a gold sky, fireworks,
-## a cheering crowd, calm cyan drones.
-func _shot_festival() -> void:
-	var st := _new_stage()
-	_backdrop(st, Color(0.03, 0.05, 0.12), Color(0.85, 0.5, 0.28), Color(1.0, 0.75, 0.45, 0.7), Vector2(0.5, 0.9), 760.0)
+func _build_all() -> void:
+	_cities["warm"] = _city(WARM, 11)
+	_cities["alarm"] = _city(ALARM, 40)
+
+	# 1. Festival: fireworks, string lights, a cheering crowd on the plaza.
+	var s := _shot("festival")
 	var fw := Fireworks.new()
-	fw.area = Rect2(-150, 30, 1600, 260)
-	fw.interval = 0.3
-	st.add_child(fw)
-	_skyline(st, 600.0, 160.0, 430.0, Color(0.05, 0.05, 0.08), 0.22, 41)
-	_skyline(st, 650.0, 90.0, 240.0, INK, 0.12, 7)
+	fw.area = Rect2(-150, 20, 1600, 260)
+	fw.interval = 0.28
+	s.add_child(fw)
 	var lights := StringLights.new()
-	lights.position = Vector2(-120, 470)
-	lights.end_point = Vector2(1500, -40)
-	lights.sag = 90.0
+	lights.position = Vector2(-160, 430)
+	lights.end_point = Vector2(1600, -20)
+	lights.sag = 80.0
 	lights.alive_ratio = 1.0
-	st.add_child(lights)
-	var people := _crowd(st, 30, 622.0, -260.0, 1560.0, 0.8, GOLD, CYAN)
-	for i in people.size():
-		people[i].snap_pose("cheer" if i % 3 == 0 else "idle")
-	for d in [[Vector2(-100, 210), Vector2(700, 180)], [Vector2(1500, 260), Vector2(900, 240)]]:
-		var dv := DroneVisual.new()
-		dv.eye_color = CYAN
-		dv.beam_alpha = 0.05
-		dv.beam_length = 420.0
-		dv.position = d[0]
-		st.add_child(dv)
-		create_tween().tween_property(dv, "position", d[1], 7.0)
-	await ui.fade(0.0, 1.2)
-	_push(1.1, 6.5, Vector2(660, 380))
-	await ui.caption("HALCYON", "UNITY FESTIVAL NIGHT", 3.0, Color(1.0, 0.95, 0.85))
-	await ui.wait(1.8)
+	s.add_child(lights)
+	_ground(s, 612.0)
+	var crowd := SilhouetteCrowd.new()
+	crowd.position = Vector2(-240, 616)
+	crowd.width_px = 1760.0
+	crowd.px_per_unit = 62.0
+	crowd.rim_color = Color(GOLD, 0.45)
+	s.add_child(crowd)
+	d.festival_crowd = crowd
+	d.festival_drones = [_drone(s, Vector2(-120, 190), CYAN, 0.8, 0.05, 420.0), _drone(s, Vector2(1500, 240), CYAN, 0.6, 0.05, 420.0)]
 
-
-## 2. Being watched: people walk under a giant screen of scanned faces while
-## a drone glides over and tracking frames lock onto heads.
-func _shot_watched() -> void:
-	var st := _new_stage()
-	_backdrop(st, Color(0.02, 0.04, 0.08), Color(0.16, 0.3, 0.42), Color(0.5, 0.85, 1.0, 0.5), Vector2(0.5, 0.35), 520.0)
+	# 2. Watched: a giant scan screen, people walking, a drone, tracking frames.
+	s = _shot("watched")
+	var tower := ColorRect.new()
+	tower.color = INK
+	tower.position = Vector2(300, 40)
+	tower.size = Vector2(680, 640)
+	s.add_child(tower)
 	var screen := GiantScreen.new()
 	screen.position = Vector2(640, 250)
 	screen.size = Vector2(560, 300)
-	if ResourceLoader.exists(SCAN_IMAGE):
-		screen.image = load(SCAN_IMAGE)
-	st.add_child(screen)
-	var people := _crowd(st, 14, 626.0, -200.0, 1500.0, 1.15, Color(0.6, 0.85, 1.0, 0.7), CYAN)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3
-	for a in people:
-		a.cycle("walk", rng.randf_range(0.8, 1.1))
-		var dir := -1 if rng.randf() < 0.5 else 1
-		a.face(dir)
-		create_tween().tween_property(a, "position:x", a.position.x + float(dir) * rng.randf_range(120, 220), 5.5)
-	var dv := DroneVisual.new()
-	dv.eye_color = CYAN
-	dv.beam_alpha = 0.1
-	dv.beam_length = 520.0
-	dv.scale = Vector2(1.6, 1.6)
-	dv.position = Vector2(-120, 120)
-	st.add_child(dv)
-	create_tween().tween_property(dv, "position", Vector2(1100, 150), 5.5)
+	s.add_child(screen)
+	_ground(s, 612.0)
+	var walkers := SilhouetteCrowd.new()
+	walkers.position = Vector2(-240, 616)
+	walkers.width_px = 1760.0
+	walkers.px_per_unit = 86.0
+	walkers.rim_color = Color(CYAN, 0.4)
+	s.add_child(walkers)
+	d.walkers = walkers
+	d.watch_drone = _drone(s, Vector2(-160, 120), CYAN, 1.6, 0.1, 520.0)
 	var br := ScanBrackets.new()
-	br.targets.assign([people[3], people[6], people[8], people[11], people[1]])
-	br.head_offset = Vector2(0, -98)
-	br.box = 42.0
-	st.add_child(br)
-	_push(1.05, 5.0, Vector2(700, 360))
-	for i in 5:
-		await ui.wait(0.6)
+	br.head_offset = Vector2.ZERO
+	br.box = 46.0
+	s.add_child(br)
+	d.brackets = br
+
+	# 3. The drone's eye.
+	s = _shot("eye")
+	var eye_bg := GlowBackdrop.new()
+	eye_bg.position = Vector2(-400, -120)
+	eye_bg.size = Vector2(2100, 960)
+	eye_bg.top_color = Color(0.01, 0.015, 0.03)
+	eye_bg.bottom_color = Color(0.06, 0.06, 0.12)
+	eye_bg.glow_color = Color(0.4, 0.8, 1.0, 0.35)
+	eye_bg.glow_center = Vector2(0.5, 0.45)
+	eye_bg.glow_radius = 420.0
+	s.add_child(eye_bg)
+	var eye := _drone(s, Vector2(640, 300), CYAN, 9.5)
+	d.eye = eye
+
+	# 4. The blast.
+	s = _shot("blast")
+	var fw2 := Fireworks.new()
+	fw2.area = Rect2(0, 40, 1300, 220)
+	fw2.interval = 0.32
+	s.add_child(fw2)
+	d.blast_fireworks = fw2
+	var spire := Polygon2D.new()
+	spire.color = INK
+	spire.polygon = PackedVector2Array([Vector2(600, 640), Vector2(612, 210), Vector2(636, 120), Vector2(660, 210), Vector2(672, 640)])
+	s.add_child(spire)
+	var boom := Explosion.new()
+	boom.position = Vector2(636, 200)
+	boom.scale_factor = 1.7
+	s.add_child(boom)
+	d.boom = boom
+	_ground(s, 612.0)
+	var watchers := SilhouetteCrowd.new()
+	watchers.position = Vector2(-240, 616)
+	watchers.width_px = 1760.0
+	watchers.px_per_unit = 62.0
+	watchers.rim_color = Color(GOLD, 0.45)
+	s.add_child(watchers)
+	d.watchers = watchers
+
+	# 5. Panic under BLACKOUT PROTOCOL.
+	s = _shot("panic")
+	var tower2 := ColorRect.new()
+	tower2.color = INK
+	tower2.position = Vector2(340, 60)
+	tower2.size = Vector2(600, 620)
+	s.add_child(tower2)
+	var screen2 := GiantScreen.new()
+	screen2.position = Vector2(640, 250)
+	screen2.size = Vector2(500, 230)
+	s.add_child(screen2)
+	d.panic_screen = screen2
+	d.panic_drones = [_drone(s, Vector2(220, 80), RED, 1.5, 0.22, 760.0), _drone(s, Vector2(1060, 70), RED, 1.5, 0.22, 760.0)]
+	for dv: DroneVisual in d.panic_drones:
+		dv.alert = 0.6
+		dv.auto_sweep = false
+		dv.beam_spread = 10.0
+	_ground(s, 612.0)
+	var runners := SilhouetteCrowd.new()
+	runners.position = Vector2(-300, 616)
+	runners.width_px = 1880.0
+	runners.px_per_unit = 96.0
+	runners.rim_color = Color(RED, 0.55)
+	s.add_child(runners)
+	d.runners = runners
+
+	# 6. SENTINEL takes the sky.
+	s = _shot("swarm")
+	var swarm := Node2D.new()
+	swarm.position = Vector2(-760, 0)
+	s.add_child(swarm)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	for row in 3:
+		for col in 6:
+			var dv := _drone(swarm, Vector2(float(col) * 170.0 + float(row) * 60.0 + rng.randf_range(-20, 20), 110.0 + float(row) * 80.0),
+				RED, 0.55 + 0.25 * float(row), 0.07 if (row + col) % 2 == 0 else 0.0, 600.0)
+			dv.alert = 1.0
+			dv.beam_angle = rng.randf_range(-20, 20)
+	d.swarm = swarm
+
+	# 7. Castro on the rooftop, backlit by the burning district.
+	s = _shot("castro")
+	var roof := RooftopBlock.new()
+	roof.position = Vector2(-400, 600)
+	roof.size = Vector2(1500, 320)
+	roof.seed_value = 4
+	roof.rim_color = Color(1.0, 0.55, 0.3, 0.9)
+	s.add_child(roof)
+	d.castro = _model(s, "castro", Vector2(500, 600), 150.0, Color(1.0, 0.55, 0.3, 0.7), 1.4)
+
+	# 8. The gap.
+	s = _shot("gap")
+	for r in [Rect2(-500, 540, 1000, 320), Rect2(780, 580, 1000, 320)]:
+		var b := RooftopBlock.new()
+		b.position = r.position
+		b.size = r.size
+		b.seed_value = int(r.position.x) & 7
+		b.rim_color = Color(1.0, 0.55, 0.3, 0.9)
+		s.add_child(b)
+	d.gap_castro = _model(s, "castro", Vector2(-120, 540), 78.0, Color(1.0, 0.55, 0.3, 0.6), 1.5)
+
+	# 9-12. The server room.
+	for name in ["iris", "room", "found"]:
+		s = _shot(name)
+		var room := PerspectiveRoom.new()
+		room.position = Vector2(-80, -40)
+		room.size = Vector2(1440, 800)
+		room.back = Rect2(470, 180, 500, 330)
+		s.add_child(room)
+		d[name + "_room"] = room
+	d.iris_alone = _model(_shots.iris, "iris", Vector2(720, 610), 170.0, Color(1.0, 0.5, 0.28, 0.6), 1.3)
+	d.room_iris = _model(_shots.room, "iris", Vector2(860, 610), 120.0, Color(1.0, 0.5, 0.28, 0.55))
+	d.room_castro = _model(_shots.room, "castro", Vector2(-160, 616), 120.0, Color(CYAN, 0.5))
+	d.found_drone = _drone(_shots.found, Vector2(560, 250), RED, 1.6)
+	d.found_drone.alert = 1.0
+	d.found_iris = _model(_shots.found, "iris", Vector2(860, 610), 120.0, Color(RED, 0.65))
+	d.found_castro = _model(_shots.found, "castro", Vector2(690, 612), 120.0, Color(RED, 0.65))
+
+	s = _shot("hands")
+	var hb := GlowBackdrop.new()
+	hb.position = Vector2(-400, -120)
+	hb.size = Vector2(2100, 960)
+	hb.top_color = Color(0.02, 0.03, 0.05)
+	hb.bottom_color = Color(0.35, 0.15, 0.1)
+	hb.glow_color = Color(1.0, 0.45, 0.25, 0.45)
+	hb.glow_center = Vector2(0.5, 0.4)
+	hb.glow_radius = 520.0
+	s.add_child(hb)
+	var hands := HandCloseup.new()
+	hands.position = Vector2(640, 380)
+	s.add_child(hands)
+	d.hands = hands
+
+	# 13. The sprint at the glass.
+	s = _shot("sprint")
+	var sb := GlowBackdrop.new()
+	sb.position = Vector2(-400, -120)
+	sb.size = Vector2(3000, 960)
+	sb.top_color = Color(0.06, 0.02, 0.03)
+	sb.bottom_color = Color(0.5, 0.18, 0.1)
+	sb.glow_color = Color(1.0, 0.4, 0.2, 0.5)
+	sb.glow_center = Vector2(0.75, 0.55)
+	sb.glow_radius = 620.0
+	s.add_child(sb)
+	_ground(s, 600.0)
+	var glass := GlassPane.new()
+	glass.slow_motion = false
+	glass.position = Vector2(1180, 240)
+	glass.size = Vector2(14, 360)
+	s.add_child(glass)
+	d.sprint_castro = _model(s, "castro", Vector2(160, 600), 110.0, Color(1.0, 0.5, 0.28, 0.6), 3.0)
+
+	# Crowds get their people (each crowd is one render).
+	_fill_crowd(d.festival_crowd, 22, ["cheer", "cheer_b", "clap_stand", "fist_pump", "clap"], 0.0)
+	_fill_crowd(d.watchers, 22, ["cheer", "clap_stand", "fist_pump", "idle"], 0.0)
+	_fill_crowd(d.walkers, 12, ["walk"], 1.0)
+	_fill_crowd(d.runners, 14, ["sprint", "run_panic"], 2.0)
+
+
+## Populate a crowd. motion: 0 = in place, 1 = walking, 2 = fleeing.
+func _fill_crowd(c: SilhouetteCrowd, n: int, clips: Array, motion: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = n * 13 + int(c.px_per_unit)
+	for i in n:
+		var x := (float(i) + rng.randf_range(0.1, 0.9)) / float(n) * c.width_px
+		var face := 1 if rng.randf() < 0.5 else -1
+		# Mostly the lighter model: crowds must stay cheap on phones.
+		var who := "iris" if rng.randf() < 0.7 else "castro"
+		var clip: String = clips[rng.randi() % clips.size()]
+		var idx := c.add_member(who, x, clip, face, rng.randf_range(0.9, 1.1), rng.randf_range(0.92, 1.06))
+		if motion == 1.0:
+			c.set_velocity(idx, float(face) * rng.randf_range(55.0, 75.0) * c.px_per_unit / 86.0)
+		elif motion == 2.0:
+			# Flee away from the centre (the blast).
+			face = -1 if x < c.width_px * 0.5 else 1
+			c.set_facing(idx, face)
+			c.set_velocity(idx, float(face) * rng.randf_range(420.0, 560.0))
+			if clip == "sprint":
+				c.play(idx, "sprint", 1.25)
+
+
+# --------------------------------------------------------------------------
+# The film
+# --------------------------------------------------------------------------
+
+## 1. Halcyon, festival night.
+func _shot_festival() -> void:
+	_show("festival", "warm")
+	cam.position = Vector2(560, 380)
+	for i in 2:
+		_move(d.festival_drones[i], "position:x", 700.0 if i == 0 else 980.0, 9.0)
+	await ui.fade(0.0, 1.4)
+	_camera(Vector2(740, 370), 1.08, 8.0)
+	await ui.caption("HALCYON", "UNITY FESTIVAL NIGHT", 3.2, Color(1.0, 0.95, 0.85))
+	await ui.wait(2.6)
+
+
+## 2. Being watched.
+func _shot_watched() -> void:
+	_show("watched", "warm")
+	(_cities.warm as Node2D).modulate = Color(0.62, 0.75, 1.0)
+	cam.position = Vector2(600, 360)
+	cam.zoom = Vector2.ONE * 1.04
+	_camera(Vector2(700, 350), 1.1, 6.0)
+	_move(d.watch_drone, "position", Vector2(1120, 150), 6.0)
+	var w: SilhouetteCrowd = d.walkers
+	var br: ScanBrackets = d.brackets
+	var picks := [2, 5, 7, 9, 4]
+	for i in picks:
+		var m := HeadMarker.new()
+		m.crowd = w
+		m.index = i
+		_shots.watched.add_child(m)
+		br.targets.append(m)
+	await ui.wait(1.0)
+	for i in picks.size():
+		await ui.wait(0.55)
 		br.shown = i + 1
 		Audio.sfx(&"ui_click", null, -6.0)
 	await ui.wait(1.6)
 
 
-## 3. Close on a drone's eye: cyan... then red.
+## 3. Close on the drone's eye: cyan... then red.
 func _shot_eye() -> void:
-	var st := _new_stage()
-	_backdrop(st, Color(0.01, 0.015, 0.03), Color(0.05, 0.08, 0.14), Color(0.4, 0.8, 1.0, 0.35), Vector2(0.5, 0.5), 400.0)
-	var dv := DroneVisual.new()
-	dv.eye_color = CYAN
-	dv.beam_enabled = false
-	dv.scale = Vector2(9.5, 9.5)
-	dv.position = Vector2(640, 300)
-	st.add_child(dv)
-	_push(1.15, 3.2)
+	_show("eye")
+	_camera(Vector2(640, 330), 1.18, 3.4)
 	await ui.wait(1.3)
-	var tw := create_tween()
-	tw.tween_property(dv, "eye_color", RED, 0.12)
-	dv.alert = 1.0
+	create_tween().tween_property(d.eye, "eye_color", RED, 0.12)
+	d.eye.alert = 1.0
 	Audio.sfx(&"lock_on")
 	_shake(4.0, 0.2)
-	await ui.wait(1.9)
+	await ui.wait(1.8)
 
 
-## 4. The blast: the central tower erupts; fireworks die.
+## 4. The blast: the central spire erupts; the festival dies.
 func _shot_blast() -> void:
-	var st := _new_stage()
-	var back := _backdrop(st, Color(0.03, 0.05, 0.12), Color(0.7, 0.42, 0.26), Color(1.0, 0.7, 0.4, 0.5), Vector2(0.5, 0.9), 700.0)
-	var fw := Fireworks.new()
-	fw.area = Rect2(0, 40, 1300, 220)
-	fw.interval = 0.35
-	st.add_child(fw)
-	_skyline(st, 640.0, 120.0, 300.0, INK, 0.15, 12)
-	var tower := ColorRect.new()
-	tower.color = INK
-	tower.position = Vector2(585, 120)
-	tower.size = Vector2(120, 560)
-	st.add_child(tower)
-	var boom := Explosion.new()
-	boom.position = Vector2(645, 260)
-	boom.scale_factor = 1.6
-	st.add_child(boom)
-	await ui.wait(0.9)
-	boom.detonate()
-	fw.stop()
+	_show("blast", "warm")
+	cam.position = Vector2(640, 380)
+	_camera(Vector2(640, 360), 1.06, 3.6)
+	await ui.wait(1.0)
+	d.boom.detonate()
+	d.blast_fireworks.stop()
 	Audio.sfx(&"explosion")
 	Audio.set_intensity(0.6)
 	ui.flash(0.45)
 	_shake(18.0, 0.8)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(back, "modulate", Color(1.4, 0.7, 0.55), 1.8)
-	_push(1.12, 2.6)
-	await ui.wait(2.6)
+	_move(_cities.warm, "modulate", Color(1.5, 0.62, 0.48), 1.6)
+	var c: SilhouetteCrowd = d.watchers
+	for i in c.members.size():
+		c.play(i, "idle", 1.0, 0.3)
+	await ui.wait(2.4)
 
 
-## 5. Blackout: screens flip to BLACKOUT PROTOCOL, red beams, the crowd runs.
+## 5. BLACKOUT PROTOCOL: screens flip, red beams, the crowd runs.
 func _shot_panic() -> void:
-	var st := _new_stage()
-	_backdrop(st, Color(0.08, 0.01, 0.01), Color(0.95, 0.28, 0.12), Color(1.0, 0.35, 0.15, 0.7), Vector2(0.5, 0.7), 650.0, 4)
-	var screen := GiantScreen.new()
-	screen.position = Vector2(640, 250)
-	screen.size = Vector2(500, 230)
-	if ResourceLoader.exists(SCAN_IMAGE):
-		screen.image = load(SCAN_IMAGE)
-	st.add_child(screen)
-	var beams: Array[DroneVisual] = []
-	for p in [Vector2(260, 80), Vector2(1040, 70)]:
-		var dv := DroneVisual.new()
-		dv.eye_color = RED
-		dv.alert = 0.6
-		dv.beam_alpha = 0.22
-		dv.beam_length = 760.0
-		dv.beam_spread = 10.0
-		dv.auto_sweep = false
-		dv.scale = Vector2(1.5, 1.5)
-		dv.position = p
-		st.add_child(dv)
-		beams.append(dv)
-	var people := _crowd(st, 18, 628.0, -300.0, 1600.0, 1.35, RED, Color(1.0, 0.6, 0.4, 0.6))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 8
-	for a in people:
-		a.cycle("run", rng.randf_range(2.6, 3.4))
-		var dir := -1 if a.position.x < 640.0 else 1
-		a.face(dir)
-		create_tween().tween_property(a, "position:x", a.position.x + float(dir) * rng.randf_range(500, 800), 3.6)
+	_show("panic", "alarm")
+	cam.zoom = Vector2.ONE * 1.02
+	_camera(Vector2(640, 350), 1.1, 4.8)
 	Audio.set_intensity(1.0)
-	await ui.wait(0.5)
-	screen.switch_to_alarm()
+	await ui.wait(0.45)
+	d.panic_screen.switch_to_alarm()
 	Audio.sfx(&"lock_on", null, -4.0)
-	for i in beams.size():
+	for i in 2:
+		var dv: DroneVisual = d.panic_drones[i]
 		var tw := create_tween().set_loops(2)
-		tw.tween_property(beams[i], "beam_angle", 35.0 if i == 0 else -35.0, 0.9).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(beams[i], "beam_angle", -25.0 if i == 0 else 25.0, 0.9).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(dv, "beam_angle", 35.0 if i == 0 else -35.0, 0.9).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(dv, "beam_angle", -25.0 if i == 0 else 25.0, 0.9).set_trans(Tween.TRANS_SINE)
 	_shake(5.0, 0.4)
-	_push(1.08, 4.6)
-	await ui.wait(4.2)
+	await ui.wait(4.0)
 
 
-## 5b. SENTINEL takes the sky: a formation of red-eyed drones sweeps in
-## over the burning city, searchlights raking the streets.
+## 6. SENTINEL takes the sky.
 func _shot_swarm() -> void:
-	var st := _new_stage()
-	_backdrop(st, Color(0.05, 0.01, 0.02), Color(0.75, 0.2, 0.1), Color(1.0, 0.3, 0.15, 0.6), Vector2(0.5, 1.0), 760.0)
-	_skyline(st, 680.0, 160.0, 420.0, INK, 0.02, 57)
-	var swarm := Node2D.new()
-	swarm.position = Vector2(-700, 0)
-	st.add_child(swarm)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 21
-	for row in 3:
-		for col in 6:
-			var dv := DroneVisual.new()
-			dv.eye_color = RED
-			dv.alert = 1.0
-			dv.beam_alpha = 0.07 if (row + col) % 2 == 0 else 0.0
-			dv.beam_length = 600.0
-			dv.beam_angle = rng.randf_range(-20, 20)
-			var s := 0.55 + 0.25 * float(row)
-			dv.scale = Vector2(s, s)
-			dv.position = Vector2(float(col) * 170.0 + float(row) * 60.0 + rng.randf_range(-20, 20), 120.0 + float(row) * 80.0)
-			swarm.add_child(dv)
-	create_tween().tween_property(swarm, "position:x", 900.0, 4.0).set_trans(Tween.TRANS_SINE)
+	_show("swarm", "alarm")
+	_move(d.swarm, "position:x", 900.0, 4.2)
 	Audio.sfx(&"bolt_fire", null, -6.0)
-	_push(1.1, 4.0, Vector2(640, 340))
+	_camera(Vector2(640, 330), 1.1, 4.2)
 	await ui.wait(3.8)
 
 
-## 6. Castro on a rooftop, backlit by the fire. He turns, and runs.
+## 7. Castro on a rooftop, backlit by the fire. He turns, and runs.
 func _shot_castro() -> void:
-	var st := _new_stage()
-	_backdrop(st, Color(0.05, 0.02, 0.03), Color(0.9, 0.35, 0.16), Color(1.0, 0.45, 0.2, 0.75), Vector2(0.62, 0.95), 680.0)
-	var smoke := SkyBackdrop.new()
-	smoke.size = Vector2(1900, 720)
-	smoke.position = Vector2(-300, -60)
-	smoke.zenith_color = Color(0, 0, 0, 0)
-	smoke.mid_color = Color(0, 0, 0, 0)
-	smoke.horizon_color = Color(0, 0, 0, 0)
-	smoke.glow_color = Color(1, 0.4, 0.2, 0.0)
-	smoke.glow_center_x = 0.6
-	smoke.searchlight_count = 2
-	smoke.searchlight_color = Color(1.0, 0.3, 0.2, 0.08)
-	st.add_child(smoke)
-	_skyline(st, 650.0, 120.0, 340.0, INK.lightened(0.02), 0.04, 23)
-	var roof := ColorRect.new()
-	roof.color = INK
-	roof.position = Vector2(-300, 600)
-	roof.size = Vector2(1300, 300)
-	st.add_child(roof)
-	var rim := ColorRect.new()
-	rim.color = Color(1.0, 0.5, 0.25, 0.8)
-	rim.position = Vector2(-300, 598)
-	rim.size = Vector2(1300, 3)
-	st.add_child(rim)
-	var castro := _actor(st, Vector2(480, 600), 2.8, Color(1.0, 0.5, 0.25, 0.95), Color(1.0, 0.7, 0.5, 0.4))
-	castro.snap_pose("idle")
-	castro.rig.scarf_wind = 0.6
-	_push(1.12, 4.2, Vector2(560, 400))
-	ui.caption("CASTRO", "", 2.2, Color(1.0, 0.92, 0.85))
-	await ui.wait(2.2)
-	castro.pose("look_up", 6.0)
-	await ui.wait(0.9)
-	castro.face(1)
-	castro.cycle("run", 3.0)
+	_show("castro", "alarm")
+	var c: SilhouetteModel = d.castro
+	c.facing = -1
+	c.play("idle", 0.0)
+	cam.position = Vector2(520, 380)
+	_camera(Vector2(520, 430), 1.16, 5.0)
+	ui.caption("CASTRO", "", 2.4, Color(1.0, 0.92, 0.85))
+	await ui.wait(2.8)
+	c.facing = 1
+	c.play("sprint", 0.25, 1.1)
 	Audio.sfx(&"whoosh", null, -4.0)
-	create_tween().tween_property(castro, "position:x", 1500.0, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await ui.wait(1.0)
+	_move(c, "position:x", 1600.0, 1.2, Tween.TRANS_QUAD, Tween.EASE_IN)
+	await ui.wait(1.05)
 
 
-## 7. Tracking shot on his running legs; the city streaks past.
-func _shot_feet() -> void:
-	var st := _new_stage()
-	_backdrop(st, Color(0.06, 0.02, 0.03), Color(0.7, 0.25, 0.12), Color(1.0, 0.45, 0.2, 0.6), Vector2(0.5, 0.6), 600.0)
-	var streaks := Node2D.new()
-	st.add_child(streaks)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4
-	for i in 28:
-		var r := ColorRect.new()
-		r.color = Color(1.0, 0.75, 0.5, rng.randf_range(0.08, 0.3))
-		r.position = Vector2(rng.randf_range(0, 2800), rng.randf_range(60, 560))
-		r.size = Vector2(rng.randf_range(80, 260), 2)
-		streaks.add_child(r)
-	create_tween().tween_property(streaks, "position:x", -1500.0, 2.6)
-	var ledge := ColorRect.new()
-	ledge.color = INK
-	ledge.position = Vector2(-300, 560)
-	ledge.size = Vector2(1900, 200)
-	st.add_child(ledge)
-	var castro := _actor(st, Vector2(640, 560), 6.5, Color(1.0, 0.55, 0.3, 0.95), Color(1.0, 0.75, 0.6, 0.4))
-	castro.face(1)
-	castro.cycle("run", 3.0)
-	castro.rig.speed_lines = true
-	for i in 6:
-		Audio.sfx(StringName("step_%d" % (i % 3)), null, 4.0)
-		await ui.wait(0.38)
-
-
-## 7b. Wide: he leaps a rooftop gap against the burning skyline and lands
-## in a roll, still running. The parkour promise of the game.
+## 8. Wide: he leaps a rooftop gap and lands in a roll, still running.
 func _shot_gap() -> void:
-	var st := _new_stage()
-	_backdrop(st, Color(0.06, 0.02, 0.03), Color(0.95, 0.38, 0.16), Color(1.0, 0.5, 0.22, 0.8), Vector2(0.5, 0.95), 720.0)
-	_skyline(st, 640.0, 140.0, 380.0, Color(0.09, 0.04, 0.04), 0.03, 31)
-	for r in [Rect2(-400, 520, 900, 300), Rect2(760, 560, 900, 300)]:
-		var roof := ColorRect.new()
-		roof.color = INK
-		roof.position = r.position
-		roof.size = r.size
-		st.add_child(roof)
-		var rim := ColorRect.new()
-		rim.color = Color(1.0, 0.55, 0.3, 0.85)
-		rim.position = r.position - Vector2(0, 2)
-		rim.size = Vector2(r.size.x, 3)
-		st.add_child(rim)
-	var castro := _actor(st, Vector2(-80, 520), 1.9, Color(1.0, 0.55, 0.3, 0.95), Color(1.0, 0.75, 0.6, 0.4))
-	castro.face(1)
-	castro.cycle("run", 3.0)
-	_push(1.05, 3.6, Vector2(700, 380))
-	var run := create_tween()
-	run.tween_property(castro, "position:x", 470.0, 0.9)
-	await ui.wait(0.9)
-	castro.pose("leap", 30.0)
+	_show("gap", "alarm")
+	var c: SilhouetteModel = d.gap_castro
+	c.play("sprint", 0.0, 1.45)
+	cam.position = Vector2(420, 380)
+	_camera(Vector2(860, 380), 1.06, 3.6)
+	await _move(c, "position:x", 470.0, 0.85, Tween.TRANS_LINEAR).finished
+	# The leap: the body follows an arc; the clip gives the pose.
 	Audio.sfx(&"jump")
-	var arc := create_tween().set_parallel(true)
-	arc.tween_property(castro, "position:x", 840.0, 0.75)
+	c.segment("jump", 0.12, 0.6, 0.9, 0.05)
+	c.hips_anchor = Vector2(0, -0.95 * c.px_per_unit)
+	_move(c, "position:x", 850.0, 0.78, Tween.TRANS_LINEAR)
 	var up := create_tween()
-	up.tween_property(castro, "position:y", 400.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	up.tween_property(castro, "position:y", 560.0, 0.39).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await ui.wait(0.75)
+	up.tween_property(c, "position:y", 430.0, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	up.tween_property(c, "position:y", 580.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await ui.wait(0.78)
 	Audio.sfx(&"land_hard")
-	castro.pose("tuck", 30.0)
-	var roll := create_tween().set_parallel(true)
-	roll.tween_property(castro.rig, "rotation", TAU, 0.35)
-	roll.tween_property(castro, "position:x", 980.0, 0.35)
-	await ui.wait(0.35)
-	castro.rig.rotation = 0.0
-	castro.cycle("run", 3.0)
-	create_tween().tween_property(castro, "position:x", 1600.0, 1.0)
-	await ui.wait(1.0)
+	c.hips_anchor = Vector2(NAN, NAN)
+	c.segment("roll", 0.34, 1.05, 1.9, 0.05)
+	await _move(c, "position:x", 1010.0, 0.38, Tween.TRANS_LINEAR).finished
+	c.play("sprint", 0.12, 1.45)
+	_move(c, "position:x", 1700.0, 1.1, Tween.TRANS_LINEAR)
+	await ui.wait(0.95)
 
 
-## 7c. Meanwhile: Iris alone in the server room, hurt, clutching the device.
-## A red light passes outside the glass; she pulls the device in.
+## 9. Meanwhile: Iris alone in the server room, hurt, clutching the device.
 func _shot_iris() -> void:
-	var st := _new_stage()
-	var room := PerspectiveRoom.new()
-	room.position = Vector2(-80, -40)
-	room.size = Vector2(1440, 800)
-	room.back = Rect2(470, 180, 500, 330)
-	st.add_child(room)
-	var iris := _actor(st, Vector2(700, 600), 3.2, Color(1.0, 0.5, 0.25, 0.9), CYAN, false)
-	iris.rig.coat_color = Color(0.07, 0.07, 0.09)
-	iris.rig.show_hood = false
-	iris.rig.show_device = true
-	iris.face(-1)
-	iris.snap_pose("slumped")
-	cam.zoom = Vector2(1.25, 1.25)
-	cam.position = Vector2(640, 420)
-	_push(1.35, 3.4)
+	_show("iris")
+	var room: PerspectiveRoom = d.iris_room
+	var iris: SilhouetteModel = d.iris_alone
+	iris.facing = -1
+	iris.play("injured_hurt", 0.0)
+	cam.position = Vector2(660, 430)
+	cam.zoom = Vector2.ONE * 1.2
+	_camera(Vector2(690, 420), 1.32, 4.0)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(room, "alarm", 0.6, 0.6)
-	tw.tween_property(room, "sweep", 1.0, 2.6)
-	await ui.wait(1.2)
-	iris.pose("reach", 3.0)
-	await ui.wait(0.8)
-	iris.pose("slumped", 4.0)
-	create_tween().tween_property(room, "alarm", 0.0, 0.8)
-	await ui.wait(1.2)
+	tw.tween_property(room, "sweep", 1.0, 2.8)
+	await ui.wait(2.4)
+	_move(room, "alarm", 0.0, 0.8)
+	await ui.wait(1.3)
 
 
-## 8. The server room: Iris slumped by the window; Castro runs in and kneels.
+## 10. Castro runs in and kneels by her.
 func _shot_room() -> void:
-	var st := _new_stage()
-	var room := PerspectiveRoom.new()
-	room.position = Vector2(-80, -40)
-	room.size = Vector2(1440, 800)
-	room.back = Rect2(470, 180, 500, 330)
-	st.add_child(room)
-	var iris := _actor(st, Vector2(880, 600), 1.9, Color(1.0, 0.5, 0.25, 0.9), CYAN, false)
-	iris.rig.coat_color = Color(0.07, 0.07, 0.09)
-	iris.rig.show_hood = false
-	iris.face(-1)
-	iris.snap_pose("slumped")
-	var castro := _actor(st, Vector2(-120, 640), 3.4, Color(1.0, 0.5, 0.25, 0.9), CYAN)
-	castro.face(1)
-	_push(1.06, 4.4)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(castro, "position", Vector2(700, 620), 1.6).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(castro, "rig_scale", 2.2, 1.6)
-	castro.cycle("run", 2.6)
-	await ui.wait(1.6)
-	castro._apply_scale()
-	castro.pose("kneel", 9.0)
-	await ui.wait(2.2)
+	_show("room")
+	var iris: SilhouetteModel = d.room_iris
+	var c: SilhouetteModel = d.room_castro
+	iris.facing = -1
+	iris.segment("gather", 1.4, 2.2, 1.0, 0.0)
+	c.facing = 1
+	c.play("sprint", 0.0, 1.2)
+	_camera(Vector2(660, 370), 1.06, 4.4)
+	await _move(c, "position:x", 620.0, 1.3, Tween.TRANS_QUAD, Tween.EASE_OUT).finished
+	c.segment("kneel", 0.9, 2.3, 1.5, 0.15)
+	await ui.wait(2.3)
 
 
-## 9. Extreme close-up: the device passes from her hand to his.
+## 11. Extreme close-up: the device passes from her hand to his.
 func _shot_hands() -> void:
-	var st := _new_stage()
-	_backdrop(st, Color(0.02, 0.03, 0.05), Color(0.35, 0.15, 0.1), Color(1.0, 0.45, 0.25, 0.45), Vector2(0.5, 0.4), 520.0)
-	var hands := HandCloseup.new()
-	hands.position = Vector2(640, 380)
-	st.add_child(hands)
-	_push(1.08, 4.4)
+	_show("hands")
+	_camera(Vector2(640, 360), 1.08, 4.4)
 	ui.subtitle("IRIS:  It wasn't an attack. They planned it.", 2.6)
-	var tw := create_tween()
-	tw.tween_property(hands, "progress", 1.0, 2.0).set_trans(Tween.TRANS_SINE)
+	_move(d.hands, "progress", 1.0, 2.0)
 	await ui.wait(2.1)
 	Audio.sfx(&"device_beep")
 	var s := create_tween()
-	s.tween_property(hands, "surge", 1.0, 0.2)
-	s.tween_property(hands, "surge", 0.3, 0.8)
+	s.tween_property(d.hands, "surge", 1.0, 0.2)
+	s.tween_property(d.hands, "surge", 0.3, 0.8)
 	await ui.wait(1.6)
 
 
-## 10. Found: a red searchlight floods through the window.
+## 12. Found: a red searchlight floods the room. He stands.
 func _shot_found() -> void:
-	var st := _new_stage()
-	var room := PerspectiveRoom.new()
-	room.position = Vector2(-80, -40)
-	room.size = Vector2(1440, 800)
-	room.back = Rect2(470, 180, 500, 330)
-	st.add_child(room)
-	var dv := DroneVisual.new()
-	dv.eye_color = RED
-	dv.alert = 1.0
-	dv.beam_enabled = false
-	dv.scale = Vector2(1.6, 1.6)
-	dv.position = Vector2(560, 260)
-	st.add_child(dv)
-	var iris := _actor(st, Vector2(880, 600), 1.9, RED, CYAN, false)
-	iris.rig.coat_color = Color(0.07, 0.07, 0.09)
-	iris.rig.show_hood = false
-	iris.face(-1)
-	iris.snap_pose("reach")
-	var castro := _actor(st, Vector2(700, 620), 2.2, RED, CYAN)
-	castro.rig.show_device = true
-	castro.face(1)
-	castro.snap_pose("kneel")
+	_show("found")
+	var room: PerspectiveRoom = d.found_room
+	var iris: SilhouetteModel = d.found_iris
+	var c: SilhouetteModel = d.found_castro
+	iris.facing = -1
+	iris.segment("gather", 2.0, 2.2, 1.0, 0.0)
+	c.facing = 1
+	c.segment("kneel", 2.3, 2.35, 1.0, 0.0)
 	Audio.sfx(&"lock_on")
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(room, "alarm", 1.0, 0.4)
-	tw.tween_property(room, "sweep", 1.0, 3.2)
-	tw.tween_property(dv, "position", Vector2(860, 280), 3.2)
-	_push(1.12, 3.4, Vector2(700, 380))
+	tw.tween_property(room, "sweep", 1.0, 3.4)
+	tw.tween_property(d.found_drone, "position", Vector2(860, 280), 3.4)
+	_camera(Vector2(700, 380), 1.12, 3.6)
 	ui.subtitle("IRIS:  Evidence, and the key. Don't let them scan you.  Run.", 2.8)
-	await ui.wait(1.4)
-	castro.pose("look_up", 10.0)
-	await ui.wait(2.2)
+	await ui.wait(1.5)
+	c.segment("stand_up", 0.3, 1.9, 1.5, 0.15)
+	await ui.wait(1.9)
 
 
-## 11. He turns and sprints at the glass; close on the foot strike; white.
+## 13. He sprints at the glass; close on the foot strike; white.
 func _shot_sprint() -> void:
-	var st := _new_stage()
-	_backdrop(st, Color(0.06, 0.02, 0.03), Color(0.5, 0.18, 0.1), Color(1.0, 0.4, 0.2, 0.5), Vector2(0.9, 0.55), 520.0)
-	var floor_rect := ColorRect.new()
-	floor_rect.color = INK
-	floor_rect.position = Vector2(-400, 600)
-	floor_rect.size = Vector2(2600, 300)
-	st.add_child(floor_rect)
-	var glass := GlassPane.new()
-	glass.slow_motion = false
-	glass.position = Vector2(1180, 240)
-	glass.size = Vector2(14, 360)
-	st.add_child(glass)
-	var castro := _actor(st, Vector2(200, 600), 2.6, Color(1.0, 0.5, 0.25, 0.95), CYAN)
-	castro.rig.show_device = true
-	castro.face(1)
-	castro.cycle("run", 3.2)
+	_show("sprint")
+	var c: SilhouetteModel = d.sprint_castro
+	c.facing = 1
+	c.play("sprint", 0.0, 1.35)
+	cam.position = Vector2(560, 400)
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(castro, "position:x", 1000.0, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(cam, "position", Vector2(900, 380), 1.5)
-	tw.tween_property(cam, "zoom", Vector2(1.2, 1.2), 1.5)
+	tw.tween_property(c, "position:x", 1000.0, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(cam, "position", Vector2(900, 400), 1.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(cam, "zoom", Vector2(1.2, 1.2), 1.5).set_trans(Tween.TRANS_SINE)
 	await ui.wait(1.5)
 	# Extreme close: the last foot strike.
-	cam.position = Vector2(castro.position.x + 20, 560)
-	cam.zoom = Vector2(4.0, 4.0)
+	cam.position = Vector2(c.position.x + 20, 560)
+	cam.zoom = Vector2(3.6, 3.6)
 	Audio.sfx(&"land_hard", null, 2.0)
 	_shake(10.0, 0.25)
 	await ui.wait(0.35)

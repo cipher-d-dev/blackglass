@@ -38,6 +38,13 @@ var _hips: int = -1
 var _mat: ShaderMaterial
 var _cam: Camera3D
 
+## Segment playback: freeze when the clip reaches this time (-1 = off).
+var _hold_at: float = -1.0
+## When set, the drawn body is shifted so the hips sit at this local point
+## (airborne arcs, flips). NAN x = off.
+var hips_anchor: Vector2 = Vector2(NAN, NAN)
+var _anchor_off: Vector2 = Vector2.ZERO
+
 static var _lib: AnimationLibrary
 static var _shader: Shader
 
@@ -117,10 +124,44 @@ func set_resolution(scale_factor: float) -> void:
 		_layout()
 
 
+func _process(delta: float) -> void:
+	# Hidden models (prebuilt film shots, etc.) don't render.
+	if _vp != null:
+		var want := SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
+		if _vp.render_target_update_mode != want:
+			_vp.render_target_update_mode = want
+			if anim != null:
+				anim.active = want == SubViewport.UPDATE_ALWAYS
+	if anim != null and _hold_at >= 0.0 and anim.current_animation_position >= _hold_at:
+		anim.seek(_hold_at, true)
+		anim.speed_scale = 0.0
+	if not is_nan(hips_anchor.x):
+		var h := hips_2d()
+		_anchor_off = _anchor_off.lerp(hips_anchor - h, 1.0 - exp(-18.0 * delta))
+		set_body_offset(_anchor_off)
+	elif _anchor_off != Vector2.ZERO:
+		_anchor_off = _anchor_off.lerp(Vector2.ZERO, 1.0 - exp(-14.0 * delta))
+		if _anchor_off.length() < 0.2:
+			_anchor_off = Vector2.ZERO
+		set_body_offset(_anchor_off)
+
+
+## Play part of a clip: from `start` to `end` seconds, then hold that frame.
+func segment(clip: String, start: float, end: float, speed: float = 1.0, blend: float = 0.1) -> void:
+	if anim == null or not anim.has_animation(clip):
+		return
+	current = clip
+	anim.play(clip, blend)
+	anim.seek(start, true)
+	anim.speed_scale = speed
+	_hold_at = end
+
+
 ## Blend to a clip. `speed` scales playback; restart=true replays a one-shot.
 func play(clip: String, blend: float = 0.15, speed: float = 1.0, restart: bool = false) -> void:
 	if anim == null or not anim.has_animation(clip):
 		return
+	_hold_at = -1.0
 	anim.speed_scale = speed
 	if clip == current and not restart:
 		return

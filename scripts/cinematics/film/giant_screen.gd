@@ -36,7 +36,39 @@ func _draw() -> void:
 		draw_string(FONT, Vector2(-tw * 0.5, fs * 0.35), alarm_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.85, 0.8))
 	elif image != null:
 		draw_texture_rect(image, r, false, Color(tint, 1.0))
+	else:
+		_draw_scan(r)
 	var y := r.position.y
 	while y < r.end.y:
 		draw_rect(Rect2(r.position.x, y, r.size.x, 1.5), Color(0, 0, 0, 0.22))
 		y += 4.0
+
+
+## Drawn SENTINEL citizen scan: a wall of face silhouettes, one locked on.
+func _draw_scan(r: Rect2) -> void:
+	draw_rect(r, Color(0.03, 0.09, 0.15))
+	var head_c := Color(tint, 0.55)
+	var cols := 7
+	var rows := 3
+	var top := r.position.y + size.y * 0.16
+	var cw := r.size.x / float(cols)
+	var ch := (r.end.y - top) / float(rows)
+	var lock := int(_time * 1.6) % (cols * rows)
+	for j in rows:
+		for i in cols:
+			var cell := Rect2(r.position.x + i * cw, top + j * ch, cw, ch).grow(-5.0)
+			draw_rect(cell, Color(tint, 0.06))
+			var c := cell.get_center() + Vector2(0, ch * 0.08)
+			var hr := ch * 0.17
+			draw_circle(c - Vector2(0, hr * 0.9), hr, head_c)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-hr * 2.0, ch * 0.42), c + Vector2(-hr * 1.4, hr * 0.5),
+				c + Vector2(hr * 1.4, hr * 0.5), c + Vector2(hr * 2.0, ch * 0.42)]), head_c)
+			if j * cols + i == lock:
+				var b := Color(1.0, 0.85, 0.3)
+				draw_rect(cell, Color(b, 0.12))
+				draw_rect(cell, b, false, 2.0)
+	# Header and a sweeping scan line.
+	var fs := int(size.y * 0.075)
+	draw_string(FONT, r.position + Vector2(14, fs + 8), "SENTINEL  //  CITIZEN SCAN", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(tint, 0.9))
+	var sy := top + fposmod(_time * 90.0, r.end.y - top)
+	draw_rect(Rect2(r.position.x, sy, r.size.x, 3.0), Color(tint, 0.35))

@@ -19,12 +19,18 @@ var cycle_mode: String = "run"
 var cycle_rate: float = 2.6
 
 
+func _init() -> void:
+	# Build the rig immediately so callers can style it before _ready runs
+	# (a stage that isn't in the tree yet delays _ready).
+	rig = RunnerRig.new()
+	rig.name = "Rig"
+	add_child(rig)
+
+
 func _ready() -> void:
-	rig = get_node_or_null(^"Rig") as RunnerRig
-	if rig == null:
-		rig = RunnerRig.new()
-		rig.name = "Rig"
-		add_child(rig)
+	var existing := get_node_or_null(^"Rig") as RunnerRig
+	if existing != null:
+		rig = existing
 	rig.animate = true
 	rig.scarf_wind = 0.2
 	_apply_scale()
