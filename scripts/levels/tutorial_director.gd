@@ -128,9 +128,13 @@ func _begin() -> void:
 	active = true
 	if _blimp != null:
 		_blimp.set(&"visible", false)
-	_card_t = 0.0
 	_view.visible = true
-	Audio.sfx(&"device_beep")
+	# The welcome card waits for the level's "ESCAPE THE DISTRICT" title to
+	# clear (unless a first prompt comes up before that).
+	await get_tree().create_timer(1.9).timeout
+	if active and _phase == 0 and _praise_t < 0.0:
+		_card_t = 0.0
+		Audio.sfx(&"device_beep")
 
 
 ## Time is slowing toward a prompt, or a prompt is about to start.
