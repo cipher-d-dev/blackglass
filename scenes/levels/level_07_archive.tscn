@@ -862,7 +862,7 @@ phase = 0.0
 script = ExtResource("archivefx")
 
 [node name="Blast0" type="Node2D" parent="Dressing"]
-position = Vector2(5900.0, -1250.0)
+position = Vector2(5900.0, -860.0)
 z_index = -1
 script = ExtResource("frozenblast")
 radius = 520.0

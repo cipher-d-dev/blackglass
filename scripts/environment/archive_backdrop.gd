@@ -98,27 +98,38 @@ func _draw_void(n: Node2D) -> void:
 
 func _draw_eye(n: Node2D) -> void:
 	for k in 2:
-		var c := Vector2(size.x * 0.7 + k * SPAN, size.y * 0.42)
-		for i in 7:
-			var r := 60.0 + i * 38.0 + i * i * 4.0
-			n.draw_arc(c, r, 0, TAU, 96, Color(ink, 0.05 + 0.015 * (6 - i)), 1.0 + (1.0 if i == 1 else 0.0), true)
-		# Tick marks on the outer ring, like a lens bezel.
-		for t in 72:
-			var a := TAU * t / 72.0
-			var r0 := 300.0
-			var r1 := r0 + (12.0 if t % 6 == 0 else 5.0)
-			n.draw_line(c + Vector2.from_angle(a) * r0, c + Vector2.from_angle(a) * r1, Color(ink, 0.12), 1.0)
-		n.draw_circle(c, 52.0, Color(ink, 0.08))
-		n.draw_circle(c, 36.0, Color(1, 1, 1, 1))
-		n.draw_arc(c, 36.0, 0, TAU, 64, Color(ink, 0.35), 1.5, true)
-		n.draw_circle(c, 12.0, Color(1, 1, 1, 1))
+		var c := Vector2(size.x * 0.7 + k * SPAN, size.y * 0.4)
+		for i in 5:
+			var r := 150.0 + i * 46.0 + i * i * 6.0
+			n.draw_arc(c, r, 0, TAU, 128, Color(ink, 0.05 + 0.012 * (4 - i)), 1.0, true)
+		# Bezel ticks.
+		for t in 120:
+			var a := TAU * t / 120.0
+			var r0 := 140.0
+			var r1 := r0 + (14.0 if t % 10 == 0 else 6.0)
+			n.draw_line(c + Vector2.from_angle(a) * r0, c + Vector2.from_angle(a) * r1, Color(ink, 0.2), 1.0)
+		# Iris: radial fibres from the pupil out, like a lens iris / a human eye.
+		n.draw_circle(c, 120.0, Color(ink, 0.06))
+		for t in 160:
+			var a := TAU * t / 160.0 + sin(t * 1.7) * 0.02
+			var r0 := 40.0
+			var r1 := 112.0 - absf(sin(t * 2.3)) * 18.0
+			n.draw_line(c + Vector2.from_angle(a) * r0, c + Vector2.from_angle(a) * r1, Color(ink, 0.08 + 0.06 * absf(sin(t * 0.9))), 1.0)
+		n.draw_arc(c, 118.0, 0, TAU, 96, Color(ink, 0.3), 2.0, true)
+		# Aperture blades around a white pupil: the core is white, not red.
+		for b in 8:
+			var a0 := TAU * b / 8.0
+			n.draw_line(c + Vector2.from_angle(a0) * 40.0, c + Vector2.from_angle(a0 + 0.9) * 28.0, Color(ink, 0.35), 1.5)
+		n.draw_circle(c, 32.0, Color(1, 1, 1, 1))
+		n.draw_arc(c, 32.0, 0, TAU, 64, Color(ink, 0.45), 2.0, true)
+		n.draw_circle(c, 6.0, Color(ink, 0.15))
 
 
 func _draw_hanging(n: Node2D, alpha: float, sd: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value * 31 + sd
 	var x := 0.0
-	var col := Color(ink, 0.22 * alpha)
+	var col := Color(ink, 0.42 * alpha)
 	while x < SPAN:
 		var bw := rng.randf_range(50, 150) * (0.6 + alpha * 0.6)
 		var bh := rng.randf_range(60, 210) * (0.5 + alpha * 0.7)
@@ -146,41 +157,78 @@ func _draw_hanging(n: Node2D, alpha: float, sd: int) -> void:
 func _draw_scanned(n: Node2D, alpha: float, sd: int, base_k: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value * 17 + sd
-	var base := size.y * base_k + 60.0
-	var col := Color(ink, 0.32 * alpha)
-	var faint := Color(ink, 0.12 * alpha)
+	var base := size.y * base_k + 80.0
+	# Aerial perspective: nearer = darker and more detailed.
+	var tone := lerpf(0.9, 0.66, alpha)
+	var face := Color(tone, tone, tone + 0.012)
+	var detail := Color(ink, 0.1 + alpha * 0.22)
+	var void_c := Color(0.93, 0.925, 0.915)
 	var x := rng.randf_range(0, 120)
 	while x < SPAN:
-		var bw := rng.randf_range(80, 210) * (0.5 + alpha * 0.8)
-		var bh := rng.randf_range(160, 460) * (0.4 + alpha * 0.9)
+		var bw := rng.randf_range(90, 230) * (0.55 + alpha * 0.7)
+		var bh := rng.randf_range(200, 520) * (0.45 + alpha * 0.8)
 		if x + bw > SPAN - 20.0:
 			break
-		var done := rng.randf_range(0.35, 0.85)  # How much of it is scanned in.
+		var done := rng.randf_range(0.45, 0.9)  # How much of it is scanned in.
 		var solid_top := base - bh * done
-		# Face, as a column of slices with missing chunks.
-		var y := base
-		while y > solid_top:
+		var top := base - bh
+		# The scanned part: a real facade.
+		n.draw_rect(Rect2(x, solid_top, bw, base - solid_top), face)
+		var fl := 16.0 + alpha * 8.0
+		var fy := solid_top + fl
+		var cols := int(bw / (12.0 + alpha * 6.0))
+		var kind := rng.randi_range(0, 2)
+		while fy < base:
+			n.draw_line(Vector2(x, fy), Vector2(x + bw, fy), Color(detail, detail.a * 0.6), 1.0)
+			for c in cols:
+				var wx := x + 4.0 + c * (bw - 8.0) / cols
+				var ww := (bw - 8.0) / cols - 4.0
+				if kind == 0 and rng.randf() < 0.85:
+					n.draw_rect(Rect2(wx, fy - fl + 4.0, ww, fl * 0.5), Color(detail, detail.a * 0.8))
+				elif kind == 1 and c % 2 == 0:
+					n.draw_rect(Rect2(wx, fy - fl + 2.0, ww * 0.6, fl - 4.0), Color(detail, detail.a * 0.6))
+			fy += fl
+		if kind == 2:
+			# Curtain wall: long vertical mullions instead of windows.
+			var mx := x + 6.0
+			while mx < x + bw:
+				n.draw_line(Vector2(mx, solid_top), Vector2(mx, base), Color(detail, detail.a * 0.7), 1.0)
+				mx += 9.0
+		# Edges, and a roof lip where the scan has finished.
+		n.draw_line(Vector2(x, solid_top), Vector2(x, base), Color(ink, 0.15 + alpha * 0.2), 1.0)
+		n.draw_line(Vector2(x + bw, solid_top), Vector2(x + bw, base), Color(ink, 0.15 + alpha * 0.2), 1.0)
+		# The scan front: slices stepping up out of the solid part.
+		var sy := solid_top
+		var row := 0
+		while sy > solid_top - 60.0 and sy > top:
 			var a := x
 			while a < x + bw:
-				var run := rng.randf_range(12, bw * 0.6)
+				var run := rng.randf_range(10, bw * 0.5)
 				var e := minf(a + run, x + bw)
-				if rng.randf() > 0.12:
-					n.draw_line(Vector2(a, y), Vector2(e, y), col, 1.0)
-				a = e + (rng.randf_range(4, 18) if rng.randf() < 0.25 else 0.0)
-			y -= 5.0
-		n.draw_line(Vector2(x, base), Vector2(x, solid_top), col, 1.0)
-		n.draw_line(Vector2(x + bw, base), Vector2(x + bw, solid_top), col, 1.0)
-		# The unscanned top: a wireframe outline and a cloud of points.
-		var top := base - bh
-		n.draw_polyline(PackedVector2Array([Vector2(x, solid_top), Vector2(x, top), Vector2(x + bw, top), Vector2(x + bw, solid_top)]), faint, 1.0)
-		for i in int(bw * (solid_top - top) / 260.0):
-			var py := lerpf(solid_top, top, pow(rng.randf(), 1.6))
-			n.draw_rect(Rect2(x + rng.randf() * bw, py, 2, 2), col)
-		# A floor-line index, like a survey tag.
-		if rng.randf() < 0.4:
-			n.draw_line(Vector2(x + bw + 4, top), Vector2(x + bw + 22, top - 10), faint, 1.0)
-			n.draw_rect(Rect2(x + bw + 22, top - 14, 26, 6), faint)
-		x += bw + rng.randf_range(20, 140) * (1.2 - alpha * 0.5)
+				if rng.randf() > 0.25 + row * 0.07:
+					n.draw_line(Vector2(a, sy), Vector2(e, sy), face.darkened(0.08), 2.0)
+				a = e + rng.randf_range(2, 14)
+			sy -= 5.0
+			row += 1
+		# The unscanned rest: wireframe and a cloud of points.
+		n.draw_polyline(PackedVector2Array([Vector2(x, solid_top), Vector2(x, top), Vector2(x + bw, top), Vector2(x + bw, solid_top)]),
+			Color(ink, 0.1 + alpha * 0.12), 1.0)
+		for i in int(bw * (solid_top - top) / 220.0):
+			var py := lerpf(solid_top - 50.0, top, pow(rng.randf(), 1.4))
+			n.draw_rect(Rect2(x + rng.randf() * bw, py, 2, 2), Color(ink, 0.2 + alpha * 0.25))
+		# Missing tiles in the facade.
+		for i in rng.randi_range(0, 3):
+			var cw := rng.randf_range(14, 40) * (0.6 + alpha)
+			var ch := rng.randf_range(14, 50) * (0.6 + alpha)
+			var cx := x + rng.randf_range(0, bw - cw)
+			var cy := rng.randf_range(solid_top + 10.0, base - ch)
+			n.draw_rect(Rect2(cx, cy, cw, ch), void_c)
+			n.draw_rect(Rect2(cx, cy, cw, ch), Color(ink, 0.12), false, 1.0)
+		# Survey tag.
+		if rng.randf() < 0.35:
+			n.draw_line(Vector2(x + bw + 4, top), Vector2(x + bw + 22, top - 10), Color(ink, 0.25), 1.0)
+			n.draw_rect(Rect2(x + bw + 22, top - 14, 30, 7), Color(ink, 0.2))
+		x += bw + rng.randf_range(10, 110) * (1.2 - alpha * 0.6)
 
 
 func _draw_fx() -> void:

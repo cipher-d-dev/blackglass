@@ -75,7 +75,7 @@ cfg = dict(
         dict(pos=(24800, -440), height=420, gap=54),
     ],
     system_texts=[dict(pos=(9700, -760), text="COURIER: PROCEED.", range=520)],
-    frozen_blasts=[dict(pos=(5900, -1250), radius=520)],
+    frozen_blasts=[dict(pos=(5900, -860), radius=520)],
     crowds=[dict(pos=(-520, 0), count=10), dict(pos=(16050, -300), count=16, iris=10), dict(pos=(23600, -440), count=12)],
     glides=[dict(pos=(right + 10, top), size=(300, 700), card=(-160, -150), land_x=7700),
             dict(pos=(right2 + 10, top2), size=(300, 700), card=(-160, -150), land_x=15800, mode="parachute")],

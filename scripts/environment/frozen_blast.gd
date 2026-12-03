@@ -46,7 +46,7 @@ func _draw() -> void:
 		var tip := o + Vector2.from_angle(a) * len
 		var l := o + Vector2.from_angle(a - wid) * len * 0.45
 		var r := o + Vector2.from_angle(a + wid) * len * 0.5
-		var shade := rng.randf_range(0.55, 0.82)
+		var shade := rng.randf_range(0.42, 0.7)
 		draw_colored_polygon(PackedVector2Array([o, l, tip, r]), Color(shade, shade * 0.99, shade * 0.97, 0.9))
 		draw_polyline(PackedVector2Array([l, tip, r]), Color(ink, 0.5), 1.0)
 		draw_line(o, o.lerp(tip, 0.4), Color(red, 0.45), 1.5)
