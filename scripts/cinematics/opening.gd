@@ -22,6 +22,8 @@ static var played_this_launch: bool = false
 const RED := Color(1.0, 0.28, 0.16)
 const CYAN := Color(0.45, 0.92, 1.0)
 const GOLD := Color(1.0, 0.8, 0.5)
+## Dialogue name plates: Castro in his rim-light cyan, Iris in amber.
+const CASTRO_CYAN := Color(0.5, 0.9, 1.0)
 const INK := Color(0.016, 0.018, 0.028)
 
 ## Palettes for the painted city.
@@ -696,8 +698,9 @@ func _shot_swarm() -> void:
 
 
 ## 7. Meanwhile, deep in the city's server hall: Iris finishes pulling the
-## BLACKGLASS files onto a device. The alarm finds her; she sends a
-## distress ping and staggers away from the terminal.
+## BLACKGLASS files onto a device. The alarm finds her; she sends an SOS
+## out on every courier channel (she needs someone to carry it out) and
+## staggers away from the terminal.
 func _shot_iris() -> void:
 	_show("iris")
 	var room: PerspectiveRoom = d.iris_room
@@ -724,12 +727,12 @@ func _shot_iris() -> void:
 	await ui.wait(0.8)
 	dev.ping = 0.0
 	Audio.sfx(&"device_beep", null, 2.0)
-	ui.subtitle("BLACKGLASS  ·  DISTRESS PING SENT", 2.4, CYAN)
+	ui.dialogue("", "SOS SENT TO ALL COURIER CHANNELS", 1.0)
 	await ui.wait(2.4)
 
 
-## 8. Castro on a rooftop, backlit by the fire. His wrist lights up with
-## her ping. He turns, and runs.
+## 8. Castro on a rooftop, backlit by the fire. His courier wrist unit
+## lights up with her SOS. Every courier heard it; he is the one who goes.
 func _shot_castro() -> void:
 	_show("castro", "alarm")
 	var c: SilhouetteModel = d.castro
@@ -744,9 +747,10 @@ func _shot_castro() -> void:
 	Audio.sfx(&"device_beep")
 	wrist.ping = 0.0
 	_move(wrist, "strength", 1.0, 0.2)
-	ui.subtitle("SIGNAL  ·  I. VALE  ·  SERVER HALL 7", 1.6, CYAN)
+	ui.dialogue("", "COURIER SOS: IRIS VALE, SERVER HALL 7", 0.4)
 	await ui.wait(1.5)
 	c.facing = 1
+	ui.dialogue("CASTRO", "Server Hall 7... Hold on.", 0.8, CASTRO_CYAN)
 	c.play("sprint", 0.25, 1.1)
 	Audio.sfx(&"whoosh", null, -4.0)
 	_move(c, "position:x", 1500.0, 1.3, Tween.TRANS_QUAD, Tween.EASE_IN)
@@ -793,7 +797,9 @@ func _shot_room() -> void:
 	_camera(Vector2(660, 370), 1.06, 4.4)
 	await _move(c, "position:x", 600.0, 1.3, Tween.TRANS_QUAD, Tween.EASE_OUT).finished
 	c.segment("kneel", 0.9, 2.3, 1.5, 0.15)
-	await ui.wait(2.1)
+	await ui.wait(0.3)
+	await ui.dialogue("IRIS", "You came. No one else answered.", 0.5)
+	await ui.dialogue("CASTRO", "I'm here. Can you stand?", 0.4, CASTRO_CYAN)
 
 
 ## 11. Close two-shot: the device passes from her hand to his.
@@ -809,9 +815,12 @@ func _shot_hands() -> void:
 	cam.position = Vector2(660, 470)
 	cam.zoom = Vector2.ONE * 1.15
 	_camera(Vector2(660, 480), 1.3, 4.6)
-	ui.subtitle("IRIS:  It wasn't an attack. They planned it.", 2.6)
-	await ui.wait(1.0)
+	await ui.dialogue("IRIS", "It wasn't an attack. They planned it.", 0.7)
+	# Cut off: she talks over him before his line can fade.
+	ui.dialogue("CASTRO", "Planned it? Who—", 1.0, CASTRO_CYAN)
+	await ui.wait(0.75)
 	_move(d.hand_device, "travel", 1.0, 1.8)
+	ui.dialogue("IRIS", "The proof is all on there. And the key.", 1.0)
 	await ui.wait(1.9)
 	Audio.sfx(&"device_beep")
 	var s := create_tween()
@@ -836,8 +845,7 @@ func _shot_found() -> void:
 	tw.tween_property(room, "sweep", 1.0, 3.4)
 	tw.tween_property(d.found_drone, "position", Vector2(860, 280), 3.4)
 	_camera(Vector2(700, 380), 1.12, 3.6)
-	ui.subtitle("IRIS:  Evidence, and the key. Don't let them scan you.  Run.", 2.8)
-	await ui.wait(1.5)
+	await ui.dialogue("IRIS", "Don't let them scan you. Run!", 0.5)
 	c.segment("stand_up", 0.3, 1.9, 1.5, 0.15)
 	await ui.wait(1.9)
 

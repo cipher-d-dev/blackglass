@@ -4,7 +4,7 @@ An original 2D cinematic parkour action-adventure for Android, built for the **M
 
 Halcyon, Unity Festival night. The city's autonomous defense network, SENTINEL, turns its drones on the crowd, the central spire is bombed, and every screen switches to **BLACKOUT PROTOCOL**: districts sealed, anyone without clearance treated as hostile. The official story calls it an attack.
 
-In Server Hall 7, engineer **Iris Vale**, badly hurt, has pulled the files on **PROJECT BLACKGLASS** onto a device and sent out a distress ping. **Castro**, a young rooftop courier, answers it. She presses the device into his hand: *"It wasn't an attack. They planned it."* It holds the evidence and an authentication key. Then SENTINEL finds the room: *"Don't let them scan you. Run."*
+In Server Hall 7, engineer **Iris Vale**, badly hurt, has pulled the files on **PROJECT BLACKGLASS** onto a device. She needs someone to carry it out of a sealed city, so she sends an SOS across every courier channel in Halcyon. Every courier hears it. Only one answers: **Castro**, a young rooftop courier. She presses the device into his hand: *"It wasn't an attack. They planned it. The proof is all on there. And the key."* Then SENTINEL finds the room: *"Don't let them scan you. Run!"*
 
 The game is his escape across six sealed districts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry and the Skyway. He has no weapons and no armour, only speed and the routes over the city he knows better than anyone. Who planned the attack and what the key unlocks are left open for later chapters.
 

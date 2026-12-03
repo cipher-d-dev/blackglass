@@ -208,6 +208,9 @@ def make_sfx():
     sfx("ui_click", tone(2200, 0.035) * env(0.035, 0.001, 0.008), 0.35)
     sfx("ui_back", tone(1300, 0.05) * env(0.05, 0.001, 0.012), 0.3)
     sfx("device_beep", np.concatenate([tone(1200, 0.05) * env(0.05, 0.002, 0.02), np.zeros(int(0.07 * SR)), tone(1600, 0.07) * env(0.07, 0.002, 0.03)]), 0.35)
+    # Typewriter key for film dialogue: a short clack with a little body.
+    sfx("type_tick", mix(highpass(noise(0.025), 2500) * env(0.025, 0.0005, 0.006),
+                         tone(180, 0.03) * env(0.03, 0.001, 0.01) * 0.5), 0.3)
     sfx("death", reverb(mix(sweep(300, 40, 0.8, "saw") * env(0.8, 0.005, 0.25) * 0.5, lowpass(noise(0.6), 1500) * env(0.6, 0.005, 0.15)), 1.0, 0.3), 0.8)
 
 

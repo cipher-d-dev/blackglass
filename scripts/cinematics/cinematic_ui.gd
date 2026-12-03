@@ -10,6 +10,8 @@ signal skip_requested
 const FONT_BOLD := preload("res://assets/fonts/chakra_petch/ChakraPetch-Bold.ttf")
 const FONT_MED := preload("res://assets/fonts/chakra_petch/ChakraPetch-Medium.ttf")
 const FONT_SEMI := preload("res://assets/fonts/chakra_petch/ChakraPetch-SemiBold.ttf")
+const FONT_TYPE := preload("res://assets/fonts/courier_prime/CourierPrime-Regular.woff2")
+const FONT_TYPE_BOLD := preload("res://assets/fonts/courier_prime/CourierPrime-Bold.woff2")
 const BAR_HEIGHT := 86.0
 const SKIP_HOLD := 0.8
 
@@ -32,6 +34,8 @@ var _line: Label
 var _skip_label: Label
 var _hold: float = 0.0
 var _skip_btn: SkipButton
+var _dlg: DialogueBox
+var _dlg_id: int = 0
 var _advance: bool = false
 
 
@@ -103,6 +107,9 @@ func _ready() -> void:
 		_skip_btn = SkipButton.new()
 		_skip_btn.pressed_skip.connect(skip)
 		add_child(_skip_btn)
+	_dlg = DialogueBox.new()
+	add_child(_dlg)
+	move_child(_dlg, _fade.get_index())
 	clear_text()
 	_layout()
 
@@ -277,12 +284,53 @@ func subtitle(text: String, hold: float = 2.4, color: Color = Color(0.92, 0.95, 
 	await wait(0.4)
 
 
+## Film dialogue: the speaker's name on its own plate, the line typed out
+## underneath in a typewriter face with a key tick per letter, held, then
+## faded. With an empty speaker it is a device / system readout ("> ...").
+## Skipping-aware.
+func dialogue(speaker: String, text: String, hold: float = 1.8, color: Color = Color(1.0, 0.78, 0.5)) -> void:
+	if skipping:
+		return
+	_dlg_id += 1
+	var my_id := _dlg_id
+	_dlg.speaker = speaker
+	_dlg.text = text
+	_dlg.color = color
+	_dlg.shown = 0
+	_dlg.alpha = 0.0
+	create_tween().tween_property(_dlg, "alpha", 1.0, 0.18)
+	var t := 0.0
+	var per := 0.034 if speaker != "" else 0.022
+	while _dlg.shown < text.length() and not skipping and my_id == _dlg_id:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		var n := mini(int(t / per), text.length())
+		if n > _dlg.shown:
+			# One tick per new letter (not every frame or space).
+			if text[n - 1] != " " and n % 2 == 0:
+				Audio.sfx(&"type_tick", null, -9.0, 0.12)
+			_dlg.shown = n
+		if _dlg.shown > 0 and text[_dlg.shown - 1] in [".", ",", "!", "?"]:
+			t -= get_process_delta_time() * 0.6  # A beat at punctuation.
+	if my_id != _dlg_id:
+		return  # A newer line took the box.
+	_dlg.shown = text.length()
+	await wait(hold)
+	if my_id != _dlg_id:
+		return
+	var out := create_tween()
+	out.tween_property(_dlg, "alpha", 0.0, 0.3)
+	await wait(0.3)
+
+
 func clear_text() -> void:
 	_caption.text = ""
 	_sub_caption.text = ""
 	_subtitle.text = ""
 	_speaker.text = ""
 	_line.text = ""
+	if _dlg != null:
+		_dlg.alpha = 0.0
 
 
 ## Like the skip button on a video ad: a small glass tab in the bottom-right
@@ -356,3 +404,56 @@ class SkipButton extends Control:
 			var o := g + Vector2(i * 13, 0)
 			draw_colored_polygon(PackedVector2Array([o + Vector2(0, -9), o + Vector2(13, 0), o + Vector2(0, 9)]), CYAN)
 		draw_rect(Rect2(g + Vector2(28, -9), Vector2(3, 18)), CYAN)
+
+
+## The dialogue line in the bottom letterbox bar: a filled name plate
+## (IRIS) over the typed line, a blinking block cursor while it types.
+class DialogueBox extends Control:
+	var speaker: String = ""
+	var text: String = ""
+	var color: Color = Color(1.0, 0.78, 0.5)
+	var shown: int = 0
+	var alpha: float = 0.0
+	var _time: float = 0.0
+	var _drawn: float = 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	func _process(delta: float) -> void:
+		_time += delta
+		# Keep redrawing until a final frame at zero, so no ghost is left.
+		if alpha > 0.0 or _drawn > 0.0:
+			queue_redraw()
+
+	func _draw() -> void:
+		_drawn = alpha
+		if alpha <= 0.01 or text.is_empty():
+			_drawn = 0.0
+			return
+		var vs := get_viewport().get_visible_rect().size
+		var x := 120.0
+		var top := vs.y - CinematicUI.BAR_HEIGHT
+		var y := top + 62.0
+		var fs := 26
+		if speaker != "":
+			# Name plate: solid colour, dark letters, a rule running off it.
+			var bold := CinematicUI.FONT_BOLD
+			var nw := bold.get_string_size(speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			var plate := Rect2(x, top + 8.0, nw + 24.0, 25.0)
+			draw_rect(plate, Color(color, 0.95 * alpha))
+			draw_string(bold, Vector2(plate.position.x + 12.0, plate.position.y + 19.0), speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.03, 0.03, 0.05, alpha))
+			draw_line(Vector2(plate.end.x + 8.0, plate.get_center().y), Vector2(plate.end.x + 120.0, plate.get_center().y), Color(color, 0.35 * alpha), 1.0)
+		else:
+			y = top + 50.0
+		var font := CinematicUI.FONT_TYPE if speaker != "" else CinematicUI.FONT_TYPE_BOLD
+		var ink := Color(0.95, 0.96, 0.98, alpha) if speaker != "" else Color(0.55, 0.93, 1.0, alpha)
+		var s := text.substr(0, shown)
+		draw_string(font, Vector2(x, y) + Vector2(0, 2), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.6 * alpha))
+		draw_string(font, Vector2(x, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+		# Block cursor: solid while typing, blinking once done.
+		var typing := shown < text.length()
+		if typing or fmod(_time, 0.9) < 0.5:
+			var cx := x + font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 3.0
+			draw_rect(Rect2(cx, y - fs * 0.78, fs * 0.5, fs * 0.95), Color(ink, 0.85 * alpha))

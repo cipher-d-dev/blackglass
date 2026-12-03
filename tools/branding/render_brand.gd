@@ -17,7 +17,13 @@ const INK := Color(0.012, 0.014, 0.022)
 class Bg extends Node2D:
 	var s: float = 1024.0
 	var eye := Vector2(0.8, 0.19)
+	## Bright: the festival sky from the opening film (amber to coral to
+	## violet) with a black skyline, so the black runner reads at icon size.
+	var bright: bool = false
 	func _draw() -> void:
+		if bright:
+			_draw_bright()
+			return
 		draw_rect(Rect2(0, 0, s, s), Color(0.02, 0.025, 0.04))
 		var c := eye * s
 		for i in 48:
@@ -35,6 +41,38 @@ class Bg extends Node2D:
 		for i in 6:
 			draw_circle(c, s * (0.05 + 0.03 * float(i)), Color(RED, 0.07))
 		draw_line(c - Vector2(s * 0.22, 0), c + Vector2(s * 0.22, 0), Color(RED, 0.35), s * 0.004)
+
+
+	func _draw_bright() -> void:
+		var stops := [[0.0, Color(1.0, 0.78, 0.42)], [0.45, Color(0.98, 0.45, 0.4)], [0.8, Color(0.55, 0.2, 0.45)], [1.0, Color(0.25, 0.1, 0.3)]]
+		for i in stops.size() - 1:
+			var a: Array = stops[i]
+			var b: Array = stops[i + 1]
+			draw_polygon(PackedVector2Array([Vector2(0, s * a[0]), Vector2(s, s * a[0]), Vector2(s, s * b[0]), Vector2(0, s * b[0])]),
+				PackedColorArray([a[1], a[1], b[1], b[1]]))
+		# Sun-glow behind the eye.
+		var c := eye * s
+		for i in 30:
+			var k := 1.0 - float(i) / 30.0
+			draw_circle(c, s * 0.42 * k, Color(1.0, 0.92, 0.7, 0.02))
+		# Skyline: two depths of black-violet towers along the bottom.
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 11
+		for layer in 2:
+			var col := Color(0.32, 0.12, 0.3, 0.55) if layer == 0 else Color(0.06, 0.03, 0.08)
+			var x := -s * 0.02
+			while x < s:
+				var w := s * rng.randf_range(0.05, 0.11)
+				var h := s * (rng.randf_range(0.16, 0.34) if layer == 0 else rng.randf_range(0.07, 0.17))
+				draw_rect(Rect2(x, s - h, w, h), col)
+				x += w + s * rng.randf_range(0.0, 0.015)
+		# The eye: dark housing, red iris, hot core, scan line.
+		draw_circle(c, s * 0.08, Color(0.08, 0.03, 0.05))
+		draw_arc(c, s * 0.08, 0, TAU, 64, Color(0.08, 0.03, 0.05), s * 0.012)
+		draw_circle(c, s * 0.05, Color(0.75, 0.06, 0.05))
+		draw_circle(c, s * 0.028, RED)
+		draw_circle(c, s * 0.012, Color(1, 0.9, 0.85))
+		draw_line(c - Vector2(s * 0.24, 0), c + Vector2(s * 0.24, 0), Color(0.6, 0.04, 0.04, 0.6), s * 0.005)
 
 
 ## Glass pane being smashed: tinted pane, a cyan edge, cracks from the
@@ -117,13 +155,14 @@ func _runner(parent: Node, pos: Vector2, ppu: float, rim: Color, body: Color) ->
 
 
 ## The hero composition, in a square of side s placed at `origin`, scaled.
-func _hero(vp: Node, s: float, origin: Vector2, bg: bool, glass: bool, runner: bool, mono: bool = false) -> SilhouetteModel:
+func _hero(vp: Node, s: float, origin: Vector2, bg: bool, glass: bool, runner: bool, mono: bool = false, bright: bool = false) -> SilhouetteModel:
 	var holder := Node2D.new()
 	holder.position = origin
 	vp.add_child(holder)
 	if bg:
 		var b := Bg.new()
 		b.s = s
+		b.bright = bright
 		holder.add_child(b)
 	if glass:
 		var g := Glass.new()
@@ -157,10 +196,10 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	# Full icon (1024): everything.
 	var v1 := _vp(Vector2i(1024, 1024), false)
-	var m1 := _hero(v1, 1024.0, Vector2.ZERO, true, true, true)
+	var m1 := _hero(v1, 1024.0, Vector2.ZERO, true, true, true, false, true)
 	# Adaptive background (432): bg only, art scaled to the layer.
 	var v2 := _vp(Vector2i(432, 432), false)
-	_hero(v2, 432.0, Vector2.ZERO, true, false, false)
+	_hero(v2, 432.0, Vector2.ZERO, true, false, false, false, true)
 	# Adaptive foreground (432): glass + runner inside the safe zone (~66%).
 	var v3 := _vp(Vector2i(432, 432), true)
 	var fs := 432.0 * 0.7
@@ -187,7 +226,14 @@ func _run() -> void:
 		word.draw_rect(Rect2(x, 590, w, 4), Color(CYAN, 0.8))
 		var sub := "ESCAPE THE DISTRICT"
 		var sw := FONT_MED.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
-		word.draw_string(FONT_MED, Vector2(1880.0 - sw, 650), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(CYAN, 0.85)))
+		word.draw_string(FONT_MED, Vector2(1880.0 - sw, 650), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(CYAN, 0.85))
+		# Credits.
+		var by := "A GAME BY CIPHER-D-DEV"
+		var bw := FONT.get_string_size(by, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		word.draw_string(FONT, Vector2(1880.0 - bw, 760), by, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(0.94, 0.98, 1.0, 0.92))
+		var foot := "MAVULY HACKATHON 2026  ·  MADE WITH GODOT ENGINE"
+		var fw := FONT_MED.get_string_size(foot, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		word.draw_string(FONT_MED, Vector2(1880.0 - fw, 1030), foot, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.7, 0.8, 0.88, 0.7)))
 	v5.add_child(word)
 
 	await _frames(3)

@@ -42,8 +42,14 @@ In truth, an internal faction in the security directorate staged the attack to j
 9. Wide: he leaps a rooftop gap and lands in a roll.
 10. Iris alone in the server room, hurt, clutching the device as a red light passes.
 11. Castro runs in and kneels by her.
-12. Close-up: the device passes hand to hand. *"It wasn't an attack. They planned it."*
-13. Found: a red searchlight floods the room. *"Evidence, and the key. Don't let them scan you. Run."*
+**The call [AGREED 3 Dec]:** Iris sends her SOS out on every courier channel: the evidence has to be carried out of a sealed city, and couriers are the people who move things across it. Every courier hears it; in the middle of the lockdown only Castro answers. In the room: IRIS *"You came. No one else answered."* / CASTRO *"I'm here. Can you stand?"*
+
+Castro's lines are reactions only (his motivation and what he knows stay open): on the roof, *"Server Hall 7... Hold on."*; kneeling by her, *"I'm here. Can you stand?"*; and, cut off, *"Planned it? Who—"*.
+
+12. Close-up: the device passes hand to hand. IRIS: *"It wasn't an attack. They planned it."* / *"The proof is all on there. And the key."*
+13. Found: a red searchlight floods the room. IRIS: *"Don't let them scan you. Run!"*
+
+Film dialogue is typed out in the bottom letterbox bar (Courier Prime) under a name plate; device readouts (*DISTRESS CALL SENT*, *INCOMING DISTRESS CALL: IRIS VALE*) type in cyan with no plate.
 14. He sprints at the glass; close on the foot strike; white flash; Level 1 begins with the game smashing him through the window.
 
 ### Level 1 ending (built, Phase 5) [PROPOSED by engineering at the owner's request]
