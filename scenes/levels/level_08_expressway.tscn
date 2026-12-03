@@ -54,7 +54,7 @@ script = ExtResource("level")
 player = NodePath("Player")
 camera = NodePath("Camera")
 spawn_point = NodePath("Spawn")
-kill_y = 1100.0
+kill_y = 1300.0
 intro_title = "DISTRICT 08"
 intro_sub = "THE EXPRESSWAY · DUSK"
 entrance = 0
@@ -196,7 +196,7 @@ accent_red = Color(1.000, 0.251, 0.376, 1.0)
 z_index = -2
 
 [node name="Drone0" type="Node2D" parent="SkyDrones"]
-position = Vector2(2500.0, -600.0)
+position = Vector2(2500.0, -800.0)
 scale = Vector2(0.6, 0.6)
 script = ExtResource("drone")
 beam_angle = 20.0
@@ -206,7 +206,7 @@ drift = 12.0
 drift_seed = 1.0
 
 [node name="Drone1" type="Node2D" parent="SkyDrones"]
-position = Vector2(6000.0, -800.0)
+position = Vector2(9000.0, -800.0)
 scale = Vector2(0.6, 0.6)
 script = ExtResource("drone")
 beam_angle = -20.0
@@ -216,7 +216,7 @@ drift = 12.0
 drift_seed = 4.0
 
 [node name="Drone2" type="Node2D" parent="SkyDrones"]
-position = Vector2(9800.0, -700.0)
+position = Vector2(16000.0, -900.0)
 scale = Vector2(0.6, 0.6)
 script = ExtResource("drone")
 beam_angle = 15.0
@@ -224,6 +224,16 @@ beam_length = 520.0
 beam_alpha = 0.07
 drift = 12.0
 drift_seed = 7.0
+
+[node name="Drone3" type="Node2D" parent="SkyDrones"]
+position = Vector2(23000.0, -1100.0)
+scale = Vector2(0.6, 0.6)
+script = ExtResource("drone")
+beam_angle = -15.0
+beam_length = 520.0
+beam_alpha = 0.07
+drift = 12.0
+drift_seed = 10.0
 
 [node name="Dressing" type="Node2D" parent="."]
 
@@ -238,7 +248,7 @@ hook_x = 520.0
 hook_len = 520.0
 
 [node name="Crane1" type="Node2D" parent="Dressing"]
-position = Vector2(9000.0, 1000.0)
+position = Vector2(13600.0, 1000.0)
 z_index = -1
 script = ExtResource("crane")
 height = 1700.0
@@ -247,48 +257,78 @@ jib_left = 300.0
 hook_x = 360.0
 hook_len = 640.0
 
+[node name="Crane2" type="Node2D" parent="Dressing"]
+position = Vector2(22600.0, 1000.0)
+z_index = -1
+script = ExtResource("crane")
+height = 1900.0
+jib_right = 700.0
+jib_left = 280.0
+hook_x = 420.0
+hook_len = 700.0
+
 [node name="Board0" type="Node2D" parent="Dressing"]
 position = Vector2(-300.0, 0.0)
+script = ExtResource("board")
+lines = PackedStringArray("DISTRICT 08 · WESTSIDE")
+mode = 0
+panel_size = Vector2(300.0, 60.0)
+post_height = 70.0
+font_size = 22
+seed_value = 1
+
+[node name="Board1" type="Node2D" parent="Dressing"]
+position = Vector2(5700.0, -300.0)
 script = ExtResource("board")
 lines = PackedStringArray("LEVEL 4 · PARKING")
 mode = 0
 panel_size = Vector2(240.0, 60.0)
 post_height = 70.0
 font_size = 22
-seed_value = 1
+seed_value = 2
 
-[node name="Board1" type="Node2D" parent="Dressing"]
-position = Vector2(2900.0, -40.0)
+[node name="Board2" type="Node2D" parent="Dressing"]
+position = Vector2(7600.0, -260.0)
 script = ExtResource("board")
 lines = PackedStringArray("EXPRESSWAY · NO PEDESTRIANS")
 mode = 0
 panel_size = Vector2(360.0, 60.0)
 post_height = 110.0
 font_size = 22
-seed_value = 2
+seed_value = 3
 
-[node name="Board2" type="Node2D" parent="Dressing"]
-position = Vector2(5700.0, -120.0)
+[node name="Board3" type="Node2D" parent="Dressing"]
+position = Vector2(10300.0, -340.0)
 script = ExtResource("board")
 lines = PackedStringArray("SPAN CLOSED")
 mode = 0
 panel_size = Vector2(220.0, 60.0)
 post_height = 90.0
 font_size = 22
-seed_value = 3
+seed_value = 4
 
-[node name="Board3" type="Node2D" parent="Dressing"]
-position = Vector2(10600.0, -320.0)
+[node name="Board4" type="Node2D" parent="Dressing"]
+position = Vector2(15500.0, -340.0)
+script = ExtResource("board")
+lines = PackedStringArray("SENTINEL CHECKPOINT AHEAD")
+mode = 0
+panel_size = Vector2(340.0, 60.0)
+post_height = 100.0
+font_size = 22
+seed_value = 5
+
+[node name="Board5" type="Node2D" parent="Dressing"]
+position = Vector2(20900.0, -540.0)
 script = ExtResource("board")
 lines = PackedStringArray("DISTRICT 09 · UPLINK")
 mode = 0
 panel_size = Vector2(300.0, 60.0)
 post_height = 90.0
 font_size = 22
-seed_value = 4
+seed_value = 6
 
 [node name="Wanted0" type="Node2D" parent="Dressing"]
-position = Vector2(12940.0, -520.0)
+position = Vector2(32540.0, -1060.0)
 script = ExtResource("board")
 lines = PackedStringArray("EXPRESSWAY SECURITY")
 mode = 2
@@ -298,7 +338,7 @@ font_size = 22
 seed_value = 20
 
 [node name="Wanted1" type="Node2D" parent="Dressing"]
-position = Vector2(13500.0, -520.0)
+position = Vector2(33100.0, -1060.0)
 script = ExtResource("board")
 lines = PackedStringArray("EXPRESSWAY SECURITY")
 mode = 2
@@ -308,7 +348,7 @@ font_size = 22
 seed_value = 21
 
 [node name="Wanted2" type="Node2D" parent="Dressing"]
-position = Vector2(13220.0, -520.0)
+position = Vector2(32820.0, -1060.0)
 script = ExtResource("board")
 lines = PackedStringArray("EXPRESSWAY SECURITY")
 mode = 2
@@ -321,101 +361,228 @@ seed_value = 22
 
 [node name="S1_Start" parent="Geometry" instance=ExtResource("roof")]
 position = Vector2(-600.0, 0.0)
-size = Vector2(1300.0, 1000.0)
+size = Vector2(1500.0, 1200.0)
 seed_value = 200
 
-[node name="S1_Deck1" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(850.0, -80.0)
-size = Vector2(600.0, 1080.0)
+[node name="S1_Roof2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(1100.0, -100.0)
+size = Vector2(900.0, 1300.0)
 seed_value = 201
 warning_light = true
 
-[node name="S1_Garage" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(1580.0, -60.0)
-size = Vector2(1000.0, 1060.0)
+[node name="S1_Roof3" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(2100.0, -60.0)
+size = Vector2(900.0, 1300.0)
 seed_value = 202
-props = false
 
-[node name="S3_Deck1" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(2860.0, -40.0)
-size = Vector2(2300.0, 1040.0)
+[node name="VentLow" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(1700.0, -160.0)
+size = Vector2(60.0, 60.0)
 seed_value = 203
 props = false
-railing = true
 
-[node name="S3_Barrier1" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(3500.0, -82.0)
-size = Vector2(34.0, 42.0)
+[node name="VentHigh" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(1700.0, -800.0)
+size = Vector2(60.0, 590.0)
 seed_value = 204
 props = false
+warning_light = true
 
-[node name="S3_Barrier2" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(4700.0, -82.0)
-size = Vector2(34.0, 42.0)
+[node name="S2_Base" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(3000.0, -60.0)
+size = Vector2(620.0, 1400.0)
 seed_value = 205
-props = false
+wall_run = true
+wall_run_left = true
 
-[node name="S4_Deck2" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(5520.0, -120.0)
-size = Vector2(2500.0, 1120.0)
+[node name="S2_Left" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(3420.0, -800.0)
+size = Vector2(80.0, 640.0)
 seed_value = 206
 props = false
-railing = true
 
-[node name="S4_Barrier3" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(6500.0, -162.0)
-size = Vector2(34.0, 42.0)
+[node name="S2_Tower" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(3620.0, -600.0)
+size = Vector2(500.0, 2000.0)
 seed_value = 207
-props = false
-
-[node name="S4_Deck3" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(8300.0, -40.0)
-size = Vector2(2100.0, 1040.0)
-seed_value = 208
-props = false
-railing = true
-
-[node name="S5_Blockade" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(10400.0, -260.0)
-size = Vector2(120.0, 1260.0)
-seed_value = 209
 warning_light = true
+
+[node name="S3_Deck" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(4300.0, -500.0)
+size = Vector2(1100.0, 1700.0)
+seed_value = 208
+
+[node name="S3_Cover" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(4800.0, -610.0)
+size = Vector2(50.0, 110.0)
+seed_value = 209
 props = false
 
-[node name="S6_Roof1" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(10560.0, -320.0)
-size = Vector2(1640.0, 1320.0)
+[node name="S3_Garage" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(5600.0, -300.0)
+size = Vector2(1600.0, 1500.0)
 seed_value = 210
+props = false
 
-[node name="S6_Booth" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(11830.0, -550.0)
-size = Vector2(160.0, 230.0)
+[node name="S5_Deck1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(7480.0, -260.0)
+size = Vector2(2300.0, 1500.0)
 seed_value = 211
 props = false
+railing = true
+
+[node name="S5_Barrier1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(8120.0, -302.0)
+size = Vector2(34.0, 42.0)
+seed_value = 212
+props = false
+
+[node name="S6_Deck2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(10140.0, -340.0)
+size = Vector2(2500.0, 1500.0)
+seed_value = 214
+props = false
+railing = true
+
+[node name="S6_Barrier3" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(11120.0, -382.0)
+size = Vector2(34.0, 42.0)
+seed_value = 215
+props = false
+
+[node name="S6_Deck3" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(12920.0, -260.0)
+size = Vector2(2100.0, 1500.0)
+seed_value = 216
+props = false
+railing = true
+
+[node name="S6_Deck4" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(15400.0, -340.0)
+size = Vector2(2800.0, 1500.0)
+seed_value = 217
+props = false
+railing = true
+
+[node name="S6_Barrier4" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(16100.0, -382.0)
+size = Vector2(34.0, 42.0)
+seed_value = 218
+props = false
+
+[node name="S6_Barrier5" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(17500.0, -382.0)
+size = Vector2(34.0, 42.0)
+seed_value = 219
+props = false
+
+[node name="S7_Deck5" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(18500.0, -260.0)
+size = Vector2(2100.0, 1500.0)
+seed_value = 220
+props = false
+railing = true
+
+[node name="S7_Blockade" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(20600.0, -480.0)
+size = Vector2(120.0, 1700.0)
+seed_value = 221
+warning_light = true
+props = false
+
+[node name="S8_Roof1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(20760.0, -540.0)
+size = Vector2(2240.0, 1700.0)
+seed_value = 222
+
+[node name="S8_Roof2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(23200.0, -480.0)
+size = Vector2(1400.0, 1700.0)
+seed_value = 223
 warning_light = true
 
-[node name="S6_Wall" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(12180.0, -860.0)
+[node name="S8_Roof3" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(25020.0, -480.0)
+size = Vector2(1580.0, 1700.0)
+seed_value = 224
+
+[node name="S9_Base" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(26600.0, -480.0)
+size = Vector2(620.0, 1400.0)
+seed_value = 226
+wall_run = true
+wall_run_left = true
+
+[node name="S9_Left" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(27020.0, -1220.0)
+size = Vector2(80.0, 640.0)
+seed_value = 227
+props = false
+
+[node name="S9_Tower" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(27220.0, -1020.0)
+size = Vector2(500.0, 2000.0)
+seed_value = 228
+warning_light = true
+
+[node name="S9_Roof1" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(27900.0, -900.0)
+size = Vector2(1500.0, 1800.0)
+seed_value = 230
+
+[node name="S9_Cover" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(28500.0, -1010.0)
+size = Vector2(50.0, 110.0)
+seed_value = 231
+props = false
+
+[node name="S9_Roof2" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(29600.0, -860.0)
+size = Vector2(2400.0, 1800.0)
+seed_value = 233
+railing = true
+
+[node name="TollLow" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(29200.0, -960.0)
+size = Vector2(60.0, 60.0)
+seed_value = 234
+props = false
+
+[node name="TollHigh" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(29200.0, -1600.0)
+size = Vector2(60.0, 590.0)
+seed_value = 235
+props = false
+warning_light = true
+
+[node name="S10_Booth" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(31630.0, -1090.0)
+size = Vector2(160.0, 230.0)
+seed_value = 236
+props = false
+warning_light = true
+
+[node name="S10_Wall" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(31980.0, -1400.0)
 size = Vector2(200.0, 2200.0)
-seed_value = 212
+seed_value = 237
 wall_run = true
 wall_run_left = true
 warning_light = true
 
-[node name="S6_Toll" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(12380.0, -520.0)
-size = Vector2(1400.0, 1520.0)
-seed_value = 213
+[node name="S10_Toll" parent="Geometry" instance=ExtResource("roof")]
+position = Vector2(32180.0, -1060.0)
+size = Vector2(1400.0, 2000.0)
+seed_value = 228
 props = false
-warning_light = true
 
 [node name="Hints" type="Node2D" parent="."]
 
 [node name="Hint0" type="Label" parent="Hints"]
-offset_left = 1700.0
-offset_top = -260.0
-offset_right = 2220.0
-offset_bottom = -234.0
+offset_left = 5800.0
+offset_top = -480.0
+offset_right = 6320.0
+offset_bottom = -454.0
 theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
 theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
 theme_override_constants/outline_size = 5
@@ -428,10 +595,10 @@ buttons_text = "RUN INTO THE CAR"
 text = "RUN INTO THE CAR"
 
 [node name="Hint1" type="Label" parent="Hints"]
-offset_left = 3100.0
-offset_top = -260.0
-offset_right = 3620.0
-offset_bottom = -234.0
+offset_left = 7700.0
+offset_top = -480.0
+offset_right = 8220.0
+offset_bottom = -454.0
 theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
 theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
 theme_override_constants/outline_size = 5
@@ -444,10 +611,10 @@ buttons_text = "JUMP: HOP   ·   SLIDE: BOOST"
 text = "JUMP: HOP   ·   SLIDE: BOOST"
 
 [node name="Hint2" type="Label" parent="Hints"]
-offset_left = 4700.0
-offset_top = -280.0
-offset_right = 5220.0
-offset_bottom = -254.0
+offset_left = 9300.0
+offset_top = -500.0
+offset_right = 9820.0
+offset_bottom = -474.0
 theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
 theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
 theme_override_constants/outline_size = 5
@@ -465,7 +632,7 @@ script = ExtResource("blimp")
 [node name="Checkpoints" type="Node2D" parent="."]
 
 [node name="CP0" type="Area2D" parent="Checkpoints"]
-position = Vector2(900.0, -80.0)
+position = Vector2(1150.0, -100.0)
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("cp")
@@ -475,7 +642,7 @@ position = Vector2(0.0, -80.0)
 shape = SubResource("cp_shape")
 
 [node name="CP1" type="Area2D" parent="Checkpoints"]
-position = Vector2(1650.0, -60.0)
+position = Vector2(2150.0, -60.0)
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("cp")
@@ -485,7 +652,7 @@ position = Vector2(0.0, -80.0)
 shape = SubResource("cp_shape")
 
 [node name="CP2" type="Area2D" parent="Checkpoints"]
-position = Vector2(3000.0, -40.0)
+position = Vector2(3050.0, -60.0)
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("cp")
@@ -495,7 +662,7 @@ position = Vector2(0.0, -80.0)
 shape = SubResource("cp_shape")
 
 [node name="CP3" type="Area2D" parent="Checkpoints"]
-position = Vector2(5600.0, -120.0)
+position = Vector2(4000.0, -600.0)
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("cp")
@@ -505,7 +672,7 @@ position = Vector2(0.0, -80.0)
 shape = SubResource("cp_shape")
 
 [node name="CP4" type="Area2D" parent="Checkpoints"]
-position = Vector2(8400.0, -40.0)
+position = Vector2(4350.0, -500.0)
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("cp")
@@ -515,12 +682,122 @@ position = Vector2(0.0, -80.0)
 shape = SubResource("cp_shape")
 
 [node name="CP5" type="Area2D" parent="Checkpoints"]
-position = Vector2(10600.0, -320.0)
+position = Vector2(5650.0, -300.0)
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("cp")
 
 [node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP5"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP6" type="Area2D" parent="Checkpoints"]
+position = Vector2(7600.0, -260.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP6"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP7" type="Area2D" parent="Checkpoints"]
+position = Vector2(10250.0, -340.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP7"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP8" type="Area2D" parent="Checkpoints"]
+position = Vector2(13000.0, -260.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP8"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP9" type="Area2D" parent="Checkpoints"]
+position = Vector2(15500.0, -340.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP9"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP10" type="Area2D" parent="Checkpoints"]
+position = Vector2(18600.0, -260.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP10"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP11" type="Area2D" parent="Checkpoints"]
+position = Vector2(20800.0, -540.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP11"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP12" type="Area2D" parent="Checkpoints"]
+position = Vector2(23250.0, -480.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP12"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP13" type="Area2D" parent="Checkpoints"]
+position = Vector2(25100.0, -480.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP13"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP14" type="Area2D" parent="Checkpoints"]
+position = Vector2(26650.0, -480.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP14"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP15" type="Area2D" parent="Checkpoints"]
+position = Vector2(27950.0, -900.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP15"]
+position = Vector2(0.0, -80.0)
+shape = SubResource("cp_shape")
+
+[node name="CP16" type="Area2D" parent="Checkpoints"]
+position = Vector2(29650.0, -860.0)
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("cp")
+
+[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP16"]
 position = Vector2(0.0, -80.0)
 shape = SubResource("cp_shape")
 
@@ -531,88 +808,224 @@ position = Vector2(1200.0, -300.0)
 script = ExtResource("shard")
 
 [node name="Shard1" type="Area2D" parent="Shards"]
-position = Vector2(2700.0, -210.0)
+position = Vector2(3500.0, -900.0)
 script = ExtResource("shard")
 
 [node name="Shard2" type="Area2D" parent="Shards"]
-position = Vector2(5340.0, -240.0)
+position = Vector2(5100.0, -800.0)
 script = ExtResource("shard")
 
 [node name="Shard3" type="Area2D" parent="Shards"]
-position = Vector2(6900.0, -200.0)
+position = Vector2(7300.0, -440.0)
 script = ExtResource("shard")
 
 [node name="Shard4" type="Area2D" parent="Shards"]
-position = Vector2(9300.0, -110.0)
+position = Vector2(8900.0, -420.0)
 script = ExtResource("shard")
 
 [node name="Shard5" type="Area2D" parent="Shards"]
-position = Vector2(10900.0, -560.0)
+position = Vector2(10000.0, -520.0)
+script = ExtResource("shard")
+
+[node name="Shard6" type="Area2D" parent="Shards"]
+position = Vector2(11800.0, -440.0)
+script = ExtResource("shard")
+
+[node name="Shard7" type="Area2D" parent="Shards"]
+position = Vector2(14600.0, -460.0)
+script = ExtResource("shard")
+
+[node name="Shard8" type="Area2D" parent="Shards"]
+position = Vector2(15200.0, -560.0)
+script = ExtResource("shard")
+
+[node name="Shard9" type="Area2D" parent="Shards"]
+position = Vector2(17000.0, -460.0)
+script = ExtResource("shard")
+
+[node name="Shard10" type="Area2D" parent="Shards"]
+position = Vector2(19500.0, -380.0)
+script = ExtResource("shard")
+
+[node name="Shard11" type="Area2D" parent="Shards"]
+position = Vector2(22500.0, -760.0)
+script = ExtResource("shard")
+
+[node name="Shard12" type="Area2D" parent="Shards"]
+position = Vector2(24800.0, -700.0)
+script = ExtResource("shard")
+
+[node name="Shard13" type="Area2D" parent="Shards"]
+position = Vector2(27000.0, -1400.0)
+script = ExtResource("shard")
+
+[node name="Shard14" type="Area2D" parent="Shards"]
+position = Vector2(28700.0, -1150.0)
+script = ExtResource("shard")
+
+[node name="Shard15" type="Area2D" parent="Shards"]
+position = Vector2(30500.0, -1060.0)
 script = ExtResource("shard")
 
 [node name="Tricks" type="Node2D" parent="."]
 
-[node name="Trick_S6Flip" type="Area2D" parent="Tricks"]
-position = Vector2(11680.0, -320.0)
+[node name="Trick_Vent" type="Area2D" parent="Tricks"]
+position = Vector2(1550.0, -100.0)
+script = ExtResource("trick")
+trick = 2
+span = Vector2(300.0, 85.0)
+mandatory = true
+
+[node name="Trick_Vault" type="Area2D" parent="Tricks"]
+position = Vector2(4690.0, -500.0)
+script = ExtResource("trick")
+trick = 0
+span = Vector2(200.0, 110.0)
+mandatory = false
+
+[node name="Trick_Swing" type="Area2D" parent="Tricks"]
+position = Vector2(24590.0, -480.0)
+script = ExtResource("trick")
+trick = 3
+span = Vector2(420.0, 0.0)
+mandatory = true
+
+[node name="Trick_Vault2" type="Area2D" parent="Tricks"]
+position = Vector2(28390.0, -900.0)
+script = ExtResource("trick")
+trick = 0
+span = Vector2(200.0, 110.0)
+mandatory = false
+
+[node name="Trick_Toll" type="Area2D" parent="Tricks"]
+position = Vector2(29050.0, -900.0)
+script = ExtResource("trick")
+trick = 2
+span = Vector2(300.0, 85.0)
+mandatory = true
+
+[node name="Trick_S10Flip" type="Area2D" parent="Tricks"]
+position = Vector2(31480.0, -860.0)
 script = ExtResource("trick")
 trick = 1
 span = Vector2(190.0, 230.0)
 mandatory = false
+
+[node name="SwingBar0" type="Line2D" parent="Tricks"]
+points = PackedVector2Array(24690, -560, 24950, -560)
+width = 7.0
+default_color = Color(0.09, 0.1, 0.13, 1)
+
+[node name="SwingBarRim0" type="Line2D" parent="Tricks"]
+points = PackedVector2Array(24690, -563, 24950, -563)
+width = 1.5
+default_color = Color(0.45, 0.88, 1, 0.8)
 
 [node name="Flight" type="Node2D" parent="."]
 
 [node name="Enemies" type="Node2D" parent="."]
 
 [node name="Drone0" parent="Enemies" instance=ExtResource("drone_scene")]
-position = Vector2(6200.0, -560.0)
-patrol_offset = Vector2(500.0, 0.0)
+position = Vector2(1500.0, -420.0)
+patrol_offset = Vector2(300.0, 0.0)
 
 [node name="Drone1" parent="Enemies" instance=ExtResource("drone_scene")]
-position = Vector2(7600.0, -520.0)
+position = Vector2(4900.0, -850.0)
+patrol_offset = Vector2(-260.0, 0.0)
+
+[node name="Drone2" parent="Enemies" instance=ExtResource("drone_scene")]
+position = Vector2(10800.0, -680.0)
+patrol_offset = Vector2(500.0, 0.0)
+
+[node name="Drone3" parent="Enemies" instance=ExtResource("drone_scene")]
+position = Vector2(12200.0, -640.0)
 patrol_offset = Vector2(400.0, 0.0)
 
+[node name="Drone4" parent="Enemies" instance=ExtResource("drone_scene")]
+position = Vector2(16000.0, -720.0)
+patrol_offset = Vector2(500.0, 0.0)
+
+[node name="Drone5" parent="Enemies" instance=ExtResource("drone_scene")]
+position = Vector2(17700.0, -660.0)
+patrol_offset = Vector2(-400.0, 0.0)
+
+[node name="Drone6" parent="Enemies" instance=ExtResource("drone_scene")]
+position = Vector2(22000.0, -900.0)
+patrol_offset = Vector2(400.0, 0.0)
+
+[node name="Drone7" parent="Enemies" instance=ExtResource("drone_scene")]
+position = Vector2(28800.0, -1250.0)
+patrol_offset = Vector2(-300.0, 0.0)
+
+[node name="Drone8" parent="Enemies" instance=ExtResource("drone_scene")]
+position = Vector2(30400.0, -1200.0)
+patrol_offset = Vector2(360.0, 0.0)
+
 [node name="Mech0" type="Node2D" parent="Enemies"]
-position = Vector2(4200.0, -40.0)
+position = Vector2(8820.0, -260.0)
 script = ExtResource("mech")
 patrol_half = 140.0
 walk_speed = 40.0
 trigger_range = 900.0
 
+[node name="Mech1" type="Node2D" parent="Enemies"]
+position = Vector2(16800.0, -340.0)
+script = ExtResource("mech")
+patrol_half = 160.0
+walk_speed = 45.0
+trigger_range = 900.0
+
 [node name="Ramp0" type="StaticBody2D" parent="Geometry"]
-position = Vector2(2330.0, -60.0)
+position = Vector2(6950.0, -300.0)
 script = ExtResource("ramp")
 length = 250.0
 rise = 70.0
 
 [node name="Ramp1" type="StaticBody2D" parent="Geometry"]
-position = Vector2(4900.0, -40.0)
+position = Vector2(9520.0, -260.0)
+script = ExtResource("ramp")
+length = 260.0
+rise = 80.0
+
+[node name="Ramp2" type="StaticBody2D" parent="Geometry"]
+position = Vector2(14760.0, -260.0)
 script = ExtResource("ramp")
 length = 260.0
 rise = 80.0
 
 [node name="Vehicle0" type="CharacterBody2D" parent="."]
-position = Vector2(1900.0, -60.0)
+position = Vector2(6000.0, -300.0)
 script = ExtResource("veh")
 kind = 0
-exit_x = 10230.0
+exit_x = 20430.0
 paint_color = Color(0.839, 0.227, 0.165, 1.0)
+
+[node name="Hunter" parent="Enemies" instance=ExtResource("hunter_scene")]
+position = Vector2(20300.0, -1100.0)
+
+[node name="Chase" type="Node" parent="." node_paths=PackedStringArray("level", "hunter")]
+script = ExtResource("chase")
+level = NodePath("..")
+hunter = NodePath("../Enemies/Hunter")
+start_x = 20900.0
+end_x = 26300.0
 
 [node name="Ending" type="Node" parent="." node_paths=PackedStringArray("level", "camera")]
 script = ExtResource("ending")
 level = NodePath("..")
 camera = NodePath("../Camera")
-stop_x = 13000.0
-look_at = Vector2(13220.0, -900.0)
+stop_x = 32600.0
+look_at = Vector2(32820.0, -1440.0)
 screens = Array[NodePath]([NodePath("../Dressing/Wanted0"), NodePath("../Dressing/Wanted1"), NodePath("../Dressing/Wanted2")])
 device = false
 kicker = "DISTRICT 08  ·  THE EXPRESSWAY"
 outro_title = "THE UPLINK"
 outro_sub = "NEXT  ·  DISTRICT 09"
 camera_offset = Vector2(260.0, -230.0)
-par = Vector3(40, 52, 70)
+par = Vector3(70, 90, 120)
 
 [node name="Finish" type="Area2D" parent="."]
-position = Vector2(12840.0, -520.0)
+position = Vector2(32440.0, -1060.0)
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("finish")
