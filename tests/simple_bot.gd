@@ -48,6 +48,8 @@ func _init() -> void:
 			_linger = float(a.substr(7))
 		elif a.begins_with("scene="):
 			LEVEL = a.substr(6)
+		elif a.begins_with("until="):
+			_until = float(a.substr(6))
 		elif a == "touch":
 			_touch = true
 		elif a.begins_with("think="):
@@ -100,6 +102,16 @@ func _process(_delta: float) -> bool:
 		_prof_usec += dt
 		_prof_worst = maxi(_prof_worst, dt)
 		_prof_frames += 1
+		_win_usec += dt
+		_win_frames += 1
+		if _win_frames >= 150:
+			print("TRACE t=%5.1f x=%6.0f ms=%.2f draws=%.0f prims=%.0f nodes=%.0f objs=%.0f vram=%.0fMB tex=%.0fMB mem=%.0fMB vps=%s" % [_t, p.global_position.x if p else 0.0,
+				float(_win_usec) / _win_frames / 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+				Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+				Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, _vps()])
+			_win_usec = 0
+			_win_frames = 0
 		if _prof_frames % 30 == 0:
 			_prof_draw += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 			_prof_prims += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
@@ -107,6 +119,16 @@ func _process(_delta: float) -> bool:
 			_prof_samples += 1
 	_prof_last = now
 	return false
+
+
+## Live 3D SubViewports, with their pixel sizes.
+func _vps() -> String:
+	var out: Array[String] = []
+	for n in root.find_children("*", "SubViewport", true, false):
+		var vp := n as SubViewport
+		if vp.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+			out.append("%dx%d" % [vp.size.x, vp.size.y])
+	return "%d[%s]" % [out.size(), ",".join(out)]
 
 
 ## Visible, processing canvas items by script, and SubViewports (3D renders).
@@ -128,6 +150,10 @@ func _census() -> String:
 
 
 var _reported := false
+## until=N: stop after N seconds of game time (profiling sweeps).
+var _until := 150.0
+var _win_usec := 0
+var _win_frames := 0
 ## hide=A,B: hide these top-level level nodes (to cost each layer).
 var _hide: PackedStringArray = []
 ## nopulse: never pulse the relays (to look at a sealed door).
@@ -179,7 +205,7 @@ func _run() -> void:
 	var done := [false]
 	lvl.run_finished.connect(func(t: float) -> void: done[0] = true; _prof_report(); print("FINISHED in %.2fs, respawns %d, hp %d, hits %d" % [t, _respawns, p.health.hp, _hits]))
 	var censused := false
-	while _t < 150.0 and not done[0]:
+	while _t < _until and not done[0]:
 		await physics_frame
 		var d := 1.0 / 60.0
 		_t += d

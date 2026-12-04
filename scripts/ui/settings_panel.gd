@@ -1,7 +1,8 @@
 class_name SettingsPanel
 extends PanelContainer
 ## Settings, shared by the main menu and the pause menu.
-## Touch controls (swipe / buttons), music and effects volume, screen shake.
+## Two tabs: GAMEPLAY (speed, controls, camera, tutorial) and
+## SOUND & SCREEN (volumes, shake, graphics, FPS).
 
 signal closed
 
@@ -12,6 +13,11 @@ var _fps_button: Button
 var _tut_button: Button
 var _cam_button: Button
 var _scheme_caption: Label
+var _speed_button: Button
+var _speed_caption: Label
+var _tab_game: Button
+var _tab_av: Button
+var _pages: Array = []
 
 
 func _ready() -> void:
@@ -23,58 +29,95 @@ func _ready() -> void:
 	v.add_theme_constant_override(&"separation", 10)
 	add_child(v)
 	v.add_child(UIKit.title("SETTINGS", 36))
-	_scheme_button = Button.new()
-	_scheme_button.custom_minimum_size = Vector2(260, 56)
-	_scheme_button.pressed.connect(_toggle_scheme)
-	v.add_child(UIKit.row("Touch controls", _scheme_button))
+	# Two groups, one shown at a time.
+	var tabs := HBoxContainer.new()
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs.add_theme_constant_override(&"separation", 12)
+	v.add_child(tabs)
+	var game := VBoxContainer.new()
+	game.add_theme_constant_override(&"separation", 10)
+	var av := VBoxContainer.new()
+	av.add_theme_constant_override(&"separation", 10)
+	v.add_child(game)
+	v.add_child(av)
+	_tab_game = _tab("GAMEPLAY", tabs, func() -> void: _show_tab(0))
+	_tab_av = _tab("SOUND & SCREEN", tabs, func() -> void: _show_tab(1))
+	_pages = [game, av]
+
+	# GAMEPLAY
+	_speed_button = _choice(game, "Game speed", func() -> void:
+		GameSettings.game_speed = "fast" if GameSettings.game_speed == "slow" else "slow"
+		# Mid-run (from the pause menu): the new pace applies on resume.
+		if get_tree().current_scene is Level:
+			Engine.time_scale = GameSettings.pace()
+		_refresh())
+	_speed_caption = UIKit.caption("", 15)
+	game.add_child(_speed_caption)
+	_scheme_button = _choice(game, "Touch controls", _toggle_scheme)
 	_scheme_caption = UIKit.caption("", 15)
-	v.add_child(_scheme_caption)
-	_cam_button = Button.new()
-	_cam_button.custom_minimum_size = Vector2(260, 52)
-	_cam_button.pressed.connect(func() -> void:
+	game.add_child(_scheme_caption)
+	_cam_button = _choice(game, "Camera", func() -> void:
 		GameSettings.camera_view = "close" if GameSettings.camera_view == "wide" else "wide"
 		GameSettings.apply()
 		_refresh())
-	v.add_child(UIKit.row("Camera", _cam_button))
-	v.add_child(UIKit.row("Music", UIKit.slider(GameSettings.music_volume, func(x: float) -> void:
-		GameSettings.music_volume = x
-		GameSettings.apply())))
-	v.add_child(UIKit.row("Effects", UIKit.slider(GameSettings.sfx_volume, func(x: float) -> void:
-		GameSettings.sfx_volume = x
-		GameSettings.apply())))
-	_shake_button = Button.new()
-	_shake_button.custom_minimum_size = Vector2(260, 56)
-	_shake_button.pressed.connect(func() -> void:
-		GameSettings.screen_shake = not GameSettings.screen_shake
-		_refresh())
-	v.add_child(UIKit.row("Screen shake", _shake_button))
-	_gfx_button = Button.new()
-	_gfx_button.custom_minimum_size = Vector2(260, 56)
-	_gfx_button.pressed.connect(func() -> void:
-		GameSettings.graphics = "quality" if GameSettings.graphics == "performance" else "performance"
-		GameSettings.apply()
-		_refresh())
-	v.add_child(UIKit.row("Graphics", _gfx_button))
-	_fps_button = Button.new()
-	_fps_button.custom_minimum_size = Vector2(260, 56)
-	_fps_button.pressed.connect(func() -> void:
-		GameSettings.show_fps = not GameSettings.show_fps
-		_refresh())
-	v.add_child(UIKit.row("Show FPS", _fps_button))
-	_tut_button = Button.new()
-	_tut_button.custom_minimum_size = Vector2(260, 56)
-	_tut_button.pressed.connect(func() -> void:
+	_tut_button = _choice(game, "Level 1 tutorial", func() -> void:
 		var order := ["first", "always", "off"]
 		GameSettings.tutorial = order[(order.find(GameSettings.tutorial) + 1) % order.size()]
 		_refresh())
-	v.add_child(UIKit.row("Level 1 tutorial", _tut_button))
+
+	# SOUND & SCREEN
+	av.add_child(UIKit.row("Music", UIKit.slider(GameSettings.music_volume, func(x: float) -> void:
+		GameSettings.music_volume = x
+		GameSettings.apply())))
+	av.add_child(UIKit.row("Effects", UIKit.slider(GameSettings.sfx_volume, func(x: float) -> void:
+		GameSettings.sfx_volume = x
+		GameSettings.apply())))
+	_shake_button = _choice(av, "Screen shake", func() -> void:
+		GameSettings.screen_shake = not GameSettings.screen_shake
+		_refresh())
+	_gfx_button = _choice(av, "Graphics", func() -> void:
+		GameSettings.graphics = "quality" if GameSettings.graphics == "performance" else "performance"
+		GameSettings.apply()
+		_refresh())
+	_fps_button = _choice(av, "Show FPS", func() -> void:
+		GameSettings.show_fps = not GameSettings.show_fps
+		_refresh())
+
 	var back := UIKit.button("BACK", _close, 260)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(back)
+	_show_tab(0)
 	_refresh()
-	_scheme_button.grab_focus.call_deferred()
+	_speed_button.grab_focus.call_deferred()
 	# Centre once the size is known.
 	resized.connect(func() -> void: pivot_offset = size * 0.5; position = (get_viewport_rect().size - size) * 0.5)
+
+
+func _tab(text: String, parent: Control, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(250, 48)
+	b.pressed.connect(on_press)
+	parent.add_child(b)
+	return b
+
+
+func _choice(parent: Control, label_text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(260, 54)
+	b.pressed.connect(on_press)
+	parent.add_child(UIKit.row(label_text, b))
+	return b
+
+
+func _show_tab(i: int) -> void:
+	for k in _pages.size():
+		(_pages[k] as Control).visible = k == i
+	_tab_game.button_pressed = i == 0
+	_tab_av.button_pressed = i == 1
+	# The panel shrinks or grows to the page: re-centre.
+	reset_size.call_deferred()
 
 
 func _toggle_scheme() -> void:
@@ -93,6 +136,8 @@ func _refresh() -> void:
 	_fps_button.text = "ON" if GameSettings.show_fps else "OFF"
 	_tut_button.text = {"first": "FIRST PLAY", "always": "ALWAYS", "off": "OFF"}.get(GameSettings.tutorial, "FIRST PLAY")
 	_cam_button.text = "CLOSE" if GameSettings.camera_view == "close" else "WIDE"
+	_speed_button.text = "SLOW" if GameSettings.game_speed == "slow" else "FAST"
+	_speed_caption.text = "A calmer pace, more time to react" if GameSettings.game_speed == "slow" else "Full speed, for experienced runners"
 	_scheme_caption.text = {
 		"simple": "Runs for you · swipe up jump · swipe down slide · tap pulse",
 		"swipe": "Hold left side to run · swipe up jump · swipe down slide · tap pulse",

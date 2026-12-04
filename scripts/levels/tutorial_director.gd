@@ -154,7 +154,7 @@ func _pulse() -> PulseAbility:
 func _exit_tree() -> void:
 	wants_touch = false
 	Store.training = false
-	Engine.time_scale = 1.0
+	Engine.time_scale = GameSettings.pace()
 	if waiting_for != &"" and is_inside_tree():
 		get_tree().paused = false
 
@@ -238,7 +238,7 @@ func _process(delta: float) -> void:
 					_start(due)
 		1:
 			_phase_t += dt
-			Engine.time_scale = lerpf(1.0, SLOW_FLOOR, clampf(_phase_t / RAMP, 0.0, 1.0))
+			Engine.time_scale = lerpf(GameSettings.pace(), SLOW_FLOOR, clampf(_phase_t / RAMP, 0.0, 1.0))
 			if _phase_t >= RAMP:
 				_freeze()
 		2:
@@ -252,9 +252,9 @@ func _process(delta: float) -> void:
 				get_tree().paused = true
 		3:
 			_phase_t += dt
-			Engine.time_scale = lerpf(0.35, 1.0, clampf(_phase_t / 0.3, 0.0, 1.0))
+			Engine.time_scale = lerpf(0.35, GameSettings.pace(), clampf(_phase_t / 0.3, 0.0, 1.0))
 			if _phase_t >= 0.3:
-				Engine.time_scale = 1.0
+				Engine.time_scale = GameSettings.pace()
 				_phase = 0
 	_view.queue_redraw()
 
@@ -350,7 +350,7 @@ func _cancel() -> void:
 		get_tree().paused = false
 		if _touch != null:
 			_touch.process_mode = _touch_mode
-	Engine.time_scale = 1.0
+	Engine.time_scale = GameSettings.pace()
 	_phase = 0
 	waiting_for = &""
 	_cool = 0.8
@@ -410,7 +410,7 @@ func _graduate() -> void:
 	Store.training = false
 	_grad_t = 0.0
 	if _phase != 3:
-		Engine.time_scale = 1.0
+		Engine.time_scale = GameSettings.pace()
 	if _blimp != null:
 		_blimp.set(&"visible", true)
 	_skip.visible = false

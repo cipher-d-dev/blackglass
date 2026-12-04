@@ -89,7 +89,7 @@ func _slow_mo() -> void:
 	var tw := get_tree().create_tween()
 	tw.set_ignore_time_scale(true)
 	tw.tween_interval(0.22)
-	tw.tween_method(func(v: float) -> void: Engine.time_scale = v, 0.35, 1.0, 0.25)
+	tw.tween_method(func(v: float) -> void: Engine.time_scale = v, 0.35, GameSettings.pace(), 0.25)
 
 
 func _shake() -> void:

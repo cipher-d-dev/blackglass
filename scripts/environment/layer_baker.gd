@@ -30,6 +30,12 @@ static func material() -> CanvasItemMaterial:
 static func bake(host: Node, region: Rect2, paint: Callable, res: float = 1.0) -> Array:
 	if DisplayServer.get_name() == "headless" or not host.is_inside_tree():
 		return []
+	# Phones: half resolution at most. These layers are up to 3000 px wide
+	# and 2000 tall; at full size a district's set is 40-100 MB of texture,
+	# too much for a 2-3 GB phone. Half size is a quarter of that and, behind
+	# the 720p scene, barely softer.
+	if GameSettings.graphics == "performance":
+		res = minf(res, 0.5)
 	var vp := SubViewport.new()
 	vp.size = Vector2i(ceili(region.size.x * res), ceili(region.size.y * res))
 	vp.transparent_bg = true
@@ -47,9 +53,14 @@ static func bake(host: Node, region: Rect2, paint: Callable, res: float = 1.0) -
 	if is_instance_valid(vp):
 		vp.queue_free()
 	if img == null or img.is_empty():
+		push_warning("LayerBaker: bake failed (%s), drawing a reduced layer" % [vp_size(region, res)])
 		return []
 	var used := img.get_used_rect()
 	if used.size.x <= 0 or used.size.y <= 0:
 		return []
 	img = img.get_region(used)
 	return [ImageTexture.create_from_image(img), region.position + Vector2(used.position) / res, Vector2(used.size) / res]
+
+
+static func vp_size(region: Rect2, res: float) -> Vector2i:
+	return Vector2i(ceili(region.size.x * res), ceili(region.size.y * res))

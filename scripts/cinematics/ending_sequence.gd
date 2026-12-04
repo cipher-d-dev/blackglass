@@ -43,6 +43,8 @@ func _ready() -> void:
 
 
 func _play(run_time: float) -> void:
+	# The ending is a cinematic: it always plays at full speed.
+	Engine.time_scale = 1.0
 	var p := level.player
 	p.input_enabled = false
 	p.scripted_input_x = 1.0

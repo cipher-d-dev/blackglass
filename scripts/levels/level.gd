@@ -60,7 +60,9 @@ func _ready() -> void:
 			_intro()
 		else:
 			_drop_in()
-	Engine.time_scale = 1.0
+	Engine.time_scale = GameSettings.pace()
+	if FrameGovernor.wanted():
+		add_child(FrameGovernor.new())
 	# Level 1 doubles as a guided training run on the first play.
 	if TutorialDirector.wanted(self):
 		var tut := TutorialDirector.new()

@@ -61,6 +61,18 @@ func _process(delta: float) -> void:
 	_fx.queue_redraw()
 
 
+## Baking isn't possible here. Drawn live, the full-detail layers cost
+## hundreds of draw calls a frame, which slows a phone to single figures:
+## outside headless runs, keep the soft far layers and drop the detailed
+## ones instead.
+func _bake_failed() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	for sp in _specs:
+		if not _baked.has(sp[0]) and (sp[3] as float) >= 1.0:
+			(sp[0] as Node2D).visible = false
+
+
 ## A static layer: drawn live until it is baked, then as one texture.
 func _add_layer(paint: Callable, tiled: bool, res: float = 1.0) -> Node2D:
 	var n := Node2D.new()
@@ -90,7 +102,10 @@ func _bake_all() -> void:
 		var tiled: bool = sp[2]
 		var region := Rect2(-200, -BAKE_UP, SPAN + 400, size.y + BAKE_UP + BAKE_DOWN) if tiled else Rect2(Vector2.ZERO, size)
 		var b := await LayerBaker.bake(self, region, sp[1], sp[3])
-		if b.is_empty() or not is_inside_tree():
+		if not is_inside_tree():
+			return
+		if b.is_empty():
+			_bake_failed()
 			return
 		_baked[n] = b
 		n.material = LayerBaker.material()

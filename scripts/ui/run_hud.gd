@@ -42,6 +42,10 @@ func _ready() -> void:
 		status.player = level.player
 		status.position = Vector2(34, 88)
 		add_child(status)
+		# How far to the exit, top centre.
+		var meter := ProgressMeter.new()
+		meter.level = level
+		add_child(meter)
 	# Trick popup, centred, hidden until a trick lands.
 	_trick_label = Label.new()
 	_trick_label.add_theme_font_override(&"font", FONT_BOLD)

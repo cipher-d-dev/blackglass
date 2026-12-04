@@ -18,6 +18,8 @@ static var show_fps: bool = false
 ## "wide" (see more of the city) or "close" (Kael bigger on screen).
 static var camera_view: String = "close"
 static var graphics: String = "performance" if OS.has_feature("mobile") else "quality"
+## Game speed: "slow" (default, a calmer pace) or "fast" (full speed).
+static var game_speed: String = "slow"
 ## Level 1 guided tutorial: "first" (until Level 1 is cleared), "always", "off".
 static var tutorial: String = "first"
 static var _loaded: bool = false
@@ -37,6 +39,9 @@ static func load_settings() -> void:
 		show_fps = bool(cfg.get_value("video", "show_fps", show_fps))
 		camera_view = String(cfg.get_value("video", "camera", camera_view))
 		tutorial = String(cfg.get_value("game", "tutorial", tutorial))
+		game_speed = String(cfg.get_value("game", "speed", game_speed))
+	if not game_speed in ["slow", "fast"]:
+		game_speed = "slow"
 	if not control_scheme in ["simple", "swipe", "buttons"]:
 		control_scheme = "simple"
 	apply()
@@ -52,6 +57,7 @@ static func save() -> void:
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("video", "camera", camera_view)
 	cfg.set_value("game", "tutorial", tutorial)
+	cfg.set_value("game", "speed", game_speed)
 	cfg.save(PATH)
 	apply()
 
@@ -70,6 +76,12 @@ static func apply() -> void:
 		# Viewport mode draws the 2D scene at the 1280x720 base size and
 		# scales the result: ~2.8x fewer pixels on a 2400x1080 phone.
 		tree.root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if graphics == "performance" else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+
+
+## The time scale a level runs at: everything (Kael, Sentinels, traffic)
+## moves at this fraction of full speed. Slow-motion effects scale from it.
+static func pace() -> float:
+	return 0.8 if game_speed == "slow" else 1.0
 
 
 static func _set_bus(bus_name: String, linear: float) -> void:
