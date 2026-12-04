@@ -7,10 +7,14 @@ extends EndingSequence
 ## Then the epilogue film (EpilogueFilm): the morning after, Kael on a
 ## roof edge, and a drone with a white eye that types
 ##   THANK YOU, COURIER.  /  NOW OPERATING INDEPENDENTLY.
-## HALCYON / TO BE CONTINUED, credits, then the results: STORY COMPLETE.
+## Then the next district's title card and the results (KEY TRANSMITTED);
+## since Act IV (4 Dec) the credits roll after District 12 instead, unless
+## `credits` is on.
 
 ## Screens that expose Hale (billboards), in order.
 @export var hale_lines: PackedStringArray = ["ORDER 0417 · FESTIVAL", "AUTHORISED · DIR. HALE"]
+## Roll the credits and close the story here (the last district).
+@export var credits: bool = false
 
 
 func _play(run_time: float) -> void:
@@ -106,12 +110,13 @@ func _play(run_time: float) -> void:
 	ui.letterbox(false, 0.0)
 	ui.fade(0.0, 0.0)
 	await film.play()
-	await ui.caption("HALCYON", "TO BE CONTINUED", 3.6)
-	await film.roll_credits()
+	await ui.caption(outro_title, outro_sub, 3.6)
+	if credits:
+		await film.roll_credits()
 	await ui.fade(1.0, 0.0)
 	film.queue_free()
 	ui.fade(0.0, 0.8)
-	results_title = "STORY COMPLETE"
+	results_title = "STORY COMPLETE" if credits else "KEY TRANSMITTED"
 	await _show_results(run_time, -1.0)
 	finished = true
 

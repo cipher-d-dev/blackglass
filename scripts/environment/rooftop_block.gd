@@ -56,6 +56,12 @@ extends Node2D
 	set(v): silhouette = v; queue_redraw()
 @export var silhouette_color: Color = Color(0.016, 0.022, 0.032):
 	set(v): silhouette_color = v; queue_redraw()
+## The Undercity: sealed since 2031, the roofs have gone back to nature.
+## Grass along the edge, small trees and moss vines replace the roof gear.
+@export var overgrown: bool = false:
+	set(v): overgrown = v; queue_redraw()
+@export var moss_color: Color = Color(0.1, 0.24, 0.2):
+	set(v): moss_color = v; queue_redraw()
 
 var _time: float = 0.0
 ## Banners, warning lights and wall-run chevrons animate on this child, so
@@ -371,7 +377,9 @@ func _draw_silhouette() -> void:
 	draw_colored_polygon(pts, c)
 	# A faint cool edge: the walkable surface still reads at speed.
 	draw_line(Vector2(0, 0.5), Vector2(w, 0.5), Color(rim_color, 0.28), 1.0)
-	if props:
+	if overgrown:
+		_draw_overgrowth(rng, w, h, c)
+	elif props:
 		_silhouette_props(rng, w, c)
 	if railing:
 		_silhouette_fence(0.0, w, c)
@@ -614,3 +622,62 @@ func _draw_archive() -> void:
 	while mx < w - 24.0:
 		draw_line(Vector2(mx, 6), Vector2(mx, 11), Color(1, 1, 1, 0.07), 1.0)
 		mx += 48.0
+
+
+## Grass, trees and vines (overgrown). Static: drawn once and cached.
+func _draw_overgrowth(rng: RandomNumberGenerator, w: float, h: float, c: Color) -> void:
+	# Vines down the face first, so the roof growth sits on top of them.
+	var vx := rng.randf_range(10.0, 60.0)
+	while vx < w - 6.0:
+		var vl := rng.randf_range(40.0, minf(260.0, h * 0.6))
+		var pts := PackedVector2Array()
+		var sway := rng.randf_range(4.0, 10.0)
+		var ph := rng.randf() * TAU
+		var y := 0.0
+		while y <= vl:
+			pts.append(Vector2(vx + sin(y * 0.03 + ph) * sway, y))
+			y += 12.0
+		draw_polyline(pts, Color(moss_color, 0.75), rng.randf_range(1.5, 3.0))
+		# Leaves along the vine.
+		for k in range(1, pts.size(), 2):
+			var lp := pts[k]
+			var side := -1.0 if k % 4 == 1 else 1.0
+			draw_colored_polygon(PackedVector2Array([lp, lp + Vector2(side * 7.0, -3.0), lp + Vector2(side * 4.0, 4.0)]),
+				Color(moss_color.lightened(0.08), 0.8))
+		vx += rng.randf_range(30.0, 110.0)
+	# Moss stain under the lip.
+	draw_rect(Rect2(0, 1, w, 5), Color(moss_color, 0.5))
+	# One jagged grass strip along the whole roof edge (one polygon).
+	var g := PackedVector2Array([Vector2(w, 2), Vector2(0, 2)])
+	var x := 0.0
+	while x < w:
+		var bw := rng.randf_range(3.0, 7.0)
+		var bh := rng.randf_range(4.0, 14.0) * (1.6 if rng.randf() < 0.12 else 1.0)
+		g.append(Vector2(minf(x + bw * 0.5 + rng.randf_range(-2.0, 2.0), w), -bh))
+		x = minf(x + bw, w)
+		g.append(Vector2(x, -rng.randf_range(0.0, 2.0)))
+	draw_colored_polygon(g, c)
+	# Grass tips catching the light.
+	x = rng.randf_range(0.0, 30.0)
+	while x < w:
+		var th := rng.randf_range(5.0, 12.0)
+		draw_line(Vector2(x, 0), Vector2(x + rng.randf_range(-3.0, 3.0), -th), Color(moss_color.lightened(0.25), 0.55), 1.0)
+		x += rng.randf_range(10.0, 40.0)
+	# Small trees and bushes grown out of the roof.
+	var tx := rng.randf_range(60.0, 260.0)
+	while tx < w - 60.0:
+		if rng.randf() < 0.55:
+			var th := rng.randf_range(50.0, 110.0)
+			var lean := rng.randf_range(-14.0, 14.0)
+			var top := Vector2(tx + lean, -th)
+			draw_colored_polygon(PackedVector2Array([Vector2(tx - 4, 0), Vector2(tx + 4, 0), top + Vector2(2, 0), top - Vector2(2, 0)]), c)
+			var r := rng.randf_range(20.0, 34.0)
+			for k in 5:
+				var o := Vector2(rng.randf_range(-r, r), rng.randf_range(-r * 0.6, r * 0.3))
+				draw_circle(top + o, r * rng.randf_range(0.45, 0.75), c)
+			draw_arc(top + Vector2(-r * 0.2, -r * 0.35), r * 0.6, PI * 1.05, PI * 1.6, 8, Color(moss_color.lightened(0.2), 0.6), 1.5)
+		else:
+			var bpos := Vector2(tx, 0)
+			for k in 3:
+				draw_circle(bpos + Vector2(k * 9.0 - 9.0, -8.0 - (k % 2) * 4.0), rng.randf_range(8.0, 12.0), c)
+		tx += rng.randf_range(260.0, 520.0)

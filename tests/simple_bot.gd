@@ -201,7 +201,10 @@ func _run() -> void:
 		boss.defeated.connect(func() -> void: print("  boss defeated at t=%.1f" % _t))
 	var tut0 := lvl.get_node_or_null(^"Tutorial") as TutorialDirector
 	if tut0 != null:
-		tut0.graduated.connect(func() -> void: print("  TUTORIAL GRADUATED at x %.0f t=%.1f" % [p.global_position.x, _t]))
+		tut0.graduated.connect(func() -> void:
+			print("  TUTORIAL GRADUATED at x %.0f t=%.1f" % [p.global_position.x, _t])
+			create_timer(1.0, true, false, true).timeout.connect(func() -> void:
+				print("  AFTER GRADUATION time_scale %.2f (pace %.2f)" % [Engine.time_scale, GameSettings.pace()])))
 	var done := [false]
 	lvl.run_finished.connect(func(t: float) -> void: done[0] = true; _prof_report(); print("FINISHED in %.2fs, respawns %d, hp %d, hits %d" % [t, _respawns, p.health.hp, _hits]))
 	var censused := false

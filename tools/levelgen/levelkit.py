@@ -125,7 +125,11 @@ def build(cfg, out):
         props = dict(props, **pal)
         props.update(cfg.get("layer_overrides", {}).get(name, {}))
         base = props.pop("base_y", base)
-        w.node(f"{name}Parallax", "Parallax2D", ".", z_index=-5, scroll_scale=(sx, sy), repeat_size=(1800, 0), repeat_times=1)
+        extra = {}
+        if cfg.get("autoscroll"):
+            # A moving train: the city streams past, nearer layers faster.
+            extra["autoscroll"] = (-float(cfg["autoscroll"]) * sx, 0.0)
+        w.node(f"{name}Parallax", "Parallax2D", ".", z_index=-5, scroll_scale=(sx, sy), repeat_size=(1800, 0), repeat_times=1, **extra)
         w.node(f"{name}City", "Node2D", f"{name}Parallax", script=S["vista"], width=1800.0, base_y=float(base), **props)
         sp = cfg.get("spire")
         if sp and name == "Mid":
@@ -159,11 +163,18 @@ def build(cfg, out):
     for i, ((x, y), end, sag, seed) in enumerate(cfg.get("string_lights", [])):
         w.node(f"Lights{i}", "Node2D", "Dressing", position=(x, y), script=S["lights"], end_point=end, sag=float(sag), seed_value=seed)
 
+    if cfg.get("guideway"):
+        gw = w.ext_resource("Script", "res://scripts/environment/guideway.gd", "guideway")
+        g = cfg["guideway"]
+        w.node("Guideway", "Node2D", ".", position=(0, g["y"]), script=gw, x_range=g["x_range"], speed=float(g.get("speed", 1500.0)))
+
     w.node("Geometry", "Node2D", ".")
     for name, x, y, bw, bh, opts in cfg["blocks"]:
         opts = dict(opts)
         if "kind" in opts:
             opts["kind"] = KINDS[opts["kind"]]
+        if cfg.get("overgrown") and "kind" not in opts and opts.setdefault("overgrown", True):
+            opts.setdefault("moss_color", cfg["overgrown"])
         if cfg.get("world") == "core":
             # Interior: no water towers or roof vents.
             opts["props"] = False
@@ -278,7 +289,9 @@ def build(cfg, out):
     e = cfg["ending"]
     screens = ", ".join(f'NodePath("../Dressing/Wanted{i}")' for i in range(len(cfg.get("wanted", []))))
     end_script = S["ending"]
-    if e.get("finale"):
+    if e.get("finale") == "truth":
+        end_script = w.ext_resource("Script", "res://scripts/cinematics/truth_finale.gd", "finale")
+    elif e.get("finale"):
         end_script = w.ext_resource("Script", "res://scripts/cinematics/finale_sequence.gd", "finale")
     w.node("Ending", "Node", ".", node_paths=["level", "camera"], script=end_script, level='NodePath("..")',
            camera='NodePath("../Camera")', stop_x=float(e["stop_x"]), look_at=e["look_at"],
@@ -293,6 +306,11 @@ def build(cfg, out):
     w.node("Player", None, ".", instance=player, position=cfg["spawn"])
     w.node("Camera", "Camera2D", ".", node_paths=["target"], script=S["cam"], process_callback=0,
            zoom=(1.1, 1.1), target='NodePath("../Player")')
+
+    if cfg.get("water"):
+        fw = w.ext_resource("Script", "res://scripts/environment/flood_water.gd", "flood")
+        wt = cfg["water"]
+        w.node("Flood", "Node2D", ".", position=(0, wt["y"]), script=fw, x_range=wt.get("x_range", (-3000, 40000)))
 
     rain = cfg.get("rain")
     if rain:

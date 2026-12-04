@@ -39,6 +39,9 @@ extends Node2D
 @export var billboards: int = 0
 @export var billboard_texts: PackedStringArray = PackedStringArray(["BLACKOUT PROTOCOL", "UNITY FESTIVAL"])
 @export var bake: bool = true
+## The Undercity: trees on the roofs, vines down the towers.
+@export var overgrown: bool = false
+@export var foliage_color: Color = Color("1f4a3c")
 
 var _static_only: bool = false
 var _baked: Texture2D
@@ -179,7 +182,9 @@ func _slab(rng: RandomNumberGenerator, x: float, w: float, h: float, wedge: bool
 	draw_line(Vector2(x, top + slope), Vector2(x + w, top), _h(edge_color), 2.0)
 	draw_line(Vector2(x + 1, top + slope), Vector2(x + 1, base), _h(Color(edge_color, 0.35)), 1.5)
 	draw_line(Vector2(x + w, top), Vector2(x + w + sw, top + sw * 0.18 + (slope * 0.2 if wedge else 0.0)), _h(edge_color.darkened(0.2)), 1.5)
-	if not wedge and rng.randf() < detail:
+	if overgrown:
+		_overgrowth(rng, x, w, h, top + slope * 0.5, base)
+	elif not wedge and rng.randf() < detail:
 		_roof_clutter(rng, x, w, top)
 
 
@@ -233,6 +238,38 @@ func _lit(r: Rect2) -> void:
 
 
 # --- Rooftop clutter -------------------------------------------------------
+
+func _overgrowth(rng: RandomNumberGenerator, x: float, w: float, h: float, top: float, base: float) -> void:
+	var s := clampf(floor_h / 24.0, 0.45, 1.4)
+	var leaf := _h(foliage_color)
+	var leaf_hi := _h(foliage_color.lightened(0.18))
+	# Vines hanging down the front face.
+	var vx := x + rng.randf_range(4.0, 20.0)
+	while vx < x + w - 4.0:
+		var vl := h * rng.randf_range(0.15, 0.6)
+		var pts := PackedVector2Array()
+		var ph := rng.randf() * TAU
+		var y := top
+		while y < minf(top + vl, base):
+			pts.append(Vector2(vx + sin((y - top) * 0.05 + ph) * 3.0 * s, y))
+			y += 8.0
+		if pts.size() > 1:
+			draw_polyline(pts, Color(leaf, 0.85), rng.randf_range(1.5, 3.5) * s)
+		vx += rng.randf_range(8.0, 28.0) * s
+	# Trees and shrubs on the roof.
+	var px := x + rng.randf_range(4.0, 16.0)
+	while px < x + w - 6.0:
+		var r := rng.randf_range(6.0, 14.0) * s
+		var trunk := rng.randf_range(0.0, 16.0) * s
+		if trunk > 2.0:
+			draw_line(Vector2(px, top), Vector2(px, top - trunk), _h(shade_color.darkened(0.2)), 1.5 * s)
+		var c := Vector2(px, top - trunk - r * 0.4)
+		draw_circle(c, r, leaf)
+		draw_circle(c + Vector2(r * 0.7, r * 0.25), r * 0.7, leaf)
+		draw_circle(c - Vector2(r * 0.6, -r * 0.3), r * 0.6, leaf)
+		draw_arc(c, r, PI * 1.1, PI * 1.6, 6, leaf_hi, 1.2)
+		px += r * rng.randf_range(1.6, 3.2)
+
 
 func _roof_clutter(rng: RandomNumberGenerator, x: float, w: float, top: float) -> void:
 	var c := _h(shade_color.darkened(0.12))

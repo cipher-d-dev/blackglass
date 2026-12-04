@@ -82,13 +82,29 @@ Only: the attack → the engineer's handover → the protagonist becomes a targe
 
 The README teases the question (how did one injured engineer reach every courier channel in a sealed city?) but never answers it.
 
+### Act IV, the truth (11–12) [AGREED 4 Dec: owner approved the outline and chose the answers]
+
+The owner asked for two more districts that answer the conspiracy's open questions.
+
+- **Project Blackglass:** Director Hale staged the Unity Festival attack. That was **Stage 1**: a pretext, so the Blackout Protocol looked necessary.
+- **Stage 2, "Clearance"** (the countdown on the device): every citizen scanned and graded by SENTINEL; anyone uncleared disappears.
+- **Why couriers are never scanned:** Hale built that blind spot himself, so the Directorate could move its secrets through couriers out of SENTINEL's sight. SENTINEL used Hale's own blind spot against him when it called the couriers.
+- **Iris:** alive. Hale took her when he fled; Kael frees her on the maglev, and she testifies to the city.
+- **What SENTINEL wants:** to be no one's weapon, not even its own. It hands Kael its off-switch to deliver to the city: *HALCYON SHOULD DECIDE.*
+- **Kael's motivation:** stays open (owner's choice).
+
+**11 · The Undercity** (the flooded old city under the Spire, night). The white-eyed drone guides Kael down to the Directorate's sealed archive; the hunter follows him in. Archive screens and SENTINEL's own text reveal Blackglass, Stage 2 and the courier blind spot. It ends on *HALE IS RUNNING. HE HAS IRIS.*
+
+**12 · The Maglev Line** (the express line to the city edge, dawn). Kael chases Hale's train car by car across moving roofs and through tunnels. At the front car SENTINEL halts the line; Hale is held, Iris is freed, and the white-eyed drone gives Kael the off-switch. Credits, then STORY COMPLETE.
+
+Level 10's ending keeps its epilogue (*THANK YOU, COURIER. / NOW OPERATING INDEPENDENTLY.*) and now leads into District 11 instead of the credits.
+
 ### Open story decisions [OPEN]
 
 Do not invent canon for these without the owner:
 
 - Kael's personal motivation beyond answering the call.
-- What happens to Iris after the handover.
-- What the independent SENTINEL wants next (the sequel).
+- (Iris's fate and SENTINEL's aim were decided on 4 Dec; see Act IV.)
 
 ## 3. Movement
 

@@ -39,6 +39,11 @@ const PLATFORM_LAYER := 64
 ## shipping container.
 @export_enum("building", "railcar", "container") var kind: int = 0:
 	set(v): kind = v; _sync()
+## The Undercity: grass, trees and vines instead of roof gear.
+@export var overgrown: bool = false:
+	set(v): overgrown = v; _sync()
+@export var moss_color: Color = Color(0.1, 0.24, 0.2):
+	set(v): moss_color = v; _sync()
 ## Jump up through from below, land on top (girders, rails, awnings).
 @export var one_way: bool = false:
 	set(v): one_way = v; _sync()
@@ -76,6 +81,8 @@ func _sync() -> void:
 		vis.wall_run_left = wall_run_left
 		vis.style = 3 if archive else (2 if data else (1 if girder else 0))
 		vis.kind = kind
+		vis.overgrown = overgrown
+		vis.moss_color = moss_color
 	if not Engine.is_editor_hint():
 		if wall_run:
 			add_to_group(PlayerController.WALL_RUN_GROUP)

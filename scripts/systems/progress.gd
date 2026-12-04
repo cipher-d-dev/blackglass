@@ -26,6 +26,10 @@ const LEVELS := [
 		"scene": "res://scenes/levels/level_09_uplink.tscn"},
 	{"id": "level_10", "num": "10", "title": "THE CORE", "place": "SENTINEL CORE · NIGHT",
 		"scene": "res://scenes/levels/level_10_core.tscn"},
+	{"id": "level_11", "num": "11", "title": "THE UNDERCITY", "place": "FLOODED OLD CITY · NIGHT",
+		"scene": "res://scenes/levels/level_11_undercity.tscn"},
+	{"id": "level_12", "num": "12", "title": "THE MAGLEV LINE", "place": "EXPRESS LINE · DAWN",
+		"scene": "res://scenes/levels/level_12_maglev.tscn"},
 ]
 const RANKS := ["S", "A", "B", "C"]
 

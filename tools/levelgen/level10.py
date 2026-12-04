@@ -82,7 +82,7 @@ cfg = dict(
     wanted_text="SENTINEL CORE",
     wanted=[(ox + 360, oy, (250, 76), 120), (ox + 920, oy, (320, 96), 100), (ox + 640, oy, (360, 110), 330)],
     ending=dict(stop_x=ox + 420, look_at=(ox + 640, oy - 380), kicker="DISTRICT 10  ·  THE CORE",
-                outro=("HALCYON", "TO BE CONTINUED"), par=(85, 105, 140), finale=True, camera_offset=(140, -90)),
+                outro=("THE UNDERCITY", "NEXT  ·  DISTRICT 11"), par=(85, 105, 140), finale=True, camera_offset=(140, -90)),
     sky_drones=[(3000, -900, 20), (9000, -1200, -20), (16000, -1500, 15), (21000, -1500, -15), (26000, -1700, 10)],
     hints=[
         (15400, DECK_Y - 300, "THE DOORS ARE SEALED · PULSE THE RELAYS", "THE DOORS ARE SEALED · TAP TO PULSE THE RELAYS",

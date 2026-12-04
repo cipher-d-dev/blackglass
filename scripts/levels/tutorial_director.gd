@@ -409,8 +409,11 @@ func _graduate() -> void:
 	active = false
 	Store.training = false
 	_grad_t = 0.0
-	if _phase != 3:
-		Engine.time_scale = GameSettings.pace()
+	# _process stops driving the release ramp once inactive, so the game
+	# would stay in slow motion: back to full pace now.
+	Engine.time_scale = GameSettings.pace()
+	_phase = 0
+	waiting_for = &""
 	if _blimp != null:
 		_blimp.set(&"visible", true)
 	_skip.visible = false

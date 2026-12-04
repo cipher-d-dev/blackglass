@@ -701,8 +701,8 @@ look_at = Vector2(26820.0, -1340.0)
 screens = Array[NodePath]([NodePath("../Dressing/Wanted0"), NodePath("../Dressing/Wanted1"), NodePath("../Dressing/Wanted2")])
 device = false
 kicker = "DISTRICT 10  ·  THE CORE"
-outro_title = "HALCYON"
-outro_sub = "TO BE CONTINUED"
+outro_title = "THE UNDERCITY"
+outro_sub = "NEXT  ·  DISTRICT 11"
 camera_offset = Vector2(140.0, -90.0)
 par = Vector3(85, 105, 140)
 
