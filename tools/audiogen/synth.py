@@ -223,24 +223,48 @@ def make_sfx():
 
 # ---------------------------------------------------------------- ambience
 def make_ambience():
+    # A soft, continuous bed of rain: no clicks. Each channel is its own
+    # noise (wide, not phasey), shaped pink-ish and rolled off before it gets
+    # hissy; the "drops" are many tiny low-passed patters buried in it.
     d = 24.0
-    rain = fft_filter(noise(d), 1800, 9000) * 0.25
-    drops = np.zeros(int(d * SR))
-    for _ in range(1400):
-        s = int(rng.uniform(0, d - 0.02) * SR)
-        p = highpass(noise(0.012), 3000) * env(0.012, 0.0005, 0.003) * rng.uniform(0.1, 0.5)
-        drops[s:s + len(p)] += p
-    wind = lowpass(noise(d), 350) * (0.6 + 0.4 * np.sin(2 * np.pi * t_axis(d) / 8.0))
-    siren_t = t_axis(d)
-    siren = np.sin(2 * np.pi * np.cumsum(700 + 180 * np.sin(2 * np.pi * siren_t / 3.0)) / SR) * 0.035
-    siren *= 0.5 + 0.5 * np.sin(2 * np.pi * siren_t / d)  # comes and goes
-    amb = mix(rain, drops * 0.6, wind * 0.9, lowpass(siren, 2000))
-    # Seamless loop: crossfade the tail into the head.
-    x = int(1.5 * SR)
-    amb[:x] = amb[:x] * np.linspace(0, 1, x) + amb[-x:] * np.linspace(1, 0, x)
-    amb = amb[:-x]
-    st = np.stack([amb, np.roll(amb, 2205)], axis=1)
-    write_ogg(os.path.join(SFX_DIR, "ambience_rain.ogg"), normalize(st, 0.5), 3)
+    n = int(d * SR)
+    t = t_axis(d)
+
+    def bed():
+        w = rng.standard_normal(n)
+        X = np.fft.rfft(w)
+        f = np.fft.rfftfreq(n, 1 / SR)
+        X /= np.sqrt(np.maximum(f, 60.0))           # pink-ish
+        x = np.fft.irfft(X, n)
+        x = fft_filter(x, 250, 5200, 0.3)
+        return x / np.max(np.abs(x))
+
+    def patter():
+        x = np.zeros(n)
+        for _ in range(9000):
+            s = int(rng.uniform(0, d - 0.05) * SR)
+            ln = int(rng.uniform(0.02, 0.04) * SR)
+            e = np.exp(-np.arange(ln) / (rng.uniform(0.004, 0.009) * SR))
+            e[: int(0.002 * SR)] *= np.linspace(0, 1, int(0.002 * SR))   # no click
+            fr = rng.uniform(900, 2600)
+            x[s:s + ln] += np.sin(2 * np.pi * fr * np.arange(ln) / SR) * e * rng.uniform(0.05, 0.25)
+        return lowpass(x, 4000)
+
+    swell = 0.85 + 0.15 * np.sin(2 * np.pi * t / 12.0)     # gusts, period divides d
+    wind = lowpass(rng.standard_normal(n), 300)
+    wind = wind / np.max(np.abs(wind)) * (0.6 + 0.4 * np.sin(2 * np.pi * t / 8.0))
+    siren = np.sin(2 * np.pi * np.cumsum(700 + 180 * np.sin(2 * np.pi * t / 3.0)) / SR) * 0.03
+    siren *= 0.5 - 0.5 * np.cos(2 * np.pi * t / d)          # comes and goes, 0 at the seam
+    chans = []
+    for _ in range(2):
+        c = bed() * 0.55 * swell + patter() * 0.5 + wind * 0.35 + lowpass(siren, 2000)
+        # Seamless loop: equal-power crossfade of the tail into the head.
+        x = int(2.0 * SR)
+        k = np.linspace(0, np.pi / 2, x)
+        c[:x] = c[:x] * np.sin(k) + c[-x:] * np.cos(k)
+        chans.append(c[:-x])
+    st = np.stack(chans, axis=1)
+    write_ogg(os.path.join(SFX_DIR, "ambience_rain.ogg"), normalize(st, 0.5), 7)
 
 
 # ---------------------------------------------------------------- music
@@ -408,6 +432,9 @@ if __name__ == "__main__":
     import sys
     if "solemn" in sys.argv:
         make_solemn()
+        sys.exit(0)
+    if "rain" in sys.argv:
+        make_ambience()
         sys.exit(0)
     make_sfx()
     make_ambience()

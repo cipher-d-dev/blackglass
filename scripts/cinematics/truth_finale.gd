@@ -9,7 +9,8 @@ extends EndingSequence
 ## late and goes down at the edge. The line halts and the white-eyed drones
 ## come down, and it looks like an arrest, until their eyes turn red. They
 ## are his. They lift him away: "Good luck next time, Kael. Your efforts were
-## for nothing." The last white eye types THANK YOU, COURIER. and turns red:
+## for nothing." The last white eye types THANK YOU, COURIER., turns red
+## and signs it: YOU DELIVERED EVERYTHING I NEEDED. — DIRECTOR HALE.
 ## Level 10's victory was Hale's plan all along (Act IV, option A).
 
 @export var halt_lines: PackedStringArray = ["LINE 1 · HALTED", "BY ORDER OF SENTINEL"]
@@ -229,14 +230,18 @@ func _play(run_time: float) -> void:
 	await ui.wait(0.8)
 	var texts: Array[Node] = [drone, _hale]
 	texts.append_array(guards)
-	var st := _type("THANK YOU, COURIER.", p.global_position + Vector2(-10, -290))
+	# The same words the white eye typed after Level 10, and then the truth:
+	# it was Hale's drone all along. Kael did his work for him.
+	var st := _type("THANK YOU, COURIER.", p.global_position + Vector2(-10, -330))
 	texts.append(st)
-	await ui.wait(0.09 * 19 + 1.8)
+	await ui.wait(0.09 * 19 + 1.4)
 	drone.set(&"eye_color", RED)
 	Audio.sfx(&"lock_on", null, -4.0)
 	await ui.wait(0.8)
-	texts.append(_type("— H.", p.global_position + Vector2(-10, -240)))
-	await ui.wait(2.6)
+	texts.append(_type("YOU DELIVERED EVERYTHING I NEEDED.", p.global_position + Vector2(-10, -290)))
+	await ui.wait(0.09 * 34 + 1.0)
+	texts.append(_type("— DIRECTOR HALE", p.global_position + Vector2(-10, -250)))
+	await ui.wait(3.0)
 
 	Audio.solemn(false)
 	await ui.fade(1.0, 2.2)

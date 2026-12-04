@@ -226,8 +226,10 @@ func _draw() -> void:
 	# Iris's cry, over her.
 	if _line_t >= 0.0 and _iris != null and is_instance_valid(_iris):
 		var a := clampf(minf(_line_t / 0.12, (1.8 - _line_t) / 0.4), 0.0, 1.0)
-		var at := _iris.global_position - global_position + Vector2(-100, -70)
 		var f := CinematicUI.FONT_SEMI
 		var size := 30
-		draw_string_outline(f, at, _line, HORIZONTAL_ALIGNMENT_CENTER, 200, size, 7, Color(0, 0, 0, 0.8 * a))
-		draw_string(f, at, _line, HORIZONTAL_ALIGNMENT_CENTER, 200, size, Color(IRIS_COL, a))
+		# Sized to the line, centred over her: never clipped.
+		var w := f.get_string_size(_line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var at := _iris.global_position - global_position + Vector2(-w * 0.5, -70)
+		draw_string_outline(f, at, _line, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 7, Color(0, 0, 0, 0.8 * a))
+		draw_string(f, at, _line, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(IRIS_COL, a))
