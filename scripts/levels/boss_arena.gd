@@ -52,6 +52,7 @@ func _physics_process(delta: float) -> void:
 		_tip_t += delta
 		if _tip_t > SPLASH:
 			_tip_t = -1.0
+			_gear_t = 0.0
 	queue_redraw()
 
 
@@ -142,9 +143,15 @@ const BOSS_RED := Color(1.0, 0.3, 0.22)
 
 var _prompts: Node2D
 var _pops: Array = []   ## [world pos, damage, age]
+## Seconds since the splash ended: owned gear is shown for a moment.
+var _gear_t: float = -1.0
 
 
 func _process(delta: float) -> void:
+	if _gear_t >= 0.0:
+		_gear_t += delta
+		if _gear_t > 4.5:
+			_gear_t = -1.0
 	for pp in _pops:
 		pp[2] += delta
 	_pops = _pops.filter(func(pp: Array) -> bool: return pp[2] < 0.9)
@@ -209,9 +216,12 @@ func _draw_prompts() -> void:
 		for i in 4:
 			var d := Vector2.from_angle(PI * 0.25 + i * PI * 0.5)
 			_prompts.draw_line(v + d * (r + 4.0), v + d * (r + 18.0), Color(HOT, 0.9), 3.0)
-		_prompts.draw_string_outline(f, v + Vector2(-60, -r - 22), "KICK!", HORIZONTAL_ALIGNMENT_CENTER, 120, 24, 6, Color(0, 0, 0, 0.85))
-		_prompts.draw_string(f, v + Vector2(-60, -r - 22), "KICK!", HORIZONTAL_ALIGNMENT_CENTER, 120, 24, Color(1, 0.9, 0.6, 0.6 + 0.4 * pulse))
+		var kick := "KICK! ×2" if Store.equipped("gear_pulse_gauntlet") else "KICK!"
+		_prompts.draw_string_outline(f, v + Vector2(-80, -r - 22), kick, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, 6, Color(0, 0, 0, 0.85))
+		_prompts.draw_string(f, v + Vector2(-80, -r - 22), kick, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, Color(1, 0.9, 0.6, 0.6 + 0.4 * pulse))
 		return
+	if act == "" and _gear_t >= 0.0 and Store.equipped("gear_jet_pack"):
+		_draw_jet_hint(p.global_position + Vector2(0, -175), _gear_t)
 	if act == "" or k < 0.25:
 		return
 	var c := p.global_position + Vector2(0, -170)
@@ -226,6 +236,23 @@ func _draw_prompts() -> void:
 	var d := -1.0 if act == "jump" else 1.0
 	_prompts.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 14 * d), c + Vector2(-12, 1 * d), c + Vector2(12, 1 * d)]), Color(col, appear))
 	_prompts.draw_rect(Rect2(c.x - 4, c.y - 13 if d > 0 else c.y - 1, 8, 14), Color(col, appear))
+
+
+## "Your jet pack works here": two up-swipes and HOLD over Kael, a few
+## seconds after FIGHT!.
+func _draw_jet_hint(c: Vector2, t: float) -> void:
+	var f := CinematicUI.FONT_SEMI
+	var a := clampf(minf(t / 0.3, (4.5 - t) / 0.5), 0.0, 1.0)
+	var bob := sin(t * 6.0) * 3.0
+	_prompts.draw_rect(Rect2(c + Vector2(-78, -26), Vector2(156, 52)), Color(0, 0.05, 0.1, 0.65 * a))
+	_prompts.draw_rect(Rect2(c + Vector2(-78, -26), Vector2(156, 52)), Color(CYAN, 0.8 * a), false, 2.0)
+	for i in 2:
+		var x := c.x - 52 + i * 26
+		var y := c.y + bob * (1 if i == 0 else -1)
+		_prompts.draw_colored_polygon(PackedVector2Array([Vector2(x, y - 14), Vector2(x - 9, y - 3), Vector2(x + 9, y - 3)]), Color(CYAN, a))
+		_prompts.draw_rect(Rect2(x - 3, y - 4, 6, 14), Color(CYAN, a))
+	_prompts.draw_string(f, c + Vector2(-6, -2), "HOLD", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, a))
+	_prompts.draw_string(f, c + Vector2(-6, 18), "JET PACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(CYAN, 0.85 * a))
 
 
 func _draw() -> void:

@@ -66,12 +66,35 @@ func _show_menu() -> void:
 			Engine.time_scale = GameSettings.pace()
 			arena.retry()
 			queue_free()))
+	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	if arena != null and arena.fighting and touch and GameSettings.control_scheme != "buttons":
+		# Buttons give full control of distance and timing in this fight.
+		_menu.add_child(UIKit.button("RETRY WITH BUTTONS", func() -> void:
+			GameSettings.control_scheme = "buttons"
+			GameSettings.apply()
+			GameSettings.save()
+			get_tree().call_group(&"touch_controls", &"refresh_scheme")
+			get_tree().call_group(&"hints", &"refresh")
+			get_tree().paused = false
+			Engine.time_scale = GameSettings.pace()
+			arena.retry()
+			queue_free()))
 	_menu.add_child(UIKit.button("RESTART LEVEL", _restart))
 	_menu.add_child(UIKit.button("QUIT TO TITLE", _quit))
-	if arena != null and arena.fighting and not Store.equipped("gear_pulse_gauntlet"):
-		var tip := UIKit.caption("Too tough? The Pulse Gauntlet in the store doubles kick damage.", 15, Color(1.0, 0.82, 0.35))
-		tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_menu.add_child(tip)
+	if arena != null and arena.fighting:
+		var tips: Array[String] = []
+		if not Store.equipped("gear_pulse_gauntlet"):
+			tips.append("Too tough? The Pulse Gauntlet in the store doubles kick damage.")
+		if Store.equipped("gear_jet_pack"):
+			tips.append("Jet Pack: jump, then %s to fly over his lasers." % ("swipe up again and keep your finger down" if touch and GameSettings.control_scheme != "buttons" else "press and hold JUMP again in the air"))
+		else:
+			tips.append("The Jet Pack in the store can fly you over his lasers.")
+		for t in tips:
+			var tip := UIKit.caption(t, 15, Color(1.0, 0.82, 0.35))
+			tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			tip.custom_minimum_size.x = 520
+			_menu.add_child(tip)
 	create_tween().tween_property(_menu, "modulate:a", 1.0, 0.35)
 	(_menu.get_child(3) as Button).grab_focus.call_deferred()
 

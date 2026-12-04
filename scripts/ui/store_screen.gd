@@ -175,7 +175,7 @@ func _select(id: String) -> void:
 func _refresh() -> void:
 	var it: Dictionary = Store.ITEMS[_sel]
 	_name.text = it.name
-	_blurb.text = it.blurb
+	_blurb.text = Store.blurb(_sel)
 	var owned := Store.owns(_sel)
 	var price := Store.price(_sel)
 	match it.kind:

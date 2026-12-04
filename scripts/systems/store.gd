@@ -99,6 +99,28 @@ static func reload() -> void:
 	_load()
 
 
+## The item's description, with how to use gear spelled out for the
+## controls this device actually has.
+static func blurb(id: String) -> String:
+	var it: Dictionary = ITEMS.get(id, {})
+	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	var buttons := GameSettings.control_scheme == "buttons"
+	var jump := "press JUMP" if (buttons or not touch) else "swipe up"
+	match id:
+		"gear_jet_pack":
+			return "Fly. Jump, then in the air %s again and keep %s to thrust. Refuels on landing. Lifts you over Hale's lasers and shockwaves." % [
+				jump, "holding it" if (buttons or not touch) else "your finger down"]
+		"gear_kinetic_boots":
+			return "Jump again in mid-air: jump, then %s a second time." % jump
+		"gear_pulse_gauntlet":
+			return "Always on once bought. Pulse recharges faster and reaches further, and your kicks do double damage to Hale."
+		"gear_jacket":
+			return "Always on once bought. Take one more hit, in every level and the fight with Hale."
+		"gear_shard_magnet":
+			return "Always on once bought. Data shards nearby fly to you."
+	return String(it.get("blurb", ""))
+
+
 static func balance() -> int:
 	_load()
 	return _balance
