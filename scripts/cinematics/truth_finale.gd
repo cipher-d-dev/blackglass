@@ -173,6 +173,8 @@ func _play(run_time: float) -> void:
 		anim.cutscene("kneel")
 	await back.finished
 	_hale.play("idle", 0.3)
+	await ui.wait(0.3)
+	await ui.dialogue("KAEL", "Iris...", 1.4, Color(0.45, 0.9, 1.0))
 
 	# The line stops. The white eyes come down. It looks like an arrest.
 	_brake(3.2)
@@ -193,7 +195,10 @@ func _play(run_time: float) -> void:
 		g.set(&"beam_alpha", 0.14)
 	Audio.sfx(&"lock_on", null, 0.0)
 	_screens(won_lines)
-	await ui.wait(1.1)
+	await ui.wait(0.6)
+	# He sees it: Hale won. All of it was Hale's.
+	await ui.dialogue("KAEL", "It can't be.....", 1.6, Color(0.45, 0.9, 1.0))
+	await ui.wait(0.3)
 	_hale.play("taunt", 0.25)
 	ui.dialogue("HALE", "Good luck next time, Kael.", 2.2, Color(1.0, 0.42, 0.34))
 	await ui.wait(2.8)
