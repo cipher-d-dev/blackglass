@@ -286,6 +286,26 @@ def build(cfg, out):
         for i, r in enumerate(cfg["relays"]):
             w.node(f"Relay{i}", "Node2D", ".", position=r[:2], script=rg,
                    door_height=float(r[2]) if len(r) > 2 else 640.0)
+    if cfg.get("tunnels"):
+        tn = w.ext_resource("Script", "res://scripts/environment/train_tunnel.gd", "tunnel")
+        for i, t in enumerate(cfg["tunnels"]):
+            w.node(f"Tunnel{i}", "Node2D", "Dressing", position=(t["x"], 0), script=tn, length=float(t["length"]),
+                   ceiling_y=float(t.get("ceiling", -400.0)))
+    if cfg.get("bridges"):
+        br = w.ext_resource("Script", "res://scripts/environment/truss_bridge.gd", "bridge")
+        for i, b in enumerate(cfg["bridges"]):
+            w.node(f"Bridge{i}", "Node2D", "Dressing", position=(b["x"], 0), script=br, length=float(b["length"]))
+    if cfg.get("passing_trains"):
+        pt = w.ext_resource("Script", "res://scripts/environment/passing_train.gd", "passtrain")
+        for i, x in enumerate(cfg["passing_trains"]):
+            w.node(f"PassingTrain{i}", "Node2D", "Dressing", position=(x, 0), script=pt)
+    if cfg.get("sightings"):
+        cs = w.ext_resource("Script", "res://scripts/levels/chase_sighting.gd", "sighting")
+        for i, s in enumerate(cfg["sightings"]):
+            lines = ", ".join(f'"{l}"' for l in s["lines"])
+            w.node(f"Sighting{i}", "Node2D", ".", node_paths=["level"], position=(s["x"], 0), script=cs,
+                   level='NodePath("..")', ahead=float(s.get("ahead", 820.0)), vanish_x=float(s["vanish_x"]),
+                   vanish=s["vanish"], lines=f"PackedStringArray({lines})", glance=s.get("glance", False))
     chase = cfg.get("chase")
     if chase:
         w.node("Hunter", None, "Enemies", instance=hunter_scene, position=chase["hunter_at"])

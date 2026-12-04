@@ -12,6 +12,9 @@ var passive := false
 var lvl: Level
 var p: PlayerController
 var _t := 0.0
+## shots=PREFIX: save a frame every 0.5 s (run under a display, not headless).
+var _shots := ""
+var _shot_n := 0
 var _best_x := -99999.0
 var _respawns := 0
 var _cool := 0.0
@@ -72,6 +75,8 @@ func _init() -> void:
 			_nopulse = true
 		elif a == "profile":
 			_profile = true
+		elif a.begins_with("shots="):
+			_shots = a.substr(6)
 		elif a.begins_with("hide="):
 			_hide = a.substr(5).split(",")
 	GameSettings.control_scheme = "swipe" if classic else "simple"
@@ -219,6 +224,9 @@ func _run() -> void:
 		await physics_frame
 		var d := 1.0 / 60.0
 		_t += d
+		if _shots != "" and _t > (_shot_n + 1) * 0.5:
+			_shot_n += 1
+			root.get_texture().get_image().save_png("%s_%03d.png" % [_shots, _shot_n])
 		if _profile and not censused and _t > 20.0:
 			censused = true
 			print("CENSUS t=20 " + _census())

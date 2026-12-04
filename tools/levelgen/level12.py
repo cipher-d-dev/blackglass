@@ -1,17 +1,24 @@
 """Level 12 — The Maglev Line. Dawn on the express line to the city edge:
-Hale is on the front car with Iris. Kael runs the train car by car while the
-city streams past (Act IV finale, agreed 4 Dec). Between cars is a fall.
+Hale is on the train with Iris. Kael runs it car by car while the city
+streams past (Act IV finale). Between cars is a fall. Twice Kael catches
+sight of Hale ahead, Iris over his shoulder, and twice Hale gets away (owner's
+brief, 4 Dec: build the suspense before the end).
 
 Usage: python3 tools/levelgen/level12.py scenes/levels/level_12_maglev.tscn
 
   S1 Platform      — drop onto the moving train
   S2 Rear cars     — vault the roof gear, dive under a signal gantry
   S3 Flatcar       — a Sentinel riding the flatcar; swing the catenary gap
-  S4 Double-deck   — up onto the tall car, dive the second gantry
-  S5 The hunter    — the hunter catches the train: run
-  S6 Front cars    — a second Sentinel, the last gantry
-  S7 Hale's car    — the front car (finish): Hale drops Iris, his drones lift
-                     him away (truth finale, credits)
+  S4 SIGHTING 1    — Hale runs the roofs ahead with Iris ("KAEL!"); he drops
+                     through a roof hatch just before Kael reaches him
+  S5 River bridge  — the line crosses the river under a steel truss
+  S6 The hunter    — the hunter catches the train; an express blasts past
+                     on the far track
+  S7 SIGHTING 2    — closer this time; Hale looks back and runs into the
+                     Spire Cut tunnel
+  S8 Tunnel        — low ceiling, lamps streaming past
+  S9 Hale's car    — out into the dawn, the front car (finish): Hale drops
+                     Iris, his drones lift him away (truth finale, credits)
 """
 import sys
 from levelkit import build, col, dive_window
@@ -20,41 +27,83 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "scenes/levels/level_12_maglev.tscn"
 blocks, tricks = [], []
 NP = dict(props=False)
 CAR_H = 110
+cars = []   # (x, top, w)
+seed = [700]
 
 
-def car(name, x, w, top=0, seed=700, gear=True):
-    blocks.append((name, x, top, w, CAR_H if top == 0 else CAR_H - top, dict(seed_value=seed, kind="railcar", props=gear)))
+def car(name, x, w, top=0, gear=True):
+    seed[0] += 1
+    blocks.append((name, x, top, w, CAR_H if top == 0 else CAR_H - top, dict(seed_value=seed[0], kind="railcar", props=gear)))
+    cars.append((x, top, w))
     return x + w
 
 
+GAP = 180
 blocks.append(("S1_Platform", -600, -40, 1500, 1500, dict(seed_value=699)))
-e = car("C01", 1000, 900, seed=701)
-e = car("C02", e + 160, 900, seed=702)
-blocks.append(("C02_Gear", 2500, -110, 50, 110, dict(seed_value=703, **NP)))
+# S2 rear cars
+e = car("C01", 1000, 900)
+e = car("C02", e + 160, 900)
+blocks.append(("C02_Gear", 2500, -110, 50, 110, dict(seed_value=690, **NP)))
 tricks.append(("Trick_Vault", "SPEED_VAULT", (2390, 0), (200, 110), False))
-e = car("C03", e + 180, 1000, seed=704)                         # 3140-4140
-dive_window(blocks, tricks, "Gantry1", 3600, 0, 705)
-e = car("C04", e + 200, 1600, seed=706, gear=False)             # flatcar 4340-5940
+c03 = e + GAP
+e = car("C03", c03, 1000)
+dive_window(blocks, tricks, "Gantry1", c03 + 460, 0, 691)
+# S3 flatcar + swing
+flat1 = e + 200
+e = car("C04", flat1, 1600, gear=False)
 SWING_X = e
-e = car("C05", e + 420, 1000, seed=707)                          # 6360-7360
+e = car("C05", e + 420, 1000)
 tricks.append(("Trick_Swing", "BAR_SWING", (SWING_X - 10, 0), (420, 0), True))
-e = car("C06", e + 180, 900, seed=708)                           # 7540-8440
-e = car("C07", e + 180, 1000, top=-120, seed=709)                # double-deck 8620-9620
-e = car("C08", e + 180, 900, seed=710)                           # 9800-10700
-dive_window(blocks, tricks, "Gantry2", 10200, 0, 711)
-e = car("C09", e + 180, 1200, seed=712)                          # 10880-12080
-e = car("C10", e + 180, 1000, seed=713)                          # 12260-13260
-blocks.append(("C10_Gear", 12800, -110, 50, 110, dict(seed_value=714, **NP)))
-tricks.append(("Trick_Vault2", "SPEED_VAULT", (12690, 0), (200, 110), False))
-e = car("C11", e + 180, 1600, seed=715, gear=False)              # flatcar 13440-15040
-e = car("C12", e + 180, 900, seed=716)                           # 15220-16120
-e = car("C13", e + 180, 1100, top=-120, seed=717)                # double-deck 16300-17400
-dive_window(blocks, tricks, "Gantry3", 16900, -120, 718)
-e = car("C14", e + 180, 900, seed=719)                           # 17580-18480
-HALE_X = e + 180
-e = car("C15_Hale", HALE_X, 1400, seed=720)                      # 18660-20060
+# S4 sighting 1: three plain cars, the hatch on the last
+S1_X = e - 300
+e = car("C06", e + GAP, 1000, gear=False)
+e = car("C07", e + GAP, 1100, gear=False)
+c08 = e + GAP
+e = car("C08", c08, 1200, gear=False)
+HATCH_X = c08 + 820
+e = car("C09", e + GAP, 900)
+# S5 river bridge
+bridge_x = e + GAP - 300
+e = car("C10", e + GAP, 1000, top=-120)
+e = car("C11", e + GAP, 900)
+c12 = e + GAP
+e = car("C12", c12, 1200)
+dive_window(blocks, tricks, "Gantry2", c12 + 500, 0, 692)
+bridge_end = e + 300
+# S6 the hunter + the express
+chase_start = e
+e = car("C13", e + GAP, 1200)
+c14 = e + GAP
+e = car("C14", c14, 1000)
+blocks.append(("C14_Gear", c14 + 540, -110, 50, 110, dict(seed_value=693, **NP)))
+tricks.append(("Trick_Vault2", "SPEED_VAULT", (c14 + 430, 0), (200, 110), False))
+flat2 = e + GAP
+e = car("C15", flat2, 1600, gear=False)
+PASS_X = flat2 + 200
+e = car("C16", e + GAP, 900)
+chase_end = e
+# S7 sighting 2, into the tunnel
+S2_X = e - 200
+e = car("C17", e + GAP, 1100, gear=False)
+c18 = e + GAP
+e = car("C18", c18, 1200, gear=False)
+TUNNEL_X = c18 + 700
+# S8 tunnel
+e = car("C19", e + GAP, 1000)
+e = car("C20", e + GAP, 1100)
+TUNNEL_END = e + 400
+# S9 out into the dawn
+c21 = e + GAP
+e = car("C21", c21, 1100, top=-120)
+dive_window(blocks, tricks, "Gantry3", c21 + 600, -120, 694)
+e = car("C22", e + GAP, 900)
+HALE_X = e + GAP
+e = car("C23_Hale", HALE_X, 1400)
 blocks.append(("S9_Terminal", e + 140, -40, 1800, 1500, dict(seed_value=721, railing=True, props=False)))
 TERM = e + 140
+
+checkpoints = [(x + 50, top) for (x, top, w) in cars]
+shards = [(x + w // 2, top - 260 - (140 if i % 4 == 3 else 0)) for i, (x, top, w) in enumerate(cars)]
 
 cfg = dict(
     node_name="Level12", level_id="level_12", kill_y=330,
@@ -71,27 +120,33 @@ cfg = dict(
     rain=dict(count=46, speed=160.0, wind=-9.0, length_range="Vector2(40, 90)", color="Color(1, 0.95, 0.9, 0.1)"),
     blocks=blocks, tricks=tricks,
     swing_bars=[((SWING_X + 90, -80), (SWING_X + 350, -80))],
-    mechs=[dict(pos=(5200, 0), half=140.0, speed=50.0, range=680.0),
-           dict(pos=(14300, 0), half=140.0, speed=55.0, range=700.0)],
-    drones=[((1800, -420), (300, 0)), ((7200, -520), (-300, 0)), ((9300, -620), (300, 0)), ((15800, -520), (-300, 0)),
-            ((18200, -620), (300, 0))],
-    watchers=[(1600, -620, 160), (11200, -760, 170)],
-    chase=dict(start_x=10900, end_x=15100, hunter_at=(10300, -800)),
+    mechs=[dict(pos=(flat1 + 860, 0), half=140.0, speed=50.0, range=680.0),
+           dict(pos=(flat2 + 860, 0), half=140.0, speed=55.0, range=700.0)],
+    drones=[((1800, -420), (300, 0)), ((bridge_x + 1400, -560), (-300, 0)), ((chase_start + 1600, -620), (300, 0)),
+            ((TUNNEL_END + 900, -560), (-300, 0)), ((HALE_X - 500, -620), (300, 0))],
+    watchers=[(1600, -620, 160), (chase_start + 300, -760, 170)],
+    chase=dict(start_x=chase_start, end_x=chase_end, hunter_at=(chase_start - 600, -800)),
     system_texts=[
-        dict(pos=(1500, -330), text="HALE IS ON THE FRONT CAR.", range=520),
-        dict(pos=(11200, -330), text="GET TO THE FRONT. HE IS WAITING FOR YOU.", range=520),
+        dict(pos=(1500, -330), text="HALE IS ON THIS TRAIN.", range=520),
+        dict(pos=(bridge_x + 600, -360), text="HE IS HEADING FOR THE FRONT.", range=520),
+        dict(pos=(TUNNEL_END + 300, -330), text="GET TO THE FRONT. HE IS WAITING FOR YOU.", range=520),
+    ],
+    tunnels=[dict(x=TUNNEL_X, length=TUNNEL_END - TUNNEL_X, ceiling=-420)],
+    bridges=[dict(x=bridge_x, length=bridge_end - bridge_x)],
+    water=dict(y=148, x_range=(bridge_x - 200, bridge_end + 200)),
+    passing_trains=[PASS_X],
+    sightings=[
+        dict(x=S1_X, vanish_x=HATCH_X, vanish="hatch", lines=["KAEL!", "KAEL, HURRY!"], ahead=900),
+        dict(x=S2_X, vanish_x=TUNNEL_X + 40, vanish="tunnel", lines=["KAEL, PLEASE!", "DON'T STOP!"], ahead=760, glance=True),
     ],
     billboards=[(-300, -40, ["MAGLEV LINE 1 · EXPRESS"], 0, (320, 60), 80)],
     wanted_text="CLEARANCE · STAGE 2 · 06:00",
     wanted=[(TERM + 300, -40, (250, 76), 120), (TERM + 860, -40, (320, 96), 100), (TERM + 580, -40, (360, 110), 330)],
     ending=dict(stop_x=HALE_X + 1150, look_at=(TERM + 500, -400), kicker="DISTRICT 12  ·  THE MAGLEV LINE",
-                outro=("HALCYON", "THE END"), par=(70, 90, 120), finale="truth", camera_offset=(220, -160)),
-    sky_drones=[(3000, -900, 20), (9000, -1100, -20), (16000, -1100, 15)],
-    checkpoints=[(1050, 0), (2110, 0), (3190, 0), (4390, 0), (6410, 0), (7590, 0), (8670, -120), (9850, 0),
-                 (10930, 0), (12310, 0), (13490, 0), (15270, 0), (16350, -120), (17630, 0), (HALE_X + 50, 0)],
-    shards=[(1500, -260), (2700, -300), (3900, -260), (4700, -260), (6150, -380), (7000, -260), (8100, -260),
-            (9100, -400), (10500, -260), (11600, -260), (13000, -300), (14700, -260), (15700, -260), (17200, -400),
-            (19200, -260)],
+                outro=("HALCYON", "THE END"), par=(105, 135, 180), finale="truth", camera_offset=(220, -160)),
+    sky_drones=[(3000, -900, 20), (bridge_x + 600, -1100, -20), (chase_end, -1100, 15), (HALE_X - 1500, -1000, -10)],
+    checkpoints=checkpoints,
+    shards=shards,
     hints=[(1100, -250, "DON'T FALL BETWEEN THE CARS", "DON'T FALL BETWEEN THE CARS", "DON'T FALL BETWEEN THE CARS")],
     spawn=(-300, -40), finish=(HALE_X + 1100, 0),
 )
