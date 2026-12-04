@@ -39,10 +39,10 @@ func _on_body_entered(body: Node2D) -> void:
 
 func _draw() -> void:
 	var c := Color(0.4, 0.88, 1.0) if active else Color(0.35, 0.42, 0.5)
-	Draw2D.rect(self, Rect2(-3, -64, 6, 64), Color(0.03, 0.035, 0.045))
-	Draw2D.rect(self, Rect2(-9, -4, 18, 4), Color(0.03, 0.035, 0.045))
+	draw_rect(Rect2(-3, -64, 6, 64), Color(0.03, 0.035, 0.045))
+	draw_rect(Rect2(-9, -4, 18, 4), Color(0.03, 0.035, 0.045))
 	var pulse := 0.6 + 0.4 * sin(_time * 3.0) if active else 0.5
 	if active:
-		Draw2D.circle(self, Vector2(0, -68), 22.0, Color(c, 0.08 * pulse))
-		Draw2D.circle(self, Vector2(0, -68), 10.0, Color(c, 0.2 * pulse))
-	Draw2D.circle(self, Vector2(0, -68), 4.5, Color(c, pulse))
+		draw_circle(Vector2(0, -68), 22.0, Color(c, 0.08 * pulse))
+		draw_circle(Vector2(0, -68), 10.0, Color(c, 0.2 * pulse))
+	draw_circle(Vector2(0, -68), 4.5, Color(c, pulse))

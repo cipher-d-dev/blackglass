@@ -88,41 +88,41 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# Door frame and the door itself, lifting into the frame head.
 	var h := door_height
-	Draw2D.rect(self, Rect2(-40, -h - 40, 80, 40), color)
-	Draw2D.rect(self, Rect2(-36, -h - 40, 6, h + 40), color)
-	Draw2D.rect(self, Rect2(30, -h - 40, 6, h + 40), color)
+	draw_rect(Rect2(-40, -h - 40, 80, 40), color)
+	draw_rect(Rect2(-36, -h - 40, 6, h + 40), color)
+	draw_rect(Rect2(30, -h - 40, 6, h + 40), color)
 	var door := Rect2(-28, -h + _lift, 56, h - _lift)
 	if door.size.y > 2.0:
-		Draw2D.rect(self, door, color)
+		draw_rect(door, color)
 		var y := door.position.y + 20.0
 		while y < 0.0:
-			Draw2D.line(self, Vector2(-28, y), Vector2(28, y), Color(1, 1, 1, 0.05), 2.0)
+			draw_line(Vector2(-28, y), Vector2(28, y), Color(1, 1, 1, 0.05), 2.0)
 			y += 24.0
 		# Hazard chevrons at the foot.
 		for i in 4:
 			var x0 := -28.0 + i * 14.0
-			Draw2D.colored_polygon(self, PackedVector2Array([Vector2(x0, -18), Vector2(x0 + 8, -18), Vector2(x0 + 14, -4), Vector2(x0 + 6, -4)]),
+			draw_colored_polygon(PackedVector2Array([Vector2(x0, -18), Vector2(x0 + 8, -18), Vector2(x0 + 14, -4), Vector2(x0 + 6, -4)]),
 				Color(1.0, 0.75, 0.15, 0.85))
 	# Terminal: a pillar with a screen; red and pulsing until opened.
 	var t := to_local(terminal_pos())
-	Draw2D.rect(self, Rect2(t.x - 18, t.y - 10, 36, 80), color)
+	draw_rect(Rect2(t.x - 18, t.y - 10, 36, 80), color)
 	var c := done_color if opened else live
 	var p := 0.6 + 0.4 * sin(_time * 8.0) if not opened else 1.0
-	Draw2D.rect(self, Rect2(t.x - 13, t.y - 4, 26, 20), Color(c, 0.85 * p))
+	draw_rect(Rect2(t.x - 13, t.y - 4, 26, 20), Color(c, 0.85 * p))
 	if not opened:
-		Draw2D.circle(self, t + Vector2(0, 6), 30.0 + 6.0 * sin(_time * 6.0), Color(c, 0.12))
-		Draw2D.arc(self, t + Vector2(0, 6), 46.0 + fmod(_time * 60.0, 30.0), 0, TAU, 32, Color(c, 0.4 * (1.0 - fmod(_time * 60.0, 30.0) / 30.0)), 2.0)
+		draw_circle(t + Vector2(0, 6), 30.0 + 6.0 * sin(_time * 6.0), Color(c, 0.12))
+		draw_arc(t + Vector2(0, 6), 46.0 + fmod(_time * 60.0, 30.0), 0, TAU, 32, Color(c, 0.4 * (1.0 - fmod(_time * 60.0, 30.0) / 30.0)), 2.0)
 	# While Kael is in reach: say so, every time, over the terminal.
 	if not opened and _player_in_reach():
 		var touch := DisplayServer.is_touchscreen_available()
 		var label := "TAP TO PULSE" if touch else "PULSE  [F]"
 		var a := 0.65 + 0.35 * sin(_time * 7.0)
 		var at := t + Vector2(-110, -64)
-		Draw2D.rect(self, Rect2(at + Vector2(10, -30), Vector2(200, 42)), Color(0.03, 0.03, 0.04, 0.85))
-		Draw2D.rect(self, Rect2(at + Vector2(10, 10), Vector2(200, 2)), Color(live, a))
+		draw_rect(Rect2(at + Vector2(10, -30), Vector2(200, 42)), Color(0.03, 0.03, 0.04, 0.85))
+		draw_rect(Rect2(at + Vector2(10, 10), Vector2(200, 2)), Color(live, a))
 		draw_string(FONT, at + Vector2(10, -2), label, HORIZONTAL_ALIGNMENT_CENTER, 200, 22, Color(1, 1, 1, a))
 	# Floor cable back toward the boss's side.
-	Draw2D.line(self, Vector2(t.x, 0), Vector2(t.x - 600, 0), Color(c, 0.35), 2.0)
+	draw_line(Vector2(t.x, 0), Vector2(t.x - 600, 0), Color(c, 0.35), 2.0)
 	# The surge: a jagged bolt running from the terminal to the unit.
 	if _arc >= 0.0:
 		var to := to_local(_arc_to)
@@ -136,5 +136,5 @@ func _draw() -> void:
 				q += Vector2(randf_range(-14, 14), randf_range(-14, 14))
 			pts.append(q)
 		var a := 1.0 if _arc <= 1.0 else 1.0 - (_arc - 1.0) / 0.4
-		Draw2D.polyline(self, pts, Color(done_color, 0.35 * a), 8.0)
-		Draw2D.polyline(self, pts, Color(1, 1, 1, 0.95 * a), 2.5)
+		draw_polyline(pts, Color(done_color, 0.35 * a), 8.0)
+		draw_polyline(pts, Color(1, 1, 1, 0.95 * a), 2.5)

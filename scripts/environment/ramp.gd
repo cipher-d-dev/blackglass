@@ -41,7 +41,7 @@ func _rebuild() -> void:
 
 func _draw() -> void:
 	var p := _points()
-	Draw2D.colored_polygon(self, p, color)
+	draw_colored_polygon(p, color)
 	var top_a := p[0] if rise >= 0.0 else p[1]
 	var top_b := p[1] if rise >= 0.0 else p[2]
 	# Trusses under the deck.
@@ -49,15 +49,15 @@ func _draw() -> void:
 	for i in range(1, n + 1):
 		var t := float(i) / float(n + 1)
 		var top := top_a.lerp(top_b, t)
-		Draw2D.line(self, Vector2(top.x, 0), top, Color(rim_color, 0.12), 2.0)
+		draw_line(Vector2(top.x, 0), top, Color(rim_color, 0.12), 2.0)
 		if i < n:
-			Draw2D.line(self, Vector2(top.x, 0), top_a.lerp(top_b, float(i + 1) / float(n + 1)), Color(rim_color, 0.08), 1.5)
+			draw_line(Vector2(top.x, 0), top_a.lerp(top_b, float(i + 1) / float(n + 1)), Color(rim_color, 0.08), 1.5)
 	# Deck lip and hazard chevrons along it.
-	Draw2D.line(self, top_a, top_b, rim_color, 3.0, true)
+	draw_line(top_a, top_b, rim_color, 3.0, true)
 	var dir := (top_b - top_a).normalized()
 	var nrm := Vector2(dir.y, -dir.x) * -1.0
 	var steps := int(top_a.distance_to(top_b) / 38.0)
 	for i in steps:
 		var c := top_a + dir * (19.0 + 38.0 * i) + nrm * 7.0
-		Draw2D.polyline(self, PackedVector2Array([c - dir * 6.0 + nrm * 4.0, c + dir * 2.0, c - dir * 6.0 - nrm * 4.0]),
+		draw_polyline(PackedVector2Array([c - dir * 6.0 + nrm * 4.0, c + dir * 2.0, c - dir * 6.0 - nrm * 4.0]),
 			Color(rim_color, 0.55), 2.0)

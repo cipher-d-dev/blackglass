@@ -86,23 +86,23 @@ func _draw() -> void:
 	match _phase:
 		0:
 			# Rising: a black dart with a hot tail.
-			Draw2D.line(self, Vector2(0, 0), Vector2(0, 60), Color(1.0, 0.7, 0.4, 0.7), 4.0)
-			Draw2D.line(self, Vector2(0, -18), Vector2(0, 6), Color(0.03, 0.03, 0.04), 7.0)
+			draw_line(Vector2(0, 0), Vector2(0, 60), Color(1.0, 0.7, 0.4, 0.7), 4.0)
+			draw_line(Vector2(0, -18), Vector2(0, 6), Color(0.03, 0.03, 0.04), 7.0)
 		1, 2:
 			# Reticle on the deck, closing in as the shot arrives.
 			var k := clampf(_t / warn_time, 0.0, 1.0) if _phase == 1 else 1.0
 			var c := to_local(target)
 			var r := lerpf(radius * 1.6, radius, k)
 			var blink := 0.55 + 0.45 * sin(_t * 30.0)
-			Draw2D.arc(self, c, r, 0, TAU, 40, Color(red, 0.85 * blink), 3.0)
-			Draw2D.circle(self, c, radius * 0.9, Color(red, 0.12 + 0.12 * k))
+			draw_arc(c, r, 0, TAU, 40, Color(red, 0.85 * blink), 3.0)
+			draw_circle(c, radius * 0.9, Color(red, 0.12 + 0.12 * k))
 			for i in 4:
 				var a := i * PI * 0.5 + 0.3 * k
 				var u := Vector2(cos(a), sin(a) * 0.35)
-				Draw2D.line(self, c + u * (r + 6.0), c + u * (r + 22.0), Color(red, 0.9), 3.0)
+				draw_line(c + u * (r + 6.0), c + u * (r + 22.0), Color(red, 0.9), 3.0)
 			if _phase == 2:
 				# Streak from above.
 				var q := clampf(_t / 0.18, 0.0, 1.0)
 				var tip := c + Vector2(40, -900).lerp(Vector2.ZERO, q)
-				Draw2D.line(self, tip + Vector2(14, -320), tip, Color(1.0, 0.8, 0.5, 0.6), 5.0)
-				Draw2D.line(self, tip + Vector2(3, -60), tip, Color(0.03, 0.03, 0.04), 8.0)
+				draw_line(tip + Vector2(14, -320), tip, Color(1.0, 0.8, 0.5, 0.6), 5.0)
+				draw_line(tip + Vector2(3, -60), tip, Color(0.03, 0.03, 0.04), 8.0)

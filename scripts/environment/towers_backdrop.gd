@@ -61,18 +61,6 @@ func _process(delta: float) -> void:
 	_fx.queue_redraw()
 
 
-## Baking isn't possible here. Drawn live, the full-detail layers cost
-## hundreds of draw calls a frame, which slows a phone to single figures:
-## outside headless runs, keep the soft far layers and drop the detailed
-## ones instead.
-func _bake_failed() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	for sp in _specs:
-		if not _baked.has(sp[0]) and (sp[3] as float) >= 1.0:
-			(sp[0] as Node2D).visible = false
-
-
 ## A static layer: drawn live until it is baked, then as one texture.
 func _add_layer(paint: Callable, tiled: bool, res: float = 1.0) -> Node2D:
 	var n := Node2D.new()
@@ -102,10 +90,7 @@ func _bake_all() -> void:
 		var tiled: bool = sp[2]
 		var region := Rect2(-200, -BAKE_UP, SPAN + 400, size.y + BAKE_UP + BAKE_DOWN) if tiled else Rect2(Vector2.ZERO, size)
 		var b := await LayerBaker.bake(self, region, sp[1], sp[3])
-		if not is_inside_tree():
-			return
-		if b.is_empty():
-			_bake_failed()
+		if b.is_empty() or not is_inside_tree():
 			return
 		_baked[n] = b
 		n.material = LayerBaker.material()
@@ -128,12 +113,12 @@ func _draw_sky(n: CanvasItem) -> void:
 		var b := float(i + 1) / steps
 		var ca := sky_top.lerp(sky_low, pow(a, 0.8))
 		var cb := sky_top.lerp(sky_low, pow(b, 0.8))
-		Draw2D.polygon(n, PackedVector2Array([Vector2(0, a * size.y), Vector2(size.x, a * size.y),
+		n.draw_polygon(PackedVector2Array([Vector2(0, a * size.y), Vector2(size.x, a * size.y),
 			Vector2(size.x, b * size.y), Vector2(0, b * size.y)]), PackedColorArray([ca, ca, cb, cb]))
 	var c := Vector2(size.x * 0.78, size.y * 0.2)
 	for i in 10:
-		Draw2D.circle(n, c, 260.0 - i * 22.0, Color(sun, 0.05))
-	Draw2D.circle(n, c, 34.0, Color(1, 1, 1, 0.9))
+		n.draw_circle(c, 260.0 - i * 22.0, Color(sun, 0.05))
+	n.draw_circle(c, 34.0, Color(1, 1, 1, 0.9))
 
 
 func _draw_clouds() -> void:
@@ -143,7 +128,7 @@ func _draw_clouds() -> void:
 		var w: float = cl[2]
 		for k in 3:
 			var hh := 10.0 - k * 3.0
-			Draw2D.rect(_fx, Rect2(x + k * w * 0.12, y + k * 5.0, w * (1.0 - k * 0.25), hh), Color(1, 1, 1, 0.16 + k * 0.05))
+			_fx.draw_rect(Rect2(x + k * w * 0.12, y + k * 5.0, w * (1.0 - k * 0.25), hh), Color(1, 1, 1, 0.16 + k * 0.05))
 
 
 func _draw_far(n: Node2D) -> void:
@@ -155,14 +140,14 @@ func _draw_far(n: Node2D) -> void:
 		var w := rng.randf_range(50, 130)
 		var h := size.y * rng.randf_range(0.25, 0.6)
 		var top := size.y * 0.9 - h
-		Draw2D.rect(n, Rect2(x, top, w, size.y), col)
+		n.draw_rect(Rect2(x, top, w, size.y), col)
 		# Faint floor lines; some crowns and spires.
 		var y := top + 8.0
 		while y < size.y:
-			Draw2D.line(n, Vector2(x, y), Vector2(x + w, y), Color(col.darkened(0.05), 0.6), 1.0)
+			n.draw_line(Vector2(x, y), Vector2(x + w, y), Color(col.darkened(0.05), 0.6), 1.0)
 			y += 9.0
 		if rng.randf() < 0.3:
-			Draw2D.line(n, Vector2(x + w * 0.5, top), Vector2(x + w * 0.5, top - rng.randf_range(30, 80)), col, 2.0)
+			n.draw_line(Vector2(x + w * 0.5, top), Vector2(x + w * 0.5, top - rng.randf_range(30, 80)), col, 2.0)
 		x += w + rng.randf_range(-10, 30)
 
 
@@ -205,20 +190,20 @@ func _glass_tower(n: Node2D, x: float, top: float, w: float, depth: float, rng: 
 	var glass := _tone(depth * 0.6).lerp(tints[rng.randi() % tints.size()], 0.45)
 	var inner := _tone(depth * 0.8)
 	var furn := _tone(minf(depth * 1.35, 1.0))
-	Draw2D.rect(n, Rect2(x, top, w, size.y - top + 60), glass)
+	n.draw_rect(Rect2(x, top, w, size.y - top + 60), glass)
 	var floor_h := 26.0 + depth * 26.0
 	var y := top + floor_h * 0.6
 	while y < size.y + 40:
 		# Slab band, then the office behind the glass.
-		Draw2D.rect(n, Rect2(x, y, w, 4.0 + depth * 4.0), frame)
+		n.draw_rect(Rect2(x, y, w, 4.0 + depth * 4.0), frame)
 		if rng.randf() < 0.75:
 			var room_top := y + 4.0 + depth * 4.0
 			var rh := floor_h - 4.0 - depth * 4.0
-			Draw2D.rect(n, Rect2(x + 2, room_top, w - 4, rh), Color(inner, 0.35))
+			n.draw_rect(Rect2(x + 2, room_top, w - 4, rh), Color(inner, 0.35))
 			# Ceiling light strips.
 			var lx := x + 10.0
 			while lx < x + w - 30.0:
-				Draw2D.rect(n, Rect2(lx, room_top + 2, 22, 2), Color(1, 1, 1, 0.55))
+				n.draw_rect(Rect2(lx, room_top + 2, 22, 2), Color(1, 1, 1, 0.55))
 				lx += rng.randf_range(34, 60)
 			# Furniture: desks with monitors, partitions, plants, cabinets.
 			var fx := x + rng.randf_range(6, 30)
@@ -227,36 +212,36 @@ func _glass_tower(n: Node2D, x: float, top: float, w: float, depth: float, rng: 
 				var base := room_top + rh
 				match kind:
 					0, 1:
-						Draw2D.rect(n, Rect2(fx, base - rh * 0.32, 24, 2), furn)
-						Draw2D.rect(n, Rect2(fx + 2, base - rh * 0.32, 2, rh * 0.32), furn)
-						Draw2D.rect(n, Rect2(fx + 20, base - rh * 0.32, 2, rh * 0.32), furn)
-						Draw2D.rect(n, Rect2(fx + 8, base - rh * 0.55, 9, rh * 0.22), furn)
+						n.draw_rect(Rect2(fx, base - rh * 0.32, 24, 2), furn)
+						n.draw_rect(Rect2(fx + 2, base - rh * 0.32, 2, rh * 0.32), furn)
+						n.draw_rect(Rect2(fx + 20, base - rh * 0.32, 2, rh * 0.32), furn)
+						n.draw_rect(Rect2(fx + 8, base - rh * 0.55, 9, rh * 0.22), furn)
 					2:
-						Draw2D.rect(n, Rect2(fx, base - rh * 0.5, 3, rh * 0.5), furn)
-						Draw2D.rect(n, Rect2(fx, base - rh * 0.5, 18, 2), Color(furn, 0.7))
+						n.draw_rect(Rect2(fx, base - rh * 0.5, 3, rh * 0.5), furn)
+						n.draw_rect(Rect2(fx, base - rh * 0.5, 18, 2), Color(furn, 0.7))
 					3:
-						Draw2D.rect(n, Rect2(fx + 3, base - rh * 0.2, 7, rh * 0.2), furn)
-						Draw2D.circle(n, Vector2(fx + 6.5, base - rh * 0.32), rh * 0.16, furn)
+						n.draw_rect(Rect2(fx + 3, base - rh * 0.2, 7, rh * 0.2), furn)
+						n.draw_circle(Vector2(fx + 6.5, base - rh * 0.32), rh * 0.16, furn)
 					_:
-						Draw2D.rect(n, Rect2(fx, base - rh * 0.45, 12, rh * 0.45), furn)
+						n.draw_rect(Rect2(fx, base - rh * 0.45, 12, rh * 0.45), furn)
 				fx += rng.randf_range(26, 54)
 		y += floor_h
 	# Mullions over the glass.
 	var mx := x
 	var bay := 18.0 + depth * 22.0
 	while mx <= x + w:
-		Draw2D.line(n, Vector2(mx, top), Vector2(mx, size.y + 60), Color(frame, 0.7), 1.0 + depth * 1.5)
+		n.draw_line(Vector2(mx, top), Vector2(mx, size.y + 60), Color(frame, 0.7), 1.0 + depth * 1.5)
 		mx += bay
 	# Reflections: two soft diagonal streaks.
 	for k in 2:
 		var sx := x + w * rng.randf_range(0.1, 0.7)
-		Draw2D.colored_polygon(n, PackedVector2Array([Vector2(sx, top), Vector2(sx + 40, top),
+		n.draw_colored_polygon(PackedVector2Array([Vector2(sx, top), Vector2(sx + 40, top),
 			Vector2(sx - 120, size.y), Vector2(sx - 160, size.y)]), Color(1, 1, 1, 0.08))
 	# Frame, roof plant and a lit edge.
-	Draw2D.rect(n, Rect2(x - 4, top - 6, w + 8, 8), frame)
-	Draw2D.rect(n, Rect2(x + w * 0.2, top - 26, w * 0.3, 20), frame)
-	Draw2D.rect(n, Rect2(x + w * 0.6, top - 18, w * 0.12, 12), frame)
-	Draw2D.line(n, Vector2(x - 4, top - 6), Vector2(x + w + 4, top - 6), Color(1, 1, 1, 0.35), 1.0)
+	n.draw_rect(Rect2(x - 4, top - 6, w + 8, 8), frame)
+	n.draw_rect(Rect2(x + w * 0.2, top - 26, w * 0.3, 20), frame)
+	n.draw_rect(Rect2(x + w * 0.6, top - 18, w * 0.12, 12), frame)
+	n.draw_line(Vector2(x - 4, top - 6), Vector2(x + w + 4, top - 6), Color(1, 1, 1, 0.35), 1.0)
 
 
 ## A tower going up: bare slabs on columns, the top floors open, netting,
@@ -271,45 +256,45 @@ func _construction(n: Node2D, x: float, top: float, w: float, rng: RandomNumberG
 	# Bare upper floors: slabs and columns.
 	var y := top
 	while y < clad_from:
-		Draw2D.rect(n, Rect2(x - 10, y, w + 20, 5), c)
+		n.draw_rect(Rect2(x - 10, y, w + 20, 5), c)
 		var cx := x
 		while cx <= x + w:
-			Draw2D.rect(n, Rect2(cx, y, 5, floor_h), c)
+			n.draw_rect(Rect2(cx, y, 5, floor_h), c)
 			cx += w / 5.0
 		y += floor_h
 	# Netting on one side, a hoist up the other.
 	for k in 8:
 		var nx := x - 10 + k * 6.0
-		Draw2D.line(n, Vector2(nx, top + floor_h), Vector2(nx, clad_from), Color(dark, 0.25), 1.0)
-	Draw2D.rect(n, Rect2(x + w + 6, top - 40, 12, size.y), Color(dark, 0.9))
+		n.draw_line(Vector2(nx, top + floor_h), Vector2(nx, clad_from), Color(dark, 0.25), 1.0)
+	n.draw_rect(Rect2(x + w + 6, top - 40, 12, size.y), Color(dark, 0.9))
 	var hy := top + floor_h * 2.0
-	Draw2D.rect(n, Rect2(x + w + 2, hy, 20, 16), dark)
+	n.draw_rect(Rect2(x + w + 2, hy, 20, 16), dark)
 	# Tower crane on the roof slab.
 	var mast_x := x + w * 0.35
 	var mast_top := top - 220.0
-	Draw2D.line(n, Vector2(mast_x - 7, top), Vector2(mast_x - 7, mast_top), dark, 2.0)
-	Draw2D.line(n, Vector2(mast_x + 7, top), Vector2(mast_x + 7, mast_top), dark, 2.0)
+	n.draw_line(Vector2(mast_x - 7, top), Vector2(mast_x - 7, mast_top), dark, 2.0)
+	n.draw_line(Vector2(mast_x + 7, top), Vector2(mast_x + 7, mast_top), dark, 2.0)
 	var my := top
 	while my > mast_top:
-		Draw2D.line(n, Vector2(mast_x - 7, my), Vector2(mast_x + 7, my - 14), dark, 1.0)
+		n.draw_line(Vector2(mast_x - 7, my), Vector2(mast_x + 7, my - 14), dark, 1.0)
 		my -= 14.0
 	var jib_l := mast_x - 120.0
 	var jib_r := mast_x + 330.0
-	Draw2D.line(n, Vector2(jib_l, mast_top), Vector2(jib_r, mast_top), dark, 3.0)
-	Draw2D.line(n, Vector2(mast_x, mast_top - 40), Vector2(jib_r - 40, mast_top), dark, 1.0)
-	Draw2D.line(n, Vector2(mast_x, mast_top - 40), Vector2(jib_l, mast_top), dark, 1.0)
-	Draw2D.rect(n, Rect2(jib_l, mast_top, 40, 22), dark)
+	n.draw_line(Vector2(jib_l, mast_top), Vector2(jib_r, mast_top), dark, 3.0)
+	n.draw_line(Vector2(mast_x, mast_top - 40), Vector2(jib_r - 40, mast_top), dark, 1.0)
+	n.draw_line(Vector2(mast_x, mast_top - 40), Vector2(jib_l, mast_top), dark, 1.0)
+	n.draw_rect(Rect2(jib_l, mast_top, 40, 22), dark)
 	var hook_x := mast_x + rng.randf_range(140, 300)
 	var hook_y := mast_top + rng.randf_range(90, 180)
-	Draw2D.line(n, Vector2(hook_x, mast_top), Vector2(hook_x, hook_y), dark, 1.0)
-	Draw2D.rect(n, Rect2(hook_x - 26, hook_y, 52, 20), dark)  # A load of panels.
+	n.draw_line(Vector2(hook_x, mast_top), Vector2(hook_x, hook_y), dark, 1.0)
+	n.draw_rect(Rect2(hook_x - 26, hook_y, 52, 20), dark)  # A load of panels.
 
 
 ## A window cleaner's gondola hanging on two cables from the roof.
 func _gondola(n: Node2D, x: float, top: float, drop: float) -> void:
 	var c := _tone(0.7)
-	Draw2D.line(n, Vector2(x, top - 8), Vector2(x, top + drop), c, 1.0)
-	Draw2D.line(n, Vector2(x + 70, top - 8), Vector2(x + 70, top + drop), c, 1.0)
-	Draw2D.rect(n, Rect2(x - 20, top - 14, 110, 8), c)
-	Draw2D.rect(n, Rect2(x - 6, top + drop, 82, 18), c)
-	Draw2D.line(n, Vector2(x - 6, top + drop - 12), Vector2(x + 76, top + drop - 12), c, 2.0)
+	n.draw_line(Vector2(x, top - 8), Vector2(x, top + drop), c, 1.0)
+	n.draw_line(Vector2(x + 70, top - 8), Vector2(x + 70, top + drop), c, 1.0)
+	n.draw_rect(Rect2(x - 20, top - 14, 110, 8), c)
+	n.draw_rect(Rect2(x - 6, top + drop, 82, 18), c)
+	n.draw_line(Vector2(x - 6, top + drop - 12), Vector2(x + 76, top + drop - 12), c, 2.0)

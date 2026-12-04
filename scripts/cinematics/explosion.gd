@@ -120,29 +120,29 @@ func _draw_fx() -> void:
 	# Flash and shockwave.
 	if t < 0.35:
 		var k := 1.0 - t / 0.35
-		Draw2D.circle(_fx, Vector2.ZERO, 260.0 * s * (0.4 + t * 2.0), Color(1, 0.95, 0.85, 0.35 * k))
-		Draw2D.circle(_fx, Vector2.ZERO, 90.0 * s, Color(1, 1, 0.95, k))
+		_fx.draw_circle(Vector2.ZERO, 260.0 * s * (0.4 + t * 2.0), Color(1, 0.95, 0.85, 0.35 * k))
+		_fx.draw_circle(Vector2.ZERO, 90.0 * s, Color(1, 1, 0.95, k))
 	if t < 0.9:
 		var rr := 40.0 + t * 1100.0 * s
 		var a := (1.0 - t / 0.9)
-		Draw2D.arc(_fx, Vector2.ZERO, rr, 0, TAU, 64, Color(1, 0.85, 0.7, 0.35 * a), 10.0 * a + 2.0)
-		Draw2D.arc(_fx, Vector2.ZERO, rr * 0.92, 0, TAU, 64, Color(1, 1, 1, 0.12 * a), 24.0 * a)
+		_fx.draw_arc(Vector2.ZERO, rr, 0, TAU, 64, Color(1, 0.85, 0.7, 0.35 * a), 10.0 * a + 2.0)
+		_fx.draw_arc(Vector2.ZERO, rr * 0.92, 0, TAU, 64, Color(1, 1, 1, 0.12 * a), 24.0 * a)
 	# Debris: dark tumbling chunks with glowing trails early on.
 	var hot := clampf(1.0 - t / 1.6, 0.0, 1.0)
 	for d in _debris:
 		var tr: Array = d.trail
 		for i in range(tr.size() - 1):
 			var k2 := 1.0 - float(i) / float(tr.size())
-			Draw2D.line(_fx, tr[i], tr[i + 1], Color(1.0, 0.6, 0.25, 0.7 * k2 * hot), float(d.size) * 0.5 * k2 + 1.0)
+			_fx.draw_line(tr[i], tr[i + 1], Color(1.0, 0.6, 0.25, 0.7 * k2 * hot), float(d.size) * 0.5 * k2 + 1.0)
 		var p: Vector2 = d.p
 		var r: float = d.r
 		var sz: float = d.size
 		var poly := PackedVector2Array()
 		for j in 5:
 			poly.append(p + Vector2.from_angle(r + float(j) * 1.3).rotated(0.0) * sz * (0.7 + 0.3 * float(j % 2)))
-		Draw2D.colored_polygon(_fx, poly, Color(0.06, 0.04, 0.04).lerp(Color(1.0, 0.55, 0.2), hot * 0.6))
+		_fx.draw_colored_polygon(poly, Color(0.06, 0.04, 0.04).lerp(Color(1.0, 0.55, 0.2), hot * 0.6))
 	# Embers drifting up.
 	if t > 0.4:
 		for e in _embers:
 			var f := 0.5 + 0.5 * sin(t * 11.0 + float(e.ph))
-			Draw2D.circle(_fx, e.p, 1.6 * s, Color(1.0, 0.7 + 0.2 * f, 0.35, (0.4 + 0.6 * f) * clampf(1.0 - (t - 3.0) * 0.3, 0.0, 1.0)))
+			_fx.draw_circle(e.p, 1.6 * s, Color(1.0, 0.7 + 0.2 * f, 0.35, (0.4 + 0.6 * f) * clampf(1.0 - (t - 3.0) * 0.3, 0.0, 1.0)))

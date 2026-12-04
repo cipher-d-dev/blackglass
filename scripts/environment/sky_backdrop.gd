@@ -79,7 +79,7 @@ func _draw() -> void:
 			# Underside of the smoke catches the fire glow near the horizon.
 			c = c.lerp(glow_color.darkened(0.45), clampf(1.0 - t * 2.2, 0.0, 1.0) * 0.6)
 			c.a = smoke_color.a * (1.0 - t * 0.85) * 0.5
-			Draw2D.circle(self, Vector2(x, y), r, c)
+			draw_circle(Vector2(x, y), r, c)
 
 	# Searchlights: long tapered beams from the city, slowly sweeping.
 	for i in searchlight_count:
@@ -91,12 +91,12 @@ func _draw() -> void:
 		var tip_b := origin + Vector2.from_angle(ang + spread) * length
 		var faint := searchlight_color
 		faint.a = 0.0
-		Draw2D.polygon(self, PackedVector2Array([origin, tip_a, tip_b]),
+		draw_polygon(PackedVector2Array([origin, tip_a, tip_b]),
 			PackedColorArray([searchlight_color, faint, faint]))
 
 
 func _vgrad(r: Rect2, top: Color, bottom: Color) -> void:
-	Draw2D.polygon(self, 
+	draw_polygon(
 		PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
 		PackedColorArray([top, top, bottom, bottom]))
 
@@ -106,4 +106,4 @@ func _ellipse(center: Vector2, radii: Vector2, color: Color) -> void:
 	for i in 40:
 		var a := TAU * float(i) / 40.0
 		pts.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y))
-	Draw2D.colored_polygon(self, pts, color)
+	draw_colored_polygon(pts, color)

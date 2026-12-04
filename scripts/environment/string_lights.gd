@@ -42,7 +42,7 @@ func _draw() -> void:
 	var wire := PackedVector2Array()
 	for i in segs + 1:
 		wire.append(_point(float(i) / float(segs)))
-	Draw2D.polyline(self, wire, Color(0.05, 0.055, 0.07), 1.5)
+	draw_polyline(wire, Color(0.05, 0.055, 0.07), 1.5)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var count := maxi(2, int(length / bulb_spacing))
@@ -53,10 +53,10 @@ func _draw() -> void:
 		var c := COLORS[rng.randi() % COLORS.size()]
 		var flickers := rng.randf() < 0.15
 		if not alive:
-			Draw2D.circle(self, p, 2.5, Color(0.08, 0.08, 0.1))
+			draw_circle(p, 2.5, Color(0.08, 0.08, 0.1))
 			continue
 		var a := 1.0
 		if flickers:
 			a = 0.25 if fmod(_time * 7.0 + float(i), 2.0) < 0.4 else 1.0
-		Draw2D.circle(self, p, 9.0, Color(c, 0.08 * a))
-		Draw2D.circle(self, p, 2.8, Color(c, 0.95 * a))
+		draw_circle(p, 9.0, Color(c, 0.08 * a))
+		draw_circle(p, 2.8, Color(c, 0.95 * a))

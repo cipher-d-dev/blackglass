@@ -78,8 +78,8 @@ func _draw() -> void:
 	var e := 1.0 - pow(1.0 - t, 3.0)  # Ease out: fast burst, soft finish.
 	var c := Color(0.5, 0.92, 1.0)
 	var r := radius * e
-	Draw2D.circle(self, Vector2.ZERO, r, Color(c, 0.10 * (1.0 - t)))
-	Draw2D.arc(self, Vector2.ZERO, r, 0, TAU, 64, Color(c, 0.9 * (1.0 - t)), 4.0 * (1.0 - t) + 1.0, true)
-	Draw2D.arc(self, Vector2.ZERO, r * 0.7, 0, TAU, 48, Color(c, 0.35 * (1.0 - t)), 2.0, true)
+	draw_circle(Vector2.ZERO, r, Color(c, 0.10 * (1.0 - t)))
+	draw_arc(Vector2.ZERO, r, 0, TAU, 64, Color(c, 0.9 * (1.0 - t)), 4.0 * (1.0 - t) + 1.0, true)
+	draw_arc(Vector2.ZERO, r * 0.7, 0, TAU, 48, Color(c, 0.35 * (1.0 - t)), 2.0, true)
 	if t < 0.25:
-		Draw2D.circle(self, Vector2.ZERO, 26.0 * (1.0 - t * 4.0), Color(1, 1, 1, 0.8 * (1.0 - t * 4.0)))
+		draw_circle(Vector2.ZERO, 26.0 * (1.0 - t * 4.0), Color(1, 1, 1, 0.8 * (1.0 - t * 4.0)))

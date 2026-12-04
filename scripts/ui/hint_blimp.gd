@@ -148,7 +148,7 @@ func _draw_blimp(haze: float, alpha: float) -> void:
 	body.a = alpha
 	# Searchlight from the gondola, faint.
 	var g := Vector2(L * 0.05, Hh * 0.5 + 16.0)
-	Draw2D.colored_polygon(self, PackedVector2Array([g + Vector2(-6, 8), g + Vector2(6, 8), g + Vector2(90, 420), g + Vector2(-60, 420)]),
+	draw_colored_polygon(PackedVector2Array([g + Vector2(-6, 8), g + Vector2(6, 8), g + Vector2(90, 420), g + Vector2(-60, 420)]),
 		Color(0.8, 0.95, 1.0, 0.035 * alpha))
 	# Envelope: blunt nose to the right, tapering tail.
 	var top := PackedVector2Array()
@@ -166,47 +166,47 @@ func _draw_blimp(haze: float, alpha: float) -> void:
 		env.append(bot[i])
 	# Tail fins.
 	var tx := -L * 0.5
-	Draw2D.colored_polygon(self, PackedVector2Array([Vector2(tx + 10, -6), Vector2(tx + 70, -18), Vector2(tx + 40, -56), Vector2(tx - 4, -50)]), body)
-	Draw2D.colored_polygon(self, PackedVector2Array([Vector2(tx + 10, 6), Vector2(tx + 70, 18), Vector2(tx + 40, 52), Vector2(tx - 4, 46)]), body)
-	Draw2D.colored_polygon(self, env, body)
+	draw_colored_polygon(PackedVector2Array([Vector2(tx + 10, -6), Vector2(tx + 70, -18), Vector2(tx + 40, -56), Vector2(tx - 4, -50)]), body)
+	draw_colored_polygon(PackedVector2Array([Vector2(tx + 10, 6), Vector2(tx + 70, 18), Vector2(tx + 40, 52), Vector2(tx - 4, 46)]), body)
+	draw_colored_polygon(env, body)
 	# Shading: a lighter band along the top, rim light on the upper edge.
 	var band := PackedVector2Array()
 	for i in top.size():
 		band.append(top[i])
 	for i in range(top.size() - 1, -1, -1):
 		band.append(top[i] * 0.55)
-	Draw2D.colored_polygon(self, band, Color(1, 1, 1, 0.035 * alpha))
-	Draw2D.polyline(self, top, Color(rim_color, rim_color.a * alpha), 2.0, true)
+	draw_colored_polygon(band, Color(1, 1, 1, 0.035 * alpha))
+	draw_polyline(top, Color(rim_color, rim_color.a * alpha), 2.0, true)
 	# Seams.
 	for i in range(1, 6):
 		var x := lerpf(-L * 0.42, L * 0.42, float(i) / 6.0)
-		Draw2D.line(self, Vector2(x, -Hh * 0.46), Vector2(x, Hh * 0.46), Color(1, 1, 1, 0.03 * alpha), 1.0)
+		draw_line(Vector2(x, -Hh * 0.46), Vector2(x, Hh * 0.46), Color(1, 1, 1, 0.03 * alpha), 1.0)
 	# Gondola with warm windows.
 	var gr := Rect2(g + Vector2(-46, -18), Vector2(92, 22))
-	Draw2D.line(self, Vector2(gr.position.x + 10, Hh * 0.45), gr.position + Vector2(14, 0), body, 2.0)
-	Draw2D.line(self, Vector2(gr.end.x - 10, Hh * 0.45), Vector2(gr.end.x - 14, gr.position.y), body, 2.0)
-	Draw2D.rect(self, gr, body)
+	draw_line(Vector2(gr.position.x + 10, Hh * 0.45), gr.position + Vector2(14, 0), body, 2.0)
+	draw_line(Vector2(gr.end.x - 10, Hh * 0.45), Vector2(gr.end.x - 14, gr.position.y), body, 2.0)
+	draw_rect(gr, body)
 	for i in 5:
-		Draw2D.rect(self, Rect2(gr.position + Vector2(10 + i * 16, 6), Vector2(9, 6)), Color(1.0, 0.8, 0.55, 0.55 * alpha))
+		draw_rect(Rect2(gr.position + Vector2(10 + i * 16, 6), Vector2(9, 6)), Color(1.0, 0.8, 0.55, 0.55 * alpha))
 	# Tail propeller blur.
 	var pc := Vector2(tx - 6, 0)
 	var spin := absf(sin(_time * 30.0))
-	Draw2D.line(self, pc + Vector2(0, -16 * spin), pc + Vector2(0, 16 * spin), Color(body, alpha * 0.8), 3.0)
+	draw_line(pc + Vector2(0, -16 * spin), pc + Vector2(0, 16 * spin), Color(body, alpha * 0.8), 3.0)
 	# Side screen with the hint.
 	var pr := Rect2(Vector2(L * 0.04 - panel.x * 0.5, -panel.y * 0.5 - 4.0), panel)
-	Draw2D.rect(self, pr.grow(3), Color(0.0, 0.0, 0.0, 0.6 * alpha))
-	Draw2D.rect(self, pr, Color(0.02, 0.06, 0.09, 0.95 * alpha))
+	draw_rect(pr.grow(3), Color(0.0, 0.0, 0.0, 0.6 * alpha))
+	draw_rect(pr, Color(0.02, 0.06, 0.09, 0.95 * alpha))
 	for y in range(int(pr.position.y) + 2, int(pr.end.y), 3):
-		Draw2D.line(self, Vector2(pr.position.x, y), Vector2(pr.end.x, y), Color(0.5, 0.9, 1.0, 0.03 * alpha), 1.0)
-	Draw2D.rect(self, pr, Color(0.5, 0.92, 1.0, 0.55 * alpha), false, 1.5)
+		draw_line(Vector2(pr.position.x, y), Vector2(pr.end.x, y), Color(0.5, 0.9, 1.0, 0.03 * alpha), 1.0)
+	draw_rect(pr, Color(0.5, 0.92, 1.0, 0.55 * alpha), false, 1.5)
 	var flick := 0.92 + 0.08 * sin(_time * 23.0)
 	var base := Vector2(pr.position.x + 22.0, pr.get_center().y + fs * 0.36)
 	draw_string(FONT, base, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.5, 0.92, 1.0, 0.25 * alpha))
 	draw_string(FONT, base + Vector2(0, -0.5), _text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.88, 0.98, 1.0, flick * alpha))
 	# Nav lights: red tail, green nose; a blinking white strobe underneath.
 	var on := fmod(_time, 1.3) < 0.15
-	Draw2D.circle(self, Vector2(L * 0.5 - 6, 0), 3.0, Color(0.4, 1.0, 0.5, 0.9 * alpha))
-	Draw2D.circle(self, Vector2(tx + 40, -54), 3.0, Color(1.0, 0.3, 0.25, 0.9 * alpha))
+	draw_circle(Vector2(L * 0.5 - 6, 0), 3.0, Color(0.4, 1.0, 0.5, 0.9 * alpha))
+	draw_circle(Vector2(tx + 40, -54), 3.0, Color(1.0, 0.3, 0.25, 0.9 * alpha))
 	if on:
-		Draw2D.circle(self, Vector2(0, Hh * 0.48), 10.0, Color(1, 1, 1, 0.25 * alpha))
-		Draw2D.circle(self, Vector2(0, Hh * 0.48), 2.5, Color(1, 1, 1, alpha))
+		draw_circle(Vector2(0, Hh * 0.48), 10.0, Color(1, 1, 1, 0.25 * alpha))
+		draw_circle(Vector2(0, Hh * 0.48), 2.5, Color(1, 1, 1, alpha))

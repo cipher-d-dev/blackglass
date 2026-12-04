@@ -160,23 +160,23 @@ func _draw_mast() -> void:
 	var top := _jib_y() - 120.0
 	var w := 46.0
 	var col := Color(0.05, 0.05, 0.07)
-	Draw2D.rect(_mast, Rect2(x - w * 0.5, top, w, 2600.0), Color(col, 0.0))
-	Draw2D.line(_mast, Vector2(x - w * 0.5, top), Vector2(x - w * 0.5, 2600), col, 4.0)
-	Draw2D.line(_mast, Vector2(x + w * 0.5, top), Vector2(x + w * 0.5, 2600), col, 4.0)
+	_mast.draw_rect(Rect2(x - w * 0.5, top, w, 2600.0), Color(col, 0.0))
+	_mast.draw_line(Vector2(x - w * 0.5, top), Vector2(x - w * 0.5, 2600), col, 4.0)
+	_mast.draw_line(Vector2(x + w * 0.5, top), Vector2(x + w * 0.5, 2600), col, 4.0)
 	var y := top
 	var flip := false
 	while y < 2600.0:
-		Draw2D.line(_mast, Vector2(x - w * 0.5, y), Vector2(x + w * 0.5, y + w), col, 2.0)
-		Draw2D.line(_mast, Vector2(x - w * 0.5, y), Vector2(x + w * 0.5, y), col, 2.0)
+		_mast.draw_line(Vector2(x - w * 0.5, y), Vector2(x + w * 0.5, y + w), col, 2.0)
+		_mast.draw_line(Vector2(x - w * 0.5, y), Vector2(x + w * 0.5, y), col, 2.0)
 		y += w
 		flip = not flip
 	# Cab and the tower's peak with a blinking light.
-	Draw2D.rect(_mast, Rect2(x + w * 0.5, _jib_y() + 6.0, 58, 44), col)
-	Draw2D.rect(_mast, Rect2(x + w * 0.5 + 34, _jib_y() + 14.0, 18, 14), Color(1.0, 0.85, 0.6, 0.5))
-	Draw2D.colored_polygon(_mast, PackedVector2Array([Vector2(x - w * 0.5, top), Vector2(x, top - 110), Vector2(x + w * 0.5, top)]), col)
+	_mast.draw_rect(Rect2(x + w * 0.5, _jib_y() + 6.0, 58, 44), col)
+	_mast.draw_rect(Rect2(x + w * 0.5 + 34, _jib_y() + 14.0, 18, 14), Color(1.0, 0.85, 0.6, 0.5))
+	_mast.draw_colored_polygon(PackedVector2Array([Vector2(x - w * 0.5, top), Vector2(x, top - 110), Vector2(x + w * 0.5, top)]), col)
 	if fmod(_time, 1.4) < 0.7:
-		Draw2D.circle(_mast, Vector2(x, top - 112), 9.0, Color(1, 0.25, 0.15, 0.25))
-		Draw2D.circle(_mast, Vector2(x, top - 112), 3.5, Color(1, 0.3, 0.2))
+		_mast.draw_circle(Vector2(x, top - 112), 9.0, Color(1, 0.25, 0.15, 0.25))
+		_mast.draw_circle(Vector2(x, top - 112), 3.5, Color(1, 0.3, 0.2))
 
 
 func _draw() -> void:
@@ -185,46 +185,46 @@ func _draw() -> void:
 	var x1 := travel.x + bar_length
 	# Jib: a long triangular truss, black.
 	var depth := 34.0
-	Draw2D.line(self, Vector2(x0, jy), Vector2(x1, jy), ink, 4.0)
-	Draw2D.line(self, Vector2(x0, jy - depth), Vector2(x1 - 40.0, jy - depth * 0.4), ink, 3.0)
+	draw_line(Vector2(x0, jy), Vector2(x1, jy), ink, 4.0)
+	draw_line(Vector2(x0, jy - depth), Vector2(x1 - 40.0, jy - depth * 0.4), ink, 3.0)
 	var tx := x0
 	var up := true
 	while tx < x1 - 30.0:
 		var k := (tx - x0) / (x1 - x0)
 		var tdep := lerpf(depth, depth * 0.4, k)
-		Draw2D.line(self, Vector2(tx, jy), Vector2(tx + 30.0, jy - tdep), ink, 1.5)
-		Draw2D.line(self, Vector2(tx + 30.0, jy - tdep), Vector2(tx + 60.0, jy), ink, 1.5)
+		draw_line(Vector2(tx, jy), Vector2(tx + 30.0, jy - tdep), ink, 1.5)
+		draw_line(Vector2(tx + 30.0, jy - tdep), Vector2(tx + 60.0, jy), ink, 1.5)
 		tx += 60.0
 		up = not up
 	# Counter-jib weights behind the mast.
-	Draw2D.rect(self, Rect2(x0, jy, 90, 40), ink)
+	draw_rect(Rect2(x0, jy, 90, 40), ink)
 	# Tie-lines from the mast peak.
 	var peak := Vector2(mast_offset, jy - 230.0)
-	Draw2D.line(self, peak, Vector2(x0 + 20, jy - depth), Color(ink, 0.8), 1.5)
-	Draw2D.line(self, peak, Vector2(x1 - 80, jy - depth * 0.4), Color(ink, 0.8), 1.5)
+	draw_line(peak, Vector2(x0 + 20, jy - depth), Color(ink, 0.8), 1.5)
+	draw_line(peak, Vector2(x1 - 80, jy - depth * 0.4), Color(ink, 0.8), 1.5)
 	# Trolley, cables, hook block (striped), slings, spreader bar.
 	var trolley := Vector2(_hook.x - sin(_swing) * jib_height * 0.12, jy)
-	Draw2D.rect(self, Rect2(trolley - Vector2(22, 0), Vector2(44, 14)), ink)
+	draw_rect(Rect2(trolley - Vector2(22, 0), Vector2(44, 14)), ink)
 	var block := _hook + Vector2(0, -90)
-	Draw2D.line(self, trolley + Vector2(-8, 14), block + Vector2(-6, -16), ink, 2.0)
-	Draw2D.line(self, trolley + Vector2(8, 14), block + Vector2(6, -16), ink, 2.0)
-	Draw2D.rect(self, Rect2(block - Vector2(16, 16), Vector2(32, 34)), ink)
+	draw_line(trolley + Vector2(-8, 14), block + Vector2(-6, -16), ink, 2.0)
+	draw_line(trolley + Vector2(8, 14), block + Vector2(6, -16), ink, 2.0)
+	draw_rect(Rect2(block - Vector2(16, 16), Vector2(32, 34)), ink)
 	for i in 3:
 		var sy := block.y - 12 + i * 10
-		Draw2D.colored_polygon(self, PackedVector2Array([Vector2(block.x - 16, sy), Vector2(block.x - 6, sy), Vector2(block.x + 4, sy + 8), Vector2(block.x - 6, sy + 8)]), stripe)
-		Draw2D.colored_polygon(self, PackedVector2Array([Vector2(block.x + 4, sy), Vector2(block.x + 14, sy), Vector2(block.x + 16, sy + 3), Vector2(block.x + 16, sy + 8), Vector2(block.x + 14, sy + 8)]), stripe)
-	Draw2D.arc(self, block + Vector2(0, 26), 8.0, -0.3, PI + 0.2, 10, ink, 4.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(block.x - 16, sy), Vector2(block.x - 6, sy), Vector2(block.x + 4, sy + 8), Vector2(block.x - 6, sy + 8)]), stripe)
+		draw_colored_polygon(PackedVector2Array([Vector2(block.x + 4, sy), Vector2(block.x + 14, sy), Vector2(block.x + 16, sy + 3), Vector2(block.x + 16, sy + 8), Vector2(block.x + 14, sy + 8)]), stripe)
+	draw_arc(block + Vector2(0, 26), 8.0, -0.3, PI + 0.2, 10, ink, 4.0)
 	var hw := bar_length * 0.5
-	Draw2D.line(self, block + Vector2(0, 30), _hook + Vector2(-hw + 6, 0), ink, 2.0)
-	Draw2D.line(self, block + Vector2(0, 30), _hook + Vector2(hw - 6, 0), ink, 2.0)
+	draw_line(block + Vector2(0, 30), _hook + Vector2(-hw + 6, 0), ink, 2.0)
+	draw_line(block + Vector2(0, 30), _hook + Vector2(hw - 6, 0), ink, 2.0)
 	# The bar: an I-beam with striped ends and a rim of light.
-	Draw2D.rect(self, Rect2(_hook + Vector2(-hw, -5), Vector2(bar_length, 10)), ink)
-	Draw2D.line(self, _hook + Vector2(-hw, -5), _hook + Vector2(hw, -5), Color(1, 1, 1, 0.16), 1.0)
+	draw_rect(Rect2(_hook + Vector2(-hw, -5), Vector2(bar_length, 10)), ink)
+	draw_line(_hook + Vector2(-hw, -5), _hook + Vector2(hw, -5), Color(1, 1, 1, 0.16), 1.0)
 	for e: float in [-1.0, 1.0]:
 		var ex := _hook.x + e * (hw - 12.0)
-		Draw2D.rect(self, Rect2(ex - 8, _hook.y - 4, 16, 8), stripe)
-		Draw2D.line(self, Vector2(ex - 2, _hook.y - 4), Vector2(ex + 4, _hook.y + 4), ink, 3.0)
+		draw_rect(Rect2(ex - 8, _hook.y - 4, 16, 8), stripe)
+		draw_line(Vector2(ex - 2, _hook.y - 4), Vector2(ex + 4, _hook.y + 4), ink, 3.0)
 	# Waiting: a soft pulse on the bar so it reads as "grab this".
 	if mode == Mode.WAIT:
 		var k := 0.5 + 0.5 * sin(_time * 4.0)
-		Draw2D.rect(self, Rect2(_hook + Vector2(-hw - 4, -9), Vector2(bar_length + 8, 18)), Color(0.55, 0.88, 1.0, 0.12 + 0.12 * k), false, 2.0)
+		draw_rect(Rect2(_hook + Vector2(-hw - 4, -9), Vector2(bar_length + 8, 18)), Color(0.55, 0.88, 1.0, 0.12 + 0.12 * k), false, 2.0)

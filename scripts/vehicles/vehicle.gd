@@ -358,7 +358,7 @@ func _draw() -> void:
 		if p[5] == 0 or p[5] == 1:
 			var a: float = 1.0 - p[2] / p[3]
 			var col := haze_color.lightened(0.15) if p[5] == 0 else haze_color
-			Draw2D.circle(self, p[0], p[4] * (0.7 + p[2] / p[3]), Color(col, (0.26 if p[5] == 0 else 0.16) * a))
+			draw_circle(p[0], p[4] * (0.7 + p[2] / p[3]), Color(col, (0.26 if p[5] == 0 else 0.16) * a))
 	# Shadow.
 	var sw := _wheelbase() * 0.62
 	_ellipse(Vector2(0, maxf(_wheel_y[0], _wheel_y[1]) + 1.0), Vector2(sw, 5.0), Color(0, 0, 0, 0.35))
@@ -369,10 +369,10 @@ func _draw() -> void:
 	for p in _parts:
 		var a: float = 1.0 - p[2] / p[3]
 		if p[5] == 2:
-			Draw2D.line(self, p[0], p[0] - (p[1] as Vector2).normalized() * 7.0, Color(1.0, 0.85, 0.5, a), 2.0)
+			draw_line(p[0], p[0] - (p[1] as Vector2).normalized() * 7.0, Color(1.0, 0.85, 0.5, a), 2.0)
 		elif p[5] == 3:
-			Draw2D.circle(self, p[0], p[4] * a, Color(0.55, 0.85, 1.0, 0.85 * a))
-			Draw2D.circle(self, p[0], p[4] * a * 0.5, Color(1, 1, 1, a))
+			draw_circle(p[0], p[4] * a, Color(0.55, 0.85, 1.0, 0.85 * a))
+			draw_circle(p[0], p[4] * a * 0.5, Color(1, 1, 1, a))
 
 
 func _draw_car() -> void:
@@ -388,41 +388,41 @@ func _draw_car() -> void:
 	var hl := _body_point(Vector2(100, -32))
 	var dir := Vector2(1, 0.12).rotated(_tilt)
 	var n := Vector2(-dir.y, dir.x)
-	Draw2D.colored_polygon(_cv, PackedVector2Array([hl + n * 3.0, hl - n * 3.0, hl + dir * 300.0 - n * 46.0, hl + dir * 300.0 + n * 30.0]),
+	_cv.draw_colored_polygon(PackedVector2Array([hl + n * 3.0, hl - n * 3.0, hl + dir * 300.0 - n * 46.0, hl + dir * 300.0 + n * 30.0]),
 		Color(1.0, 0.95, 0.8, 0.08))
-	Draw2D.colored_polygon(_cv, shell, b)
-	Draw2D.colored_polygon(_cv, roof, b)
-	Draw2D.colored_polygon(_cv, c_pillar, b)
-	Draw2D.colored_polygon(_cv, a_pillar, b)
+	_cv.draw_colored_polygon(shell, b)
+	_cv.draw_colored_polygon(roof, b)
+	_cv.draw_colored_polygon(c_pillar, b)
+	_cv.draw_colored_polygon(a_pillar, b)
 	# Paint stripe along the flank: the one colour on the car.
-	Draw2D.colored_polygon(_cv, _poly([Vector2(-100, -30), Vector2(100, -30), Vector2(100, -25), Vector2(-100, -25)]), Color(paint_color, 0.85))
+	_cv.draw_colored_polygon(_poly([Vector2(-100, -30), Vector2(100, -30), Vector2(100, -25), Vector2(-100, -25)]), Color(paint_color, 0.85))
 	# Greenhouse: tinted glass with Kael at the wheel.
 	var glass := _poly([Vector2(-36, -61), Vector2(10, -63), Vector2(34, -45), Vector2(-46, -45)])
-	Draw2D.colored_polygon(_cv, glass, Color(0.5, 0.72, 0.85, 0.3))  # Kael (the real model) shows through.
-	Draw2D.line(_cv, _body_point(Vector2(-6, -63)), _body_point(Vector2(-8, -45)), b, 3.0)  # B-pillar.
-	Draw2D.line(_cv, _body_point(Vector2(-30, -59)), _body_point(Vector2(0, -61)), Color(1, 1, 1, 0.3), 2.0)  # Glare.
+	_cv.draw_colored_polygon(glass, Color(0.5, 0.72, 0.85, 0.3))  # Kael (the real model) shows through.
+	_cv.draw_line(_body_point(Vector2(-6, -63)), _body_point(Vector2(-8, -45)), b, 3.0)  # B-pillar.
+	_cv.draw_line(_body_point(Vector2(-30, -59)), _body_point(Vector2(0, -61)), Color(1, 1, 1, 0.3), 2.0)  # Glare.
 	# Rim light on the roofline, door seams, handle, mirror.
-	Draw2D.polyline(_cv, _poly([Vector2(-94, -42), Vector2(-62, -44), Vector2(-40, -66), Vector2(14, -68), Vector2(42, -46), Vector2(92, -40)]), rim_color, 2.0, true)
-	Draw2D.line(_cv, _body_point(Vector2(-8, -44)), _body_point(Vector2(-10, -10)), Color(rim_color, 0.15), 1.0)
-	Draw2D.line(_cv, _body_point(Vector2(34, -44)), _body_point(Vector2(36, -12)), Color(rim_color, 0.15), 1.0)
-	Draw2D.line(_cv, _body_point(Vector2(-2, -36)), _body_point(Vector2(8, -36)), Color(rim_color, 0.5), 2.0)
-	Draw2D.colored_polygon(_cv, _poly([Vector2(36, -48), Vector2(46, -50), Vector2(46, -44), Vector2(38, -44)]), b)
+	_cv.draw_polyline(_poly([Vector2(-94, -42), Vector2(-62, -44), Vector2(-40, -66), Vector2(14, -68), Vector2(42, -46), Vector2(92, -40)]), rim_color, 2.0, true)
+	_cv.draw_line(_body_point(Vector2(-8, -44)), _body_point(Vector2(-10, -10)), Color(rim_color, 0.15), 1.0)
+	_cv.draw_line(_body_point(Vector2(34, -44)), _body_point(Vector2(36, -12)), Color(rim_color, 0.15), 1.0)
+	_cv.draw_line(_body_point(Vector2(-2, -36)), _body_point(Vector2(8, -36)), Color(rim_color, 0.5), 2.0)
+	_cv.draw_colored_polygon(_poly([Vector2(36, -48), Vector2(46, -50), Vector2(46, -44), Vector2(38, -44)]), b)
 	# Lights.
-	Draw2D.circle(_cv, hl, 4.5, Color(1.0, 0.96, 0.85))
-	Draw2D.circle(_cv, hl, 10.0, Color(1.0, 0.95, 0.8, 0.18))
+	_cv.draw_circle(hl, 4.5, Color(1.0, 0.96, 0.85))
+	_cv.draw_circle(hl, 10.0, Color(1.0, 0.95, 0.8, 0.18))
 	var tl := _body_point(Vector2(-102, -32))
-	Draw2D.rect(_cv, Rect2(tl - Vector2(2, 4), Vector2(5, 8)), Color(1.0, 0.18, 0.12))
-	Draw2D.circle(_cv, tl, 9.0, Color(1.0, 0.2, 0.12, 0.15 + (0.25 if _boost > 0.0 else 0.0)))
+	_cv.draw_rect(Rect2(tl - Vector2(2, 4), Vector2(5, 8)), Color(1.0, 0.18, 0.12))
+	_cv.draw_circle(tl, 9.0, Color(1.0, 0.2, 0.12, 0.15 + (0.25 if _boost > 0.0 else 0.0)))
 	if _wrecked and fmod(_time, 0.8) < 0.4:
 		for at in [Vector2(-100, -36), Vector2(98, -38)]:
-			Draw2D.circle(_cv, _body_point(at), 12.0, Color(1.0, 0.65, 0.1, 0.35))
-			Draw2D.circle(_cv, _body_point(at), 4.0, Color(1.0, 0.8, 0.3))
+			_cv.draw_circle(_body_point(at), 12.0, Color(1.0, 0.65, 0.1, 0.35))
+			_cv.draw_circle(_body_point(at), 4.0, Color(1.0, 0.8, 0.3))
 	# Exhaust pipe.
-	Draw2D.line(_cv, _body_point(Vector2(-96, -12)), _body_point(Vector2(-106, -13)), Color(0.2, 0.2, 0.22), 4.0)
+	_cv.draw_line(_body_point(Vector2(-96, -12)), _body_point(Vector2(-106, -13)), Color(0.2, 0.2, 0.22), 4.0)
 	# Wheel arches (dark cut-outs) then the wheels.
 	for i in 2:
 		var wx := (-0.5 if i == 0 else 0.5) * _wheelbase()
-		Draw2D.circle(_cv, _body_point(Vector2(wx, -8)), _radius() + 5.0, Color(0, 0, 0, 0.9))
+		_cv.draw_circle(_body_point(Vector2(wx, -8)), _radius() + 5.0, Color(0, 0, 0, 0.9))
 	for i in 2:
 		_wheel(Vector2((-0.5 if i == 0 else 0.5) * _wheelbase(), _wheel_y[i] - _radius()))
 
@@ -434,21 +434,21 @@ func _draw_bike() -> void:
 	var front := Vector2(0.5 * wb, _wheel_y[1] - _radius())
 	# Frame: tank and seat, swingarm, forks.
 	var tank := _poly([Vector2(-30, -44), Vector2(-6, -52), Vector2(24, -50), Vector2(30, -38), Vector2(-4, -30), Vector2(-28, -32)])
-	Draw2D.line(self, rear, _body_point(Vector2(-6, -26)), b, 5.0, true)
-	Draw2D.line(self, front, _body_point(Vector2(26, -48)), b, 4.0, true)
-	Draw2D.colored_polygon(self, tank, b)
-	Draw2D.colored_polygon(self, _poly([Vector2(-6, -30), Vector2(20, -34), Vector2(14, -18), Vector2(-4, -16)]), b)  # Engine block.
-	Draw2D.line(self, _body_point(Vector2(-30, -42)), _body_point(Vector2(-50, -40)), b, 5.0)  # Seat / tail.
-	Draw2D.colored_polygon(self, _poly([Vector2(-6, -48), Vector2(22, -48), Vector2(26, -40), Vector2(-4, -40)]), Color(paint_color, 0.85))
-	Draw2D.polyline(self, _poly([Vector2(-30, -44), Vector2(-6, -52), Vector2(24, -50)]), rim_color, 2.0, true)
+	draw_line(rear, _body_point(Vector2(-6, -26)), b, 5.0, true)
+	draw_line(front, _body_point(Vector2(26, -48)), b, 4.0, true)
+	draw_colored_polygon(tank, b)
+	draw_colored_polygon(_poly([Vector2(-6, -30), Vector2(20, -34), Vector2(14, -18), Vector2(-4, -16)]), b)  # Engine block.
+	draw_line(_body_point(Vector2(-30, -42)), _body_point(Vector2(-50, -40)), b, 5.0)  # Seat / tail.
+	draw_colored_polygon(_poly([Vector2(-6, -48), Vector2(22, -48), Vector2(26, -40), Vector2(-4, -40)]), Color(paint_color, 0.85))
+	draw_polyline(_poly([Vector2(-30, -44), Vector2(-6, -52), Vector2(24, -50)]), rim_color, 2.0, true)
 	# Headlight.
 	var hl := _body_point(Vector2(30, -46))
-	Draw2D.circle(self, hl, 4.0, Color(1.0, 0.96, 0.85))
+	draw_circle(hl, 4.0, Color(1.0, 0.96, 0.85))
 	var dir := Vector2(1, 0.12).rotated(_tilt)
 	var n := Vector2(-dir.y, dir.x)
-	Draw2D.colored_polygon(self, PackedVector2Array([hl + n * 3.0, hl - n * 3.0, hl + dir * 260.0 - n * 36.0, hl + dir * 260.0 + n * 24.0]),
+	draw_colored_polygon(PackedVector2Array([hl + n * 3.0, hl - n * 3.0, hl + dir * 260.0 - n * 36.0, hl + dir * 260.0 + n * 24.0]),
 		Color(1.0, 0.95, 0.8, 0.08))
-	Draw2D.circle(self, _body_point(Vector2(-50, -40)), 3.0, Color(1.0, 0.18, 0.12))
+	draw_circle(_body_point(Vector2(-50, -40)), 3.0, Color(1.0, 0.18, 0.12))
 	_wheel(rear)
 	_wheel(front)
 
@@ -456,16 +456,16 @@ func _draw_bike() -> void:
 ## Tyre, rim, five spokes turning with distance, hub, a rim-light arc on top.
 func _wheel(c: Vector2) -> void:
 	var r := _radius()
-	Draw2D.circle(_cv, c, r, Color(0.015, 0.015, 0.02))
-	Draw2D.arc(_cv, c, r - 1.0, -PI * 0.85, -PI * 0.15, 12, Color(rim_color, 0.5), 1.5, true)
-	Draw2D.circle(_cv, c, r * 0.6, Color(0.16, 0.17, 0.2))
+	_cv.draw_circle(c, r, Color(0.015, 0.015, 0.02))
+	_cv.draw_arc(c, r - 1.0, -PI * 0.85, -PI * 0.15, 12, Color(rim_color, 0.5), 1.5, true)
+	_cv.draw_circle(c, r * 0.6, Color(0.16, 0.17, 0.2))
 	for i in 5:
 		var a := _spin + TAU * float(i) / 5.0
-		Draw2D.line(_cv, c + Vector2.from_angle(a) * r * 0.18, c + Vector2.from_angle(a) * r * 0.56, Color(0.05, 0.05, 0.06), 2.5)
-	Draw2D.circle(_cv, c, r * 0.16, Color(0.4, 0.42, 0.46))
+		_cv.draw_line(c + Vector2.from_angle(a) * r * 0.18, c + Vector2.from_angle(a) * r * 0.56, Color(0.05, 0.05, 0.06), 2.5)
+	_cv.draw_circle(c, r * 0.16, Color(0.4, 0.42, 0.46))
 	# Motion blur ring at speed.
 	if absf(velocity.x) > 400.0:
-		Draw2D.arc(_cv, c, r * 0.42, _spin, _spin + 2.0, 10, Color(1, 1, 1, 0.12), 2.0)
+		_cv.draw_arc(c, r * 0.42, _spin, _spin + 2.0, 10, Color(1, 1, 1, 0.12), 2.0)
 
 
 func _ellipse(c: Vector2, rad: Vector2, col: Color) -> void:
@@ -473,4 +473,4 @@ func _ellipse(c: Vector2, rad: Vector2, col: Color) -> void:
 	for i in 20:
 		var t := TAU * float(i) / 20.0
 		pts.append(c + Vector2(cos(t) * rad.x, sin(t) * rad.y))
-	Draw2D.colored_polygon(self, pts, col)
+	draw_colored_polygon(pts, col)

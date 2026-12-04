@@ -90,18 +90,6 @@ func _process(delta: float) -> void:
 	_fx.queue_redraw()
 
 
-## Baking isn't possible here. Drawn live, the full-detail layers cost
-## hundreds of draw calls a frame, which slows a phone to single figures:
-## outside headless runs, keep the soft far layers and drop the detailed
-## ones instead.
-func _bake_failed() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	for sp in _specs:
-		if not _baked.has(sp[0]) and (sp[3] as float) >= 1.0:
-			(sp[0] as Node2D).visible = false
-
-
 ## A static layer: drawn live until it is baked, then as one texture.
 func _add_layer(paint: Callable, tiled: bool, res: float = 1.0) -> Node2D:
 	var n := Node2D.new()
@@ -133,10 +121,7 @@ func _bake_all() -> void:
 		if n == _core_static:
 			region = Rect2(-480, -200, 960, size.y + 400)
 		var b := await LayerBaker.bake(self, region, sp[1], sp[3])
-		if not is_inside_tree():
-			return
-		if b.is_empty():
-			_bake_failed()
+		if b.is_empty() or not is_inside_tree():
 			return
 		_baked[n] = b
 		n.material = LayerBaker.material()
@@ -159,16 +144,16 @@ func _draw_hall(n: Node2D) -> void:
 		var b := float(i + 1) / steps
 		var ca := top_color.lerp(haze_color, pow(a, 1.6)).lerp(glow_color, pow(maxf(a - 0.6, 0.0) / 0.4, 2.0) * 0.55)
 		var cb := top_color.lerp(haze_color, pow(b, 1.6)).lerp(glow_color, pow(maxf(b - 0.6, 0.0) / 0.4, 2.0) * 0.55)
-		Draw2D.polygon(n, PackedVector2Array([Vector2(0, a * size.y), Vector2(size.x, a * size.y),
+		n.draw_polygon(PackedVector2Array([Vector2(0, a * size.y), Vector2(size.x, a * size.y),
 			Vector2(size.x, b * size.y), Vector2(0, b * size.y)]), PackedColorArray([ca, ca, cb, cb]))
 	# The shaft's curved far wall: faint vertical ribs bending with the drum.
 	for i in 40:
 		var u := (float(i) + 0.5) / 40.0
 		var x := size.x * (0.5 + 0.5 * sin((u - 0.5) * PI))
-		Draw2D.line(n, Vector2(x, 0), Vector2(x, size.y), Color(haze_color.lightened(0.1), 0.1), 2.0)
+		n.draw_line(Vector2(x, 0), Vector2(x, size.y), Color(haze_color.lightened(0.1), 0.1), 2.0)
 	for j in 7:
 		var y := size.y * (0.08 + j * 0.11)
-		Draw2D.line(n, Vector2(0, y), Vector2(size.x, y), Color(haze_color.lightened(0.15), 0.08), 1.0)
+		n.draw_line(Vector2(0, y), Vector2(size.x, y), Color(haze_color.lightened(0.15), 0.08), 1.0)
 
 
 func _draw_core(n: Node2D) -> void:
@@ -180,13 +165,13 @@ func _draw_core(n: Node2D) -> void:
 	var top := -300.0
 	for i in 6:
 		var r := 420.0 - i * 60.0
-		Draw2D.rect(n, Rect2(-r, top, r * 2.0, h + 600.0), Color(glow_color, 0.035 * breathe))
-	Draw2D.rect(n, Rect2(-70, top, 140, h + 600.0), Color(glow_color.lightened(0.3), 0.5 * breathe))
-	Draw2D.rect(n, Rect2(-40, top, 80, h + 600.0), Color(core_color, 0.8 * breathe))
-	Draw2D.rect(n, Rect2(-18, top, 36, h + 600.0), Color(1, 1, 1, 0.95))
+		n.draw_rect(Rect2(-r, top, r * 2.0, h + 600.0), Color(glow_color, 0.035 * breathe))
+	n.draw_rect(Rect2(-70, top, 140, h + 600.0), Color(glow_color.lightened(0.3), 0.5 * breathe))
+	n.draw_rect(Rect2(-40, top, 80, h + 600.0), Color(core_color, 0.8 * breathe))
+	n.draw_rect(Rect2(-18, top, 36, h + 600.0), Color(1, 1, 1, 0.95))
 	for k in 5:
 		var y := fposmod(h - _time * 160.0 - k * 190.0, h + 300.0) - 150.0
-		Draw2D.rect(n, Rect2(-40, y, 80, 16), Color(1, 1, 1, 0.5))
+		n.draw_rect(Rect2(-40, y, 80, 16), Color(1, 1, 1, 0.5))
 	if not _baked.has(_core_static):
 		_draw_core_static(n)
 		_draw_core_top(n)
@@ -207,28 +192,28 @@ func _draw_core_static(n: Node2D) -> void:
 		for i in 41:
 			var a := PI - PI * float(i) / 40.0
 			front.append(Vector2(cos(a) * rx, y + band + sin(a) * ry))
-		Draw2D.colored_polygon(n, front, _tone(0.62))
+		n.draw_colored_polygon(front, _tone(0.62))
 		var rim := PackedVector2Array()
 		for i in 41:
 			var a := PI * float(i) / 40.0
 			rim.append(Vector2(cos(a) * rx, y + sin(a) * ry))
-		Draw2D.polyline(n, rim, Color(glow_color.lightened(0.2), 0.62), 2.0)
+		n.draw_polyline(rim, Color(glow_color.lightened(0.2), 0.62), 2.0)
 		var lines := PackedVector2Array()
 		for i in 28:
 			var p := _led_pos(t, i) - Vector2(0, 6)
 			p.y += 6.0
 			lines.append(p)
 			lines.append(p + Vector2(0, band - 8.0))
-		Draw2D.multiline(n, lines, Color(0, 0, 0, 0.3), 1.0)
+		n.draw_multiline(lines, Color(0, 0, 0, 0.3), 1.0)
 	var eye := Vector2(0, h * 0.06)
-	Draw2D.circle(n, eye, 110.0, _tone(0.75))
-	Draw2D.arc(n, eye, 110.0, 0, TAU, 64, Color(glow_color, 0.7), 3.0)
+	n.draw_circle(eye, 110.0, _tone(0.75))
+	n.draw_arc(eye, 110.0, 0, TAU, 64, Color(glow_color, 0.7), 3.0)
 	var spokes := PackedVector2Array()
 	for i in 24:
 		var a := TAU * float(i) / 24.0
 		spokes.append(eye + Vector2(cos(a), sin(a)) * 80.0)
 		spokes.append(eye + Vector2(cos(a), sin(a)) * 104.0)
-	Draw2D.multiline(n, spokes, Color(glow_color, 0.4), 2.0)
+	n.draw_multiline(spokes, Color(glow_color, 0.4), 2.0)
 
 
 ## A tier's LED position (tier t, slot i) relative to the core.
@@ -246,10 +231,10 @@ func _draw_core_top(n: Node2D) -> void:
 	for t in 5:
 		for i in 28:
 			if fmod(float(i * 7 + t * 3) + _time * 2.0, 5.0) < 3.4:
-				Draw2D.rect(n, Rect2(_led_pos(t, i) + Vector2(2, 6), Vector2(4, 2)), Color(core_color, 0.85) if i % 4 else Color(red, 0.95))
+				n.draw_rect(Rect2(_led_pos(t, i) + Vector2(2, 6), Vector2(4, 2)), Color(core_color, 0.85) if i % 4 else Color(red, 0.95))
 	var eye := Vector2(0, size.y * 0.06)
-	Draw2D.circle(n, eye, 54.0, Color(red, 0.9 * breathe))
-	Draw2D.circle(n, eye, 20.0, Color(1, 0.92, 0.88))
+	n.draw_circle(eye, 54.0, Color(red, 0.9 * breathe))
+	n.draw_circle(eye, 20.0, Color(1, 0.92, 0.88))
 
 
 func _draw_racks(n: Node2D, darkness: float, sd: int) -> void:
@@ -265,22 +250,22 @@ func _draw_racks(n: Node2D, darkness: float, sd: int) -> void:
 			continue
 		# Cabinet doors: vertical seams.
 		var cabs := int(w / 40.0)
-		Draw2D.rect(n, Rect2(x, top, w, size.y - top + 40.0), col)
+		n.draw_rect(Rect2(x, top, w, size.y - top + 40.0), col)
 		# Rack units: thin horizontal seams and LED rows.
 		var y := top + 10.0
 		while y < size.y:
-			Draw2D.line(n, Vector2(x + 4, y), Vector2(x + w - 4, y), Color(0, 0, 0, 0.25), 1.0)
+			n.draw_line(Vector2(x + 4, y), Vector2(x + w - 4, y), Color(0, 0, 0, 0.25), 1.0)
 			var leds := int(w / 14.0)
 			for i in leds:
 				if rng.randf() < 0.42:
 					var lc := red if rng.randf() < 0.3 else core_color
-					Draw2D.rect(n, Rect2(x + 8 + i * 13.0, y + 5.0, 4, 2), Color(lc, 0.35 + 0.4 * (1.0 - darkness)))
+					n.draw_rect(Rect2(x + 8 + i * 13.0, y + 5.0, 4, 2), Color(lc, 0.35 + 0.4 * (1.0 - darkness)))
 			y += rng.randf_range(16, 26)
 		for c in cabs:
 			var cx := x + w * float(c + 1) / float(cabs + 1)
-			Draw2D.line(n, Vector2(cx, top + 4), Vector2(cx, size.y + 40), Color(0, 0, 0, 0.3), 1.0)
+			n.draw_line(Vector2(cx, top + 4), Vector2(cx, size.y + 40), Color(0, 0, 0, 0.3), 1.0)
 		# Lit top edge from the core's glow.
-		Draw2D.line(n, Vector2(x, top), Vector2(x + w, top), Color(glow_color, 0.35 * (1.0 - darkness)), 2.0)
+		n.draw_line(Vector2(x, top), Vector2(x + w, top), Color(glow_color, 0.35 * (1.0 - darkness)), 2.0)
 		x += w + rng.randf_range(6, 30)
 
 
@@ -305,34 +290,34 @@ func _draw_gantries(n: Node2D, darkness: float, sd: int) -> void:
 	# Two catwalk levels on trusses, crossing the whole hall.
 	for lv: float in [0.3, 0.58]:
 		var y := size.y * lv
-		Draw2D.rect(n, Rect2(0, y, SPAN, 10), col)
-		Draw2D.line(n, Vector2(0, y - 22), Vector2(SPAN, y - 22), col, 2.0)
+		n.draw_rect(Rect2(0, y, SPAN, 10), col)
+		n.draw_line(Vector2(0, y - 22), Vector2(SPAN, y - 22), col, 2.0)
 		var x := 0.0
 		while x < SPAN:
-			Draw2D.line(n, Vector2(x, y), Vector2(x, y - 22), col, 2.0)
-			Draw2D.line(n, Vector2(x, y + 10), Vector2(x + 24, y + 30), col, 2.0)
-			Draw2D.line(n, Vector2(x + 48, y + 10), Vector2(x + 24, y + 30), col, 2.0)
+			n.draw_line(Vector2(x, y), Vector2(x, y - 22), col, 2.0)
+			n.draw_line(Vector2(x, y + 10), Vector2(x + 24, y + 30), col, 2.0)
+			n.draw_line(Vector2(x + 48, y + 10), Vector2(x + 24, y + 30), col, 2.0)
 			x += 48.0
-		Draw2D.line(n, Vector2(0, y + 30), Vector2(SPAN, y + 30), col, 3.0)
-		Draw2D.line(n, Vector2(0, y), Vector2(SPAN, y), Color(glow_color, 0.25), 1.0)
+		n.draw_line(Vector2(0, y + 30), Vector2(SPAN, y + 30), col, 3.0)
+		n.draw_line(Vector2(0, y), Vector2(SPAN, y), Color(glow_color, 0.25), 1.0)
 		# Hangers up into the dark.
 		x = rng.randf_range(0, 200)
 		while x < SPAN:
-			Draw2D.line(n, Vector2(x, y - 22), Vector2(x, -40), Color(col, 0.8), 2.0)
+			n.draw_line(Vector2(x, y - 22), Vector2(x, -40), Color(col, 0.8), 2.0)
 			x += rng.randf_range(300, 600)
 	# Cable bundles.
 	for c in _cables:
 		var pts: PackedVector2Array = c[1]
-		Draw2D.polyline(n, pts, col, 5.0)
-		Draw2D.polyline(n, pts, Color(col.darkened(0.3), 1.0), 2.0)
+		n.draw_polyline(pts, col, 5.0)
+		n.draw_polyline(pts, Color(col.darkened(0.3), 1.0), 2.0)
 	# Pipe runs low on the far wall.
 	for k in 3:
 		var py := size.y * (0.74 + k * 0.035)
-		Draw2D.rect(n, Rect2(0, py, SPAN, 9.0 - k * 2.0), col)
-		Draw2D.line(n, Vector2(0, py), Vector2(SPAN, py), Color(glow_color, 0.2), 1.0)
+		n.draw_rect(Rect2(0, py, SPAN, 9.0 - k * 2.0), col)
+		n.draw_line(Vector2(0, py), Vector2(SPAN, py), Color(glow_color, 0.2), 1.0)
 		var x := rng.randf_range(0, 120)
 		while x < SPAN:
-			Draw2D.rect(n, Rect2(x, py - 3, 10, 15 - k * 2), col.darkened(0.2))
+			n.draw_rect(Rect2(x, py - 3, 10, 15 - k * 2), col.darkened(0.2))
 			x += rng.randf_range(120, 260)
 
 
@@ -343,16 +328,16 @@ func _draw_pillars(n: Node2D, sd: int) -> void:
 	var x := rng.randf_range(100, 400)
 	while x < SPAN:
 		var w := rng.randf_range(50, 90)
-		Draw2D.rect(n, Rect2(x, -80, w, size.y + 200), col)
+		n.draw_rect(Rect2(x, -80, w, size.y + 200), col)
 		# Bolted flanges and a rim of glow on the core-facing side.
 		var y := 20.0
 		while y < size.y + 100:
-			Draw2D.rect(n, Rect2(x - 6, y, w + 12, 10), col)
+			n.draw_rect(Rect2(x - 6, y, w + 12, 10), col)
 			y += rng.randf_range(110, 180)
-		Draw2D.line(n, Vector2(x + w, -80), Vector2(x + w, size.y + 120), Color(glow_color, 0.28), 2.0)
+		n.draw_line(Vector2(x + w, -80), Vector2(x + w, size.y + 120), Color(glow_color, 0.28), 2.0)
 		# A vertical pipe beside some pillars.
 		if rng.randf() < 0.5:
-			Draw2D.rect(n, Rect2(x + w + 16, -80, 16, size.y + 200), col)
+			n.draw_rect(Rect2(x + w + 16, -80, 16, size.y + 200), col)
 		x += rng.randf_range(700, 1200)
 
 
@@ -368,18 +353,18 @@ func _draw_fx() -> void:
 		for off in [0.0, SPAN]:
 			var s: Vector2 = p + Vector2(off, 0) + g.position
 			if s.x > -20 and s.x < size.x + 20:
-				Draw2D.rect(_fx, Rect2(s - Vector2(5, 5), Vector2(10, 10)), Color(red, 0.25))
-				Draw2D.rect(_fx, Rect2(s - Vector2(2.5, 2.5), Vector2(5, 5)), Color(1, 0.85, 0.8, 0.95))
+				_fx.draw_rect(Rect2(s - Vector2(5, 5), Vector2(10, 10)), Color(red, 0.25))
+				_fx.draw_rect(Rect2(s - Vector2(2.5, 2.5), Vector2(5, 5)), Color(1, 0.85, 0.8, 0.95))
 	# Embers rising off the floor's heat.
 	for e in _embers:
 		var y: float = fposmod(e[1] - _time * e[2], size.y + 40.0) - 20.0
 		var x: float = e[0] + sin(_time * 0.8 + e[4]) * 14.0
 		var a := clampf(y / size.y, 0.0, 1.0)
 		var r: float = e[3]
-		Draw2D.rect(_fx, Rect2(x - r, y - r, r * 2.0, r * 2.0), Color(glow_color.lightened(0.3), 0.5 * a))
+		_fx.draw_rect(Rect2(x - r, y - r, r * 2.0, r * 2.0), Color(glow_color.lightened(0.3), 0.5 * a))
 	# A slow red scan sweeping the hall every 9 s.
 	var sweep := fmod(_time, 9.0) / 2.2
 	if sweep < 1.0:
 		var sx := lerpf(-60.0, size.x + 60.0, sweep)
-		Draw2D.rect(_fx, Rect2(sx - 40, 0, 80, size.y), Color(red, 0.05))
-		Draw2D.line(_fx, Vector2(sx, 0), Vector2(sx, size.y), Color(red, 0.35), 2.0)
+		_fx.draw_rect(Rect2(sx - 40, 0, 80, size.y), Color(red, 0.05))
+		_fx.draw_line(Vector2(sx, 0), Vector2(sx, size.y), Color(red, 0.35), 2.0)

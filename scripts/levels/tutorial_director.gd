@@ -508,13 +508,13 @@ func _draw_view() -> void:
 			var ang := TAU * float(i) / 10.0 + 0.3
 			var r := 60.0 + 260.0 * _ease_out(t / 0.6)
 			var p := Vector2(vs.x * 0.5, y - 18) + Vector2(cos(ang) * r, sin(ang) * r * 0.35)
-			Draw2D.circle(_view, p, 3.0 * (1.0 - clampf(t / 0.7, 0.0, 1.0)), Color(CYAN, a))
+			_view.draw_circle(p, 3.0 * (1.0 - clampf(t / 0.7, 0.0, 1.0)), Color(CYAN, a))
 	if _toast_t >= 0.0:
 		var a2 := clampf(_toast_t / 0.15, 0.0, 1.0) * clampf((3.2 - _toast_t) / 0.4, 0.0, 1.0)
 		var w := FONT.get_string_size(_toast, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 48.0
 		var r2 := Rect2(vs.x * 0.5 - w * 0.5, vs.y * 0.84, w, 44)
-		Draw2D.rect(_view, r2, Color(0.02, 0.03, 0.05, 0.85 * a2))
-		Draw2D.rect(_view, Rect2(r2.position, Vector2(3, r2.size.y)), Color(_toast_col, a2))
+		_view.draw_rect(r2, Color(0.02, 0.03, 0.05, 0.85 * a2))
+		_view.draw_rect(Rect2(r2.position, Vector2(3, r2.size.y)), Color(_toast_col, a2))
 		_view.draw_string(FONT, r2.position + Vector2(0, 30), _toast, HORIZONTAL_ALIGNMENT_CENTER, w, 22, Color(_toast_col, a2))
 
 
@@ -524,15 +524,15 @@ func _draw_freeze(vs: Vector2, k: float) -> void:
 		var e := float(i) / 8.0
 		var band := vs.y * 0.06
 		var a := 0.09 * k * (1.0 - e)
-		Draw2D.rect(_view, Rect2(0, band * i, vs.x, band), Color(0, 0.01, 0.03, a))
-		Draw2D.rect(_view, Rect2(0, vs.y - band * (i + 1), vs.x, band), Color(0, 0.01, 0.03, a))
-		Draw2D.rect(_view, Rect2(band * i, 0, band, vs.y), Color(0, 0.01, 0.03, a))
-		Draw2D.rect(_view, Rect2(vs.x - band * (i + 1), 0, band, vs.y), Color(0, 0.01, 0.03, a))
+		_view.draw_rect(Rect2(0, band * i, vs.x, band), Color(0, 0.01, 0.03, a))
+		_view.draw_rect(Rect2(0, vs.y - band * (i + 1), vs.x, band), Color(0, 0.01, 0.03, a))
+		_view.draw_rect(Rect2(band * i, 0, band, vs.y), Color(0, 0.01, 0.03, a))
+		_view.draw_rect(Rect2(vs.x - band * (i + 1), 0, band, vs.y), Color(0, 0.01, 0.03, a))
 	# A ring on Kael.
 	var at := player.get_global_transform_with_canvas().origin + Vector2(0, -50)
 	var pulse := 0.5 + 0.5 * sin(_time * 6.0)
-	Draw2D.arc(_view, at, 62.0 + 6.0 * pulse, 0, TAU, 48, Color(CYAN, 0.7 * k), 2.5, true)
-	Draw2D.arc(_view, at, 80.0 + 14.0 * pulse, 0, TAU, 48, Color(CYAN, 0.25 * k), 1.5, true)
+	_view.draw_arc(at, 62.0 + 6.0 * pulse, 0, TAU, 48, Color(CYAN, 0.7 * k), 2.5, true)
+	_view.draw_arc(at, 80.0 + 14.0 * pulse, 0, TAU, 48, Color(CYAN, 0.25 * k), 1.5, true)
 	if _phase != 2 and _phase != 1:
 		return
 	# The prompt panel.
@@ -567,19 +567,19 @@ func _draw_gesture(c: Vector2, k: float) -> void:
 			var m := _ease_out(clampf(cyc / 0.7, 0.0, 1.0))
 			var y := lerpf(y0, y1, m)
 			var a := k * clampf((1.0 - cyc) / 0.3, 0.0, 1.0)
-			Draw2D.line(_view, Vector2(c.x, y0), Vector2(c.x, y), Color(CYAN, 0.45 * a), 10.0)
-			Draw2D.circle(_view, Vector2(c.x, y), 13.0, Color(1, 1, 1, 0.9 * a))
-			Draw2D.circle(_view, Vector2(c.x, y), 20.0, Color(CYAN, 0.25 * a))
+			_view.draw_line(Vector2(c.x, y0), Vector2(c.x, y), Color(CYAN, 0.45 * a), 10.0)
+			_view.draw_circle(Vector2(c.x, y), 13.0, Color(1, 1, 1, 0.9 * a))
+			_view.draw_circle(Vector2(c.x, y), 20.0, Color(CYAN, 0.25 * a))
 			# Chevrons.
 			for i in 2:
 				var cy := c.y + dir * (-10.0 + 14.0 * i)
-				Draw2D.polyline(_view, PackedVector2Array([Vector2(c.x - 30, cy - dir * 8 + 0.0), Vector2(c.x - 22, cy), Vector2(c.x - 14, cy - dir * 8)]),
+				_view.draw_polyline(PackedVector2Array([Vector2(c.x - 30, cy - dir * 8 + 0.0), Vector2(c.x - 22, cy), Vector2(c.x - 14, cy - dir * 8)]),
 					Color(CYAN, 0.5 * k), 2.0, true)
 		"tap":
 			var a2 := k * (1.0 - cyc)
-			Draw2D.circle(_view, c, 14.0, Color(1, 1, 1, 0.9 * k * (0.6 + 0.4 * (1.0 - cyc))))
-			Draw2D.arc(_view, c, 16.0 + 30.0 * cyc, 0, TAU, 32, Color(CYAN, a2), 3.0, true)
-			Draw2D.arc(_view, c, 10.0 + 18.0 * fmod(cyc + 0.5, 1.0), 0, TAU, 32, Color(CYAN, k * (1.0 - fmod(cyc + 0.5, 1.0))), 2.0, true)
+			_view.draw_circle(c, 14.0, Color(1, 1, 1, 0.9 * k * (0.6 + 0.4 * (1.0 - cyc))))
+			_view.draw_arc(c, 16.0 + 30.0 * cyc, 0, TAU, 32, Color(CYAN, a2), 3.0, true)
+			_view.draw_arc(c, 10.0 + 18.0 * fmod(cyc + 0.5, 1.0), 0, TAU, 32, Color(CYAN, k * (1.0 - fmod(cyc + 0.5, 1.0))), 2.0, true)
 		_:
 			var press := 3.0 if cyc < 0.25 else 0.0
 			var kr := Rect2(c + Vector2(-34, -26 + press), Vector2(68, 52))
@@ -615,13 +615,13 @@ func _draw_checklist(vs: Vector2) -> void:
 		# Check box.
 		var bc := Vector2(r.position.x + 14, r.position.y + 13)
 		if done:
-			Draw2D.polyline(_view, PackedVector2Array([bc + Vector2(-5, 0), bc + Vector2(-1, 4), bc + Vector2(6, -5)]), Color(1, 1, 1, fade), 2.0, true)
+			_view.draw_polyline(PackedVector2Array([bc + Vector2(-5, 0), bc + Vector2(-1, 4), bc + Vector2(6, -5)]), Color(1, 1, 1, fade), 2.0, true)
 		else:
 			var need: int = LESSONS[k][1]
 			var got: int = _done[k]
-			Draw2D.arc(_view, bc, 5.0, 0, TAU, 16, Color(1, 1, 1, 0.4 * fade), 1.5, true)
+			_view.draw_arc(bc, 5.0, 0, TAU, 16, Color(1, 1, 1, 0.4 * fade), 1.5, true)
 			if need > 1 and got > 0:
-				Draw2D.arc(_view, bc, 5.0, -PI * 0.5, -PI * 0.5 + TAU * float(got) / float(need), 16, Color(CYAN, fade), 2.0, true)
+				_view.draw_arc(bc, 5.0, -PI * 0.5, -PI * 0.5 + TAU * float(got) / float(need), 16, Color(CYAN, fade), 2.0, true)
 		_view.draw_string(FONT, Vector2(r.position.x + 26, r.position.y + 18), LESSONS[k][0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs,
 			Color(1, 1, 1, (1.0 if done else 0.6) * fade))
 		x += w + gap
@@ -632,9 +632,9 @@ func _draw_card(vs: Vector2, kicker: String, body: String, t: float, dur: float,
 	var grow := _ease_out(t / 0.4)
 	var w := 620.0 * grow
 	var r := Rect2(vs.x * 0.5 - w * 0.5, vs.y * 0.36, w, 116)
-	Draw2D.rect(_view, r, Color(0.02, 0.03, 0.05, 0.85 * a))
-	Draw2D.rect(_view, Rect2(r.position.x, r.position.y, r.size.x, 2), Color(col, a))
-	Draw2D.rect(_view, Rect2(r.position.x, r.end.y - 2, r.size.x, 2), Color(col, 0.5 * a))
+	_view.draw_rect(r, Color(0.02, 0.03, 0.05, 0.85 * a))
+	_view.draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 2), Color(col, a))
+	_view.draw_rect(Rect2(r.position.x, r.end.y - 2, r.size.x, 2), Color(col, 0.5 * a))
 	if grow < 0.9:
 		return
 	_view.draw_string(FONT, r.position + Vector2(0, 42), kicker, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 32, Color(col, a))

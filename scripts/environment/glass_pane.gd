@@ -120,19 +120,19 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var frame := Color(0.06, 0.07, 0.09)
-	Draw2D.rect(self, Rect2(Vector2(-3, -4), Vector2(size.x + 6, 6)), frame)
-	Draw2D.rect(self, Rect2(Vector2(-3, size.y - 2), Vector2(size.x + 6, 6)), frame)
+	draw_rect(Rect2(Vector2(-3, -4), Vector2(size.x + 6, 6)), frame)
+	draw_rect(Rect2(Vector2(-3, size.y - 2), Vector2(size.x + 6, 6)), frame)
 	if not broken:
-		Draw2D.rect(self, Rect2(Vector2.ZERO, size), tint)
+		draw_rect(Rect2(Vector2.ZERO, size), tint)
 		# Moving reflection streaks.
 		var off := fmod(_time * 30.0, size.y + 80.0) - 40.0
-		Draw2D.line(self, Vector2(1, off), Vector2(size.x - 1, off - 24), Color(1, 1, 1, 0.35), 2.0)
-		Draw2D.line(self, Vector2(1, off + 34), Vector2(size.x - 1, off + 20), Color(1, 1, 1, 0.18), 1.0)
-		Draw2D.line(self, Vector2(size.x, 0), Vector2(size.x, size.y), Color(0.7, 0.95, 1.0, 0.6), 1.0)
+		draw_line(Vector2(1, off), Vector2(size.x - 1, off - 24), Color(1, 1, 1, 0.35), 2.0)
+		draw_line(Vector2(1, off + 34), Vector2(size.x - 1, off + 20), Color(1, 1, 1, 0.18), 1.0)
+		draw_line(Vector2(size.x, 0), Vector2(size.x, size.y), Color(0.7, 0.95, 1.0, 0.6), 1.0)
 		return
 	# Jagged remains in the frame.
-	Draw2D.colored_polygon(self, PackedVector2Array([Vector2(0, 0), Vector2(size.x, 0), Vector2(size.x, 22), Vector2(0, 40)]), tint)
-	Draw2D.colored_polygon(self, PackedVector2Array([Vector2(0, size.y), Vector2(size.x, size.y), Vector2(size.x, size.y - 30), Vector2(0, size.y - 14)]), tint)
+	draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(size.x, 0), Vector2(size.x, 22), Vector2(0, 40)]), tint)
+	draw_colored_polygon(PackedVector2Array([Vector2(0, size.y), Vector2(size.x, size.y), Vector2(size.x, size.y - 30), Vector2(0, size.y - 14)]), tint)
 	for s in _shards:
 		var a := clampf(1.0 - float(s.age) / 1.6, 0.0, 1.0)
 		var sz := float(s.size)
@@ -140,7 +140,7 @@ func _draw() -> void:
 		var c: Vector2 = s.pos
 		var pts := PackedVector2Array([
 			c + Vector2(sz, 0).rotated(rot), c + Vector2(-sz * 0.4, sz * 0.7).rotated(rot), c + Vector2(-sz * 0.6, -sz * 0.5).rotated(rot)])
-		Draw2D.colored_polygon(self, pts, Color(0.7, 0.92, 1.0, 0.55 * a))
-		Draw2D.polyline(self, pts + PackedVector2Array([pts[0]]), Color(1, 1, 1, 0.7 * a), 1.0)
+		draw_colored_polygon(pts, Color(0.7, 0.92, 1.0, 0.55 * a))
+		draw_polyline(pts + PackedVector2Array([pts[0]]), Color(1, 1, 1, 0.7 * a), 1.0)
 	if _flash > 0.0:
-		Draw2D.circle(self, size * 0.5, 120.0 * (1.0 - _flash) + 20.0, Color(0.8, 0.95, 1.0, 0.35 * _flash))
+		draw_circle(size * 0.5, 120.0 * (1.0 - _flash) + 20.0, Color(0.8, 0.95, 1.0, 0.35 * _flash))

@@ -233,11 +233,11 @@ func _draw_torso_rim(j: Dictionary, c: Color, o: Vector2) -> void:
 	var side := Vector2(-td.y, td.x)
 	var hip: Vector2 = j.hip + o
 	var neck: Vector2 = j.neck + o
-	Draw2D.colored_polygon(self, PackedVector2Array([
+	draw_colored_polygon(PackedVector2Array([
 		hip + side * 5.0, hip - side * 5.5,
 		neck - td * 6.0 - side * 7.5, neck - side * 4.0,
 		neck + side * 4.0, neck - td * 6.0 + side * 7.0]), c)
-	Draw2D.circle(self, j.head + o, head_radius, c)
+	draw_circle(j.head + o, head_radius, c)
 
 
 func _draw_body(j: Dictionary, c: Color, o: Vector2) -> void:
@@ -246,27 +246,27 @@ func _draw_body(j: Dictionary, c: Color, o: Vector2) -> void:
 	# Torso: wider at the chest than the waist.
 	var hip: Vector2 = j.hip + o
 	var neck: Vector2 = j.neck + o
-	Draw2D.colored_polygon(self, PackedVector2Array([
+	draw_colored_polygon(PackedVector2Array([
 		hip + side * 5.0, hip - side * 5.5,
 		neck - td * 6.0 - side * 7.5, neck - side * 4.0,
 		neck + side * 4.0, neck - td * 6.0 + side * 7.0]), c)
-	Draw2D.circle(self, hip, 6.0, c)
+	draw_circle(hip, 6.0, c)
 	# Courier bag on the back, strap across the chest.
 	var back := -side if td.x >= 0.0 else side
 	if show_bag:
 		var bag_c: Vector2 = hip + td * 15.0 + back * 7.5
 		_capsule(bag_c - td * 7.0, bag_c + td * 6.0, 6.5, 5.5, c)
-		Draw2D.line(self, neck - td * 3.0 + back * 4.0, hip + td * 6.0 - back * 5.0, c, 2.0)
+		draw_line(neck - td * 3.0 + back * 4.0, hip + td * 6.0 - back * 5.0, c, 2.0)
 	# Head with a hood peaked toward the back.
 	var head: Vector2 = j.head + o
-	Draw2D.circle(self, head, head_radius, c)
+	draw_circle(head, head_radius, c)
 	if show_hood:
-		Draw2D.colored_polygon(self, PackedVector2Array([
+		draw_colored_polygon(PackedVector2Array([
 			head + back * head_radius * 0.3 - td * head_radius * 0.9,
 			head + back * (head_radius + 5.0) + td * 1.5,
 			head + td * head_radius * 0.95 + back * 1.0,
 			head - td * 2.0 - back * 2.0]), c)
-	Draw2D.line(self, neck, head, c, 7.0)
+	draw_line(neck, head, c, 7.0)
 	_draw_limbs(j, "near", c, o)
 
 
@@ -278,7 +278,7 @@ func _draw_limbs(j: Dictionary, s: String, c: Color, o: Vector2) -> void:
 	# Arm: upper arm, forearm, fist.
 	_capsule(j.shoulder + o, j["elbow_" + s] + o, 4.0, 3.3, c)
 	_capsule(j["elbow_" + s] + o, j["hand_" + s] + o, 3.3, 2.8, c)
-	Draw2D.circle(self, j["hand_" + s] + o, 3.4, c)
+	draw_circle(j["hand_" + s] + o, 3.4, c)
 
 
 func _draw_scarf(j: Dictionary) -> void:
@@ -305,9 +305,9 @@ func _draw_scarf(j: Dictionary) -> void:
 		right.append(pts[i] - n * half)
 	right.reverse()
 	var outline := left + right
-	Draw2D.colored_polygon(self, outline, scarf_color.darkened(0.25))
+	draw_colored_polygon(outline, scarf_color.darkened(0.25))
 	# Lit top edge of the scarf.
-	Draw2D.polyline(self, left, scarf_color, 1.4)
+	draw_polyline(left, scarf_color, 1.4)
 
 
 func _draw_coat(j: Dictionary) -> void:
@@ -316,9 +316,9 @@ func _draw_coat(j: Dictionary) -> void:
 	var side := Vector2(-td.y, td.x)
 	var top: Vector2 = j.neck - td * 4.0
 	var low: Vector2 = j.hip - td * 14.0
-	Draw2D.colored_polygon(self, PackedVector2Array([
+	draw_colored_polygon(PackedVector2Array([
 		top + side * 6.0, top - side * 6.0, low - side * 9.0, low + side * 9.0]), coat_color)
-	Draw2D.line(self, top + side * 6.0, low + side * 9.0, Color(coat_color.lightened(0.25), 0.8), 1.2)
+	draw_line(top + side * 6.0, low + side * 9.0, Color(coat_color.lightened(0.25), 0.8), 1.2)
 
 
 func _draw_device(j: Dictionary) -> void:
@@ -328,10 +328,10 @@ func _draw_device(j: Dictionary) -> void:
 	var mid := e.lerp(h, 0.62)
 	var pulse := 0.65 + 0.35 * sin(_time * 3.0)
 	var gk := 1.0 if not anatomy else 0.6
-	Draw2D.circle(self, mid, 14.0 * gk, Color(device_color, 0.05 * pulse))
-	Draw2D.circle(self, mid, 7.0 * gk, Color(device_color, 0.14 * pulse))
+	draw_circle(mid, 14.0 * gk, Color(device_color, 0.05 * pulse))
+	draw_circle(mid, 7.0 * gk, Color(device_color, 0.14 * pulse))
 	var d := (h - e).normalized()
-	Draw2D.line(self, mid - d * 3.0, mid + d * 3.0, Color(device_color, 0.95), 3.0 if not anatomy else 2.2)
+	draw_line(mid - d * 3.0, mid + d * 3.0, Color(device_color, 0.95), 3.0 if not anatomy else 2.2)
 
 
 func _draw_speed_lines() -> void:
@@ -341,18 +341,18 @@ func _draw_speed_lines() -> void:
 		var y := rng.randf_range(-60.0, 30.0)
 		var x := rng.randf_range(-150.0, -40.0) - fmod(_time * 600.0 + float(i) * 47.0, 60.0)
 		var l := rng.randf_range(30.0, 80.0)
-		Draw2D.line(self, Vector2(x, y), Vector2(x + l, y), Color(0.7, 0.9, 1.0, rng.randf_range(0.06, 0.16)), 1.2)
+		draw_line(Vector2(x, y), Vector2(x + l, y), Color(0.7, 0.9, 1.0, rng.randf_range(0.06, 0.16)), 1.2)
 
 
 func _capsule(a: Vector2, b: Vector2, ra: float, rb: float, c: Color) -> void:
 	var d := b - a
 	if d.length_squared() < 0.001:
-		Draw2D.circle(self, a, maxf(ra, rb), c)
+		draw_circle(a, maxf(ra, rb), c)
 		return
 	var n := Vector2(-d.y, d.x).normalized()
-	Draw2D.colored_polygon(self, PackedVector2Array([a + n * ra, b + n * rb, b - n * rb, a - n * ra]), c)
-	Draw2D.circle(self, a, ra, c)
-	Draw2D.circle(self, b, rb, c)
+	draw_colored_polygon(PackedVector2Array([a + n * ra, b + n * rb, b - n * rb, a - n * ra]), c)
+	draw_circle(a, ra, c)
+	draw_circle(b, rb, c)
 
 # --------------------------------------------------------------------------
 # Shaped anatomy (v2). Same joints, real silhouettes: limbs follow width
@@ -435,7 +435,7 @@ func _limb(a: Vector2, b: Vector2, prof: Array, c: Color) -> void:
 	for k in range(1, 4):
 		var ang := PI * float(k) / 4.0
 		pts.append(a + (-front * cos(ang) - d * sin(ang)) * wa)
-	Draw2D.colored_polygon(self, pts, c)
+	draw_colored_polygon(pts, c)
 
 
 func _limbs_v2(j: Dictionary, s: String, c: Color, o: Vector2) -> void:
@@ -445,14 +445,14 @@ func _limbs_v2(j: Dictionary, s: String, c: Color, o: Vector2) -> void:
 	var toe: Vector2 = j["toe_" + s] + o
 	_limb(hip, knee, THIGH, c)
 	_limb(knee, ankle, SHIN, c)
-	Draw2D.circle(self, knee, 3.9, c)
+	draw_circle(knee, 3.9, c)
 	_shoe(ankle, toe, c)
 	var sh: Vector2 = j.shoulder + o
 	var el: Vector2 = j["elbow_" + s] + o
 	var hd: Vector2 = j["hand_" + s] + o
 	_limb(sh, el, UPPER_ARM, c)
 	_limb(el, hd, FOREARM, c)
-	Draw2D.circle(self, el, 2.9, c)
+	draw_circle(el, 2.9, c)
 	_hand(el, hd, c)
 
 
@@ -485,8 +485,8 @@ func _torso_v2(j: Dictionary, c: Color, o: Vector2) -> void:
 	var pts := [
 		[4.4, 0.0], [3.9, 7.0], [3.5, 12.0], [5.2, 19.0], [5.0, 24.0], [2.6, 28.5],
 		[-1.0, 30.0], [-4.2, 28.0], [-6.2, 23.0], [-4.9, 14.0], [-4.2, 6.0], [-5.6, -4.0], [4.2, -4.6]]
-	Draw2D.colored_polygon(self, _outline(hip, fwd, up, pts), c)
-	Draw2D.circle(self, hip - fwd * 0.8, 4.8, c)  # pelvis/glute mass under the hem
+	draw_colored_polygon(_outline(hip, fwd, up, pts), c)
+	draw_circle(hip - fwd * 0.8, 4.8, c)  # pelvis/glute mass under the hem
 
 
 func _head_v2(j: Dictionary, c: Color, o: Vector2) -> void:
@@ -496,32 +496,32 @@ func _head_v2(j: Dictionary, c: Color, o: Vector2) -> void:
 	var fwd := Vector2(-up.y, up.x)
 	var k := head_radius / 7.2
 	# Neck.
-	Draw2D.colored_polygon(self, PackedVector2Array([neck + fwd * 2.6 - up * 2.0, head + fwd * 2.4 * k - up * 4.0 * k, head - fwd * 3.2 * k - up * 3.0 * k, neck - fwd * 3.0 - up * 2.0]), c)
+	draw_colored_polygon(PackedVector2Array([neck + fwd * 2.6 - up * 2.0, head + fwd * 2.4 * k - up * 4.0 * k, head - fwd * 3.2 * k - up * 3.0 * k, neck - fwd * 3.0 - up * 2.0]), c)
 	# Face profile (forward, up) around the head centre.
 	# Skull, forehead, brow, nose, lips, chin, jaw, nape.
 	var face := [[-6.5, 1.0], [-5.0, 5.5], [-1.0, 7.4], [3.5, 6.6], [6.2, 3.6], [6.7, 1.7], [6.0, 0.7], [8.3, -1.5],
 		[6.5, -2.3], [7.0, -3.2], [6.3, -3.9], [6.8, -4.7], [6.1, -6.1], [3.4, -7.2], [0.5, -5.8], [-4.0, -4.2]]
-	Draw2D.colored_polygon(self, _outline(head, fwd * k, up * k, face, true, 4), c)
+	draw_colored_polygon(_outline(head, fwd * k, up * k, face, true, 4), c)
 	if show_hood:
 		# Pushed back: the opening frames the forehead so the profile reads.
 		var hood := [[4.2, 6.6], [0.0, 9.4], [-6.5, 8.4], [-10.2, 3.4], [-10.4, -3.2], [-8.2, -8.2], [-3.0, -7.8],
 			[0.0, -5.0], [1.0, 2.0], [3.0, 5.0]]
-		Draw2D.colored_polygon(self, _outline(head, fwd * k, up * k, hood), c)
+		draw_colored_polygon(_outline(head, fwd * k, up * k, hood), c)
 
 
 func _hand(elbow: Vector2, hand: Vector2, c: Color) -> void:
 	var d := (hand - elbow).normalized()
 	var front := Vector2(d.y, -d.x)
 	var mitt := [[-1.8, 2.2], [1.5, 3.0], [4.2, 2.4], [5.6, 0.8], [5.4, -1.4], [3.8, -2.6], [0.8, -2.8], [-1.8, -2.2]]
-	Draw2D.colored_polygon(self, _outline(hand, d, front, mitt), c)
-	Draw2D.colored_polygon(self, _outline(hand, d, front, [[0.6, 2.4], [2.6, 4.4], [4.0, 3.6], [2.4, 2.0]]), c)
+	draw_colored_polygon(_outline(hand, d, front, mitt), c)
+	draw_colored_polygon(_outline(hand, d, front, [[0.6, 2.4], [2.6, 4.4], [4.0, 3.6], [2.4, 2.0]]), c)
 
 
 func _shoe(ankle: Vector2, toe: Vector2, c: Color) -> void:
 	var fd := (toe - ankle).normalized()
 	var up := Vector2(fd.y, -fd.x)
 	var shoe := [[-3.0, 2.0], [-3.6, -1.0], [-3.0, -3.0], [4.0, -3.2], [10.5, -2.8], [11.6, -1.2], [10.4, 1.0], [5.0, 2.6], [0.5, 3.6]]
-	Draw2D.colored_polygon(self, _outline(ankle, fd, up, shoe), c)
+	draw_colored_polygon(_outline(ankle, fd, up, shoe), c)
 
 
 func _sole_lines(j: Dictionary) -> void:
@@ -530,7 +530,7 @@ func _sole_lines(j: Dictionary) -> void:
 	var toe: Vector2 = j.toe_near
 	var fd := (toe - ankle).normalized()
 	var up := Vector2(fd.y, -fd.x)
-	Draw2D.line(self, ankle + fd * -3.0 + up * -2.6, ankle + fd * 10.4 + up * -2.4, Color(rim_cool, 0.55), 1.0)
+	draw_line(ankle + fd * -3.0 + up * -2.6, ankle + fd * 10.4 + up * -2.4, Color(rim_cool, 0.55), 1.0)
 
 
 func _bag_v2(j: Dictionary, c: Color, o: Vector2) -> void:
@@ -539,9 +539,9 @@ func _bag_v2(j: Dictionary, c: Color, o: Vector2) -> void:
 	var hip: Vector2 = j.hip + o
 	var neck: Vector2 = j.neck + o
 	var bag := [[-4.6, 8.0], [-5.0, 17.0], [-7.8, 18.5], [-11.4, 16.0], [-11.8, 8.5], [-9.2, 6.0]]
-	Draw2D.colored_polygon(self, _outline(hip, fwd, up, bag), c)
+	draw_colored_polygon(_outline(hip, fwd, up, bag), c)
 	# Strap across the chest.
-	Draw2D.line(self, neck + fwd * 3.0 - up * 3.0, hip + up * 9.0 - fwd * 6.0, c, 2.2)
+	draw_line(neck + fwd * 3.0 - up * 3.0, hip + up * 9.0 - fwd * 6.0, c, 2.2)
 
 
 func _scarf_v2(j: Dictionary) -> void:
@@ -552,7 +552,7 @@ func _scarf_v2(j: Dictionary) -> void:
 	var shade := scarf_color.darkened(0.3)
 	# Wrap around the neck.
 	var wrap := [[3.0, -1.0], [2.5, 2.0], [-1.0, 2.6], [-3.9, 1.2], [-4.0, -2.2], [-0.6, -3.2]]
-	Draw2D.colored_polygon(self, _outline(neck, fwd, up, wrap), shade)
+	draw_colored_polygon(_outline(neck, fwd, up, wrap), shade)
 	# Two tails streaming back, the second shorter and out of phase.
 	for tail in 2:
 		var pts := PackedVector2Array()
@@ -583,5 +583,5 @@ func _scarf_v2(j: Dictionary) -> void:
 		outline.append(last + (left[left.size() - 1] - last) * 0.2 + (pts[pts.size() - 1] - pts[pts.size() - 2]) * 0.35)
 		outline.append(last + (pts[pts.size() - 1] - pts[pts.size() - 2]) * 0.15)
 		outline.append_array(right)
-		Draw2D.colored_polygon(self, outline, shade if tail == 1 else shade.lerp(lit, 0.2))
-		Draw2D.polyline(self, left, lit, 1.2)
+		draw_colored_polygon(outline, shade if tail == 1 else shade.lerp(lit, 0.2))
+		draw_polyline(left, lit, 1.2)

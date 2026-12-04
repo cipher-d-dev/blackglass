@@ -73,15 +73,15 @@ func _draw() -> void:
 	if _taken:
 		# Quick expanding ring, then gone.
 		var t := clampf(_burst / 0.45, 0.0, 1.0)
-		Draw2D.arc(self, Vector2.ZERO, 10.0 + 50.0 * t, 0, TAU, 32, Color(cyan, 1.0 - t), 3.0 * (1.0 - t) + 0.5)
+		draw_arc(Vector2.ZERO, 10.0 + 50.0 * t, 0, TAU, 32, Color(cyan, 1.0 - t), 3.0 * (1.0 - t) + 0.5)
 		return
 	var bob := sin(_time * 2.6) * 4.0
 	var spin := _time * 1.4
 	var c := Vector2(0, bob)
-	Draw2D.circle(self, c, 24.0, Color(cyan, 0.06))
-	Draw2D.circle(self, c, 13.0, Color(cyan, 0.12))
+	draw_circle(c, 24.0, Color(cyan, 0.06))
+	draw_circle(c, 13.0, Color(cyan, 0.12))
 	# A thin rotating glass diamond.
 	var w := 8.0 * absf(cos(spin)) + 2.0
 	var pts := PackedVector2Array([c + Vector2(0, -13), c + Vector2(w, 0), c + Vector2(0, 13), c + Vector2(-w, 0)])
-	Draw2D.colored_polygon(self, pts, Color(0.75, 0.96, 1.0, 0.3 if known else 0.95))
-	Draw2D.polyline(self, pts + PackedVector2Array([pts[0]]), cyan, 1.5)
+	draw_colored_polygon(pts, Color(0.75, 0.96, 1.0, 0.3 if known else 0.95))
+	draw_polyline(pts + PackedVector2Array([pts[0]]), cyan, 1.5)

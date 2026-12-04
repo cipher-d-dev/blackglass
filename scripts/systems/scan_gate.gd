@@ -76,32 +76,32 @@ func _draw() -> void:
 	var span := height - gap
 	# Emitters (a high gate hangs from a mast; a low one sits on the floor).
 	if gap > 0.0:
-		Draw2D.line(self, Vector2(16, 0), Vector2(16, -height - 6), Color(0.05, 0.05, 0.1), 4.0)
-		Draw2D.line(self, Vector2(16, 0), Vector2(16, -height - 6), Color(color, 0.25), 1.0)
+		draw_line(Vector2(16, 0), Vector2(16, -height - 6), Color(0.05, 0.05, 0.1), 4.0)
+		draw_line(Vector2(16, 0), Vector2(16, -height - 6), Color(color, 0.25), 1.0)
 	for y in [-gap, -height]:
-		Draw2D.rect(self, Rect2(-14, y - 5, 28, 10), Color(0.03, 0.03, 0.06))
-		Draw2D.rect(self, Rect2(-14, y - 5, 28, 10), Color(color, 0.9), false, 2.0)
-		Draw2D.circle(self, Vector2(0, y), 12.0, Color(color, 0.25 if is_on() else 0.05))
-		Draw2D.circle(self, Vector2(0, y), 4.0, color if is_on() or is_warning() else color.darkened(0.6))
+		draw_rect(Rect2(-14, y - 5, 28, 10), Color(0.03, 0.03, 0.06))
+		draw_rect(Rect2(-14, y - 5, 28, 10), Color(color, 0.9), false, 2.0)
+		draw_circle(Vector2(0, y), 12.0, Color(color, 0.25 if is_on() else 0.05))
+		draw_circle(Vector2(0, y), 4.0, color if is_on() or is_warning() else color.darkened(0.6))
 	if is_on():
 		var flick := 0.85 + 0.15 * sin(_t * 40.0)
-		Draw2D.rect(self, Rect2(-22, -height, 44, span), Color(color, 0.07 * flick))
-		Draw2D.rect(self, Rect2(-12, -height, 24, span), Color(color, 0.16 * flick))
-		Draw2D.line(self, bot, top, Color(color, 0.95), 6.0)
-		Draw2D.line(self, bot, top, Color(1, 0.9, 0.88, 0.95), 2.0)
+		draw_rect(Rect2(-22, -height, 44, span), Color(color, 0.07 * flick))
+		draw_rect(Rect2(-12, -height, 24, span), Color(color, 0.16 * flick))
+		draw_line(bot, top, Color(color, 0.95), 6.0)
+		draw_line(bot, top, Color(1, 0.9, 0.88, 0.95), 2.0)
 		# Floor marker: where the danger is, even out of the corner of an eye.
-		Draw2D.rect(self, Rect2(-30, -3, 60, 3), Color(color, 0.8))
-		Draw2D.rect(self, Rect2(-40, -8, 80, 8), Color(color, 0.12))
+		draw_rect(Rect2(-30, -3, 60, 3), Color(color, 0.8))
+		draw_rect(Rect2(-40, -8, 80, 8), Color(color, 0.12))
 		# Scan ticks running up the beam.
 		for i in 4:
 			var y := -gap - fposmod(_t * 300.0 + i * span / 4.0, span)
-			Draw2D.line(self, Vector2(-10, y), Vector2(10, y), Color(1, 0.8, 0.75, 0.7), 1.5)
+			draw_line(Vector2(-10, y), Vector2(10, y), Color(1, 0.8, 0.75, 0.7), 1.5)
 	elif is_warning():
 		if fmod(_t, 0.12) < 0.06:
-			Draw2D.line(self, bot, top, Color(color, 0.35), 1.0)
+			draw_line(bot, top, Color(color, 0.35), 1.0)
 	else:
 		# Dotted guide so the gate always reads.
 		var y := -gap
 		while y > -height:
-			Draw2D.line(self, Vector2(0, y), Vector2(0, y - 6), Color(color, 0.15), 1.0)
+			draw_line(Vector2(0, y), Vector2(0, y - 6), Color(color, 0.15), 1.0)
 			y -= 16.0
