@@ -30,11 +30,11 @@ const ITEMS := {
 	"gear_jet_pack": {"name": "JET PACK", "kind": "gear", "price": 45, "icon": "jet",
 		"blurb": "In the air, press and hold JUMP to thrust. Refuels on landing."},
 	"gear_pulse_gauntlet": {"name": "PULSE GAUNTLET", "kind": "gear", "price": 20, "icon": "gauntlet",
-		"blurb": "Pulse recharges faster and reaches further."},
+		"blurb": "Pulse recharges faster and reaches further. Doubles kick damage in the fight with Hale."},
 	"gear_shard_magnet": {"name": "SHARD MAGNET", "kind": "gear", "price": 15, "icon": "magnet",
 		"blurb": "Data shards nearby fly to you."},
 	"gear_jacket": {"name": "REINFORCED JACKET", "kind": "gear", "price": 25, "icon": "jacket",
-		"blurb": "Take one more hit."},
+		"blurb": "Take one more hit, in every level and the fight with Hale."},
 	"style_shadow": {"name": "SHADOW", "kind": "style", "price": 0, "rim": Color(0.55, 0.85, 1.0, 0.0),
 		"blurb": "Pure silhouette."},
 	"style_cyan": {"name": "CYAN EDGE", "kind": "style", "price": 8, "rim": Color(0.45, 0.92, 1.0, 0.75),
@@ -114,7 +114,13 @@ static func owns(id: String) -> bool:
 
 
 ## Owned gear that the courier has switched on.
+## Tests only: force gear on or off without touching the save.
+static var debug_equip: Dictionary = {}
+
+
 static func equipped(id: String) -> bool:
+	if debug_equip.has(id):
+		return bool(debug_equip[id])
 	return owns(id) and not _off.has(id)
 
 
@@ -196,6 +202,11 @@ static func reward_level(level_id: String, rank: String) -> int:
 	if not _bonus.has(level_id + "/clear"):
 		_bonus[level_id + "/clear"] = true
 		paid += CLEAR_BONUS
+	# First clear on medium / hard pays extra.
+	var dk := level_id + "/clear_" + GameSettings.difficulty
+	if GameSettings.difficulty != "easy" and not _bonus.has(dk):
+		_bonus[dk] = true
+		paid += 2 if GameSettings.difficulty == "medium" else 5
 	if rank == "S" and not _bonus.has(level_id + "/S"):
 		_bonus[level_id + "/S"] = true
 		paid += S_BONUS

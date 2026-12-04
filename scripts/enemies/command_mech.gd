@@ -26,6 +26,8 @@ const MissileScript := preload("res://scripts/combat/missile.gd")
 @export var min_x: float = -1e9
 
 var hp: int = 3
+## Line under the boss bar.
+var bar_hint: String = "PULSE THE RELAYS"
 var active: bool = false
 var _ground_y: float
 var _leap: float = -1.0
@@ -258,8 +260,11 @@ func _hull() -> void:
 	draw_polyline(_hull_poly([Vector2(-86, -40), Vector2(90, -36)]), Color(0.9, 0.12, 0.1, 0.85), 4.0, true)
 	draw_colored_polygon(_hull_poly([Vector2(-30, -66), Vector2(-14, -54), Vector2(-30, -42), Vector2(-24, -54)]), Color(0.9, 0.12, 0.1, 0.9))
 	# Damage: plates torn off per lost relay, glowing wounds.
-	for i in max_hp - hp:
-		var wx := -50.0 + i * 40.0
+	var wounds := max_hp - hp
+	if max_hp > 6:
+		wounds = ceili(float(max_hp - hp) / float(max_hp) * 4.0)
+	for i in mini(wounds, 4):
+		var wx := -50.0 + i * 34.0
 		draw_colored_polygon(_hull_poly([Vector2(wx, -88), Vector2(wx + 22, -84), Vector2(wx + 16, -66), Vector2(wx - 4, -70)]), Color(1.0, 0.5, 0.15, 0.85))
 		draw_polyline(_hull_poly([Vector2(wx, -88), Vector2(wx + 22, -84), Vector2(wx + 16, -66), Vector2(wx - 4, -70), Vector2(wx, -88)]), Color(0, 0, 0, 0.9), 2.0)
 
@@ -301,15 +306,26 @@ class BossBar extends CanvasLayer:
 		# Bottom centre, between the touch pads: the top belongs to hint blimps.
 		var y := _c.size.y - 58.0
 		_c.draw_string(f, Vector2((w - tw) * 0.5, y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.86, 0.82, a))
-		var pw := 120.0
-		var gap := 10.0
-		var x0 := (w - (pw * boss.max_hp + gap * (boss.max_hp - 1))) * 0.5
-		for i in boss.max_hp:
-			var r := Rect2(x0 + i * (pw + gap), y + 12.0, pw, 8.0)
-			_c.draw_rect(r, Color(0, 0, 0, 0.5 * a))
-			if i < boss.hp:
-				_c.draw_rect(r, Color(1.0, 0.25, 0.18, 0.9 * a))
-			_c.draw_rect(r, Color(1, 0.4, 0.3, 0.6 * a), false, 1.0)
-		var sub := "PULSE THE RELAYS"
+		if boss.max_hp > 6:
+			# Long fight: one bar.
+			var bw := minf(w * 0.5, 520.0)
+			var br := Rect2((w - bw) * 0.5, y + 12.0, bw, 10.0)
+			_c.draw_rect(br, Color(0, 0, 0, 0.5 * a))
+			_c.draw_rect(Rect2(br.position, Vector2(bw * float(boss.hp) / float(boss.max_hp), br.size.y)), Color(1.0, 0.25, 0.18, 0.9 * a))
+			for k in [1, 2]:
+				var tx := br.position.x + bw * float(k) / 3.0
+				_c.draw_line(Vector2(tx, br.position.y), Vector2(tx, br.end.y), Color(0, 0, 0, 0.7 * a), 2.0)
+			_c.draw_rect(br, Color(1, 0.4, 0.3, 0.6 * a), false, 1.0)
+		else:
+			var pw := 120.0
+			var gap := 10.0
+			var x0 := (w - (pw * boss.max_hp + gap * (boss.max_hp - 1))) * 0.5
+			for i in boss.max_hp:
+				var r := Rect2(x0 + i * (pw + gap), y + 12.0, pw, 8.0)
+				_c.draw_rect(r, Color(0, 0, 0, 0.5 * a))
+				if i < boss.hp:
+					_c.draw_rect(r, Color(1.0, 0.25, 0.18, 0.9 * a))
+				_c.draw_rect(r, Color(1, 0.4, 0.3, 0.6 * a), false, 1.0)
+		var sub := boss.bar_hint
 		var sw := f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		_c.draw_string(f, Vector2((w - sw) * 0.5, y - 24.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.6, 0.9, 1.0, 0.8 * a))

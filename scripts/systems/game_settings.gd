@@ -22,6 +22,10 @@ static var graphics: String = "performance" if OS.has_feature("mobile") else "qu
 static var game_speed: String = "slow"
 ## Level 1 guided tutorial: "first" (until Level 1 is cleared), "always", "off".
 static var tutorial: String = "first"
+## easy = the original game (falls are free); medium (default) and hard:
+## falls cost a life, lasers are faster, Sentinels react quicker. Hard
+## also starts with 2 lives and checkpoints don't heal.
+static var difficulty: String = "medium"
 static var _loaded: bool = false
 
 
@@ -40,6 +44,9 @@ static func load_settings() -> void:
 		camera_view = String(cfg.get_value("video", "camera", camera_view))
 		tutorial = String(cfg.get_value("game", "tutorial", tutorial))
 		game_speed = String(cfg.get_value("game", "speed", game_speed))
+		difficulty = String(cfg.get_value("game", "difficulty", difficulty))
+	if not difficulty in ["easy", "medium", "hard"]:
+		difficulty = "medium"
 	if not game_speed in ["slow", "fast"]:
 		game_speed = "slow"
 	if not control_scheme in ["simple", "swipe", "buttons"]:
@@ -58,6 +65,7 @@ static func save() -> void:
 	cfg.set_value("video", "camera", camera_view)
 	cfg.set_value("game", "tutorial", tutorial)
 	cfg.set_value("game", "speed", game_speed)
+	cfg.set_value("game", "difficulty", difficulty)
 	cfg.save(PATH)
 	apply()
 
@@ -82,6 +90,19 @@ static func apply() -> void:
 ## moves at this fraction of full speed. Slow-motion effects scale from it.
 static func pace() -> float:
 	return 0.8 if game_speed == "slow" else 1.0
+
+
+## Pick a tuning value by difficulty: diff(easy, medium, hard).
+static func diff(easy: float, medium: float, hard: float) -> float:
+	match difficulty:
+		"easy": return easy
+		"hard": return hard
+	return medium
+
+
+## Falling off the city costs a life on medium and hard.
+static func falls_hurt() -> bool:
+	return difficulty != "easy"
 
 
 static func _set_bus(bus_name: String, linear: float) -> void:

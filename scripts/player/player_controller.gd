@@ -18,6 +18,8 @@ signal hurt(remaining_hp: int)
 signal skill_unlocked(skill_id: String, result: String)
 signal trick_performed(trick_name: String)
 signal glide_changed(active: bool)
+## Boss fight: a kick started (air = the diving kick).
+signal kicked(air: bool)
 
 enum State { GROUND, AIR, SLIDE, ROLL, WALL_RUN, WALL_SLIDE, VAULT, LEDGE_HANG, LEDGE_CLIMB, TRICK, GLIDE, VEHICLE }
 
@@ -41,6 +43,17 @@ var facing: int = 1
 ## and slides. Airborne he keeps going the way he faces (no steering), so
 ## wall jumps between two walls still work; ledges climb automatically.
 static var auto_run: bool = false
+
+## Boss arena: auto-run closes to this target's striking range and holds
+## there instead of running past, and the pulse button kicks.
+var engage: Node2D = null
+var engage_range: float = 175.0
+var kick_cooldown: float = 0.5
+## Time left in the current kick (> 0 = kicking).
+var kicking: float = 0.0
+var kick_air: bool = false
+var _kick_cd: float = 0.0
+var _kick_landed: bool = false
 var input_x: float = 0.0
 var state_time: float = 0.0
 ## Last wall touched: -1 = wall on the left, 1 = wall on the right.
@@ -122,8 +135,10 @@ func _ready() -> void:
 func _apply_gear() -> void:
 	has_boots = Store.equipped("gear_kinetic_boots")
 	has_jet = Store.equipped("gear_jet_pack")
-	if Store.equipped("gear_jacket") and health != null:
-		health.max_hp = 4
+	if health != null:
+		# Hard starts with 2 lives; the jacket always adds one.
+		health.max_hp = int(GameSettings.diff(3, 3, 2)) + (1 if Store.equipped("gear_jacket") else 0)
+		health.invulnerable_time = GameSettings.diff(1.0, 0.85, 0.7)
 		health.restore()
 	var pulse := get_node_or_null(^"Pulse") as PulseAbility
 	if pulse != null and Store.equipped("gear_pulse_gauntlet"):
@@ -200,6 +215,8 @@ func _read_input_inner(delta: float) -> void:
 	if auto_run:
 		var grounded := state == State.GROUND or state == State.SLIDE or state == State.ROLL
 		input_x = 1.0 if grounded else float(facing)
+		if engage != null and is_instance_valid(engage):
+			input_x = _engage_input(grounded)
 		_jump_held = true  # Every jump is a full jump: one rhythm to learn.
 	if _just(&"jump"):
 		_jump_buffer = tuning.jump_buffer_time
@@ -293,6 +310,10 @@ static func _sample_path(pts: PackedVector2Array, t: float) -> Vector2:
 
 
 func _tick_timers(delta: float) -> void:
+	_kick_cd = maxf(_kick_cd - delta, 0.0)
+	if kicking > 0.0:
+		kicking = maxf(kicking - delta, 0.0)
+		_kick_contact()
 	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
 	_slide_buffer = maxf(_slide_buffer - delta, 0.0)
 	_coyote = maxf(_coyote - delta, 0.0)
@@ -351,6 +372,10 @@ func _state_ground(delta: float) -> void:
 	if _jump_buffer > 0.0:
 		_jump(&"ground")
 		return
+	# Boss arena: a slide from a standstill is a quick slide back, away
+	# from the target (under a high laser).
+	if _slide_buffer > 0.0 and engage != null and absf(velocity.x) < tuning.slide_min_entry_speed:
+		velocity.x = -float(facing) * tuning.slide_min_entry_speed * 1.15
 	if _slide_buffer > 0.0 and absf(velocity.x) >= tuning.slide_min_entry_speed:
 		_start_slide()
 		return
@@ -715,6 +740,70 @@ func take_hit(source: Vector2, amount: int = 1) -> bool:
 	_change_state(State.AIR)
 	hurt.emit(health.hp)
 	return true
+
+
+## Auto-run in a boss arena: hold at striking range on Kael's side of the
+## target, facing it.
+func _engage_input(grounded: bool) -> float:
+	var ex := engage.global_position.x
+	var side := -1.0 if global_position.x < ex else 1.0
+	if kicking > 0.0:
+		return float(facing)
+	if not grounded or (engage.has_method(&"holding") and bool(engage.call(&"holding"))):
+		facing = -int(side)
+		return 0.0
+	var rng := engage_range
+	if engage.has_method(&"engage_distance"):
+		rng = float(engage.call(&"engage_distance"))
+	var d := (ex + side * rng) - global_position.x
+	if absf(d) > 22.0:
+		return signf(d)
+	facing = -int(side)
+	return 0.0
+
+
+## Kick (the pulse button while engaged). On the ground: a short lunging
+## flip kick. In the air: a diving kick, harder, down onto the target.
+func kick() -> bool:
+	if _kick_cd > 0.0 or _hurt_lock > 0.0 or not input_enabled:
+		return false
+	if not (state == State.GROUND or state == State.AIR or state == State.SLIDE):
+		return false
+	_kick_cd = kick_cooldown
+	kick_air = state == State.AIR
+	kicking = 0.42
+	_kick_landed = false
+	if engage != null and is_instance_valid(engage):
+		facing = 1 if engage.global_position.x > global_position.x else -1
+	if kick_air:
+		velocity = Vector2(facing * 520.0, 560.0)
+	else:
+		velocity = Vector2(facing * 420.0, -300.0)
+		if _short and _can_stand():
+			_set_short(false)
+		_change_state(State.AIR)
+	kicked.emit(kick_air)
+	return true
+
+
+## The kick's foot reaches the target once per kick: it decides the
+## result ("hit" bounces Kael off, "block" knocks him back).
+func _kick_contact() -> void:
+	if _kick_landed or engage == null or not is_instance_valid(engage) or not engage.has_method(&"kick_hit"):
+		return
+	if health != null and health.is_dead():
+		return
+	var d := engage.global_position - global_position
+	if absf(d.x) > 150.0 or d.y < -40.0 or d.y > 260.0:
+		return
+	_kick_landed = true
+	var result := String(engage.call(&"kick_hit", self, kick_air))
+	kicking = minf(kicking, 0.12)
+	if result == "block":
+		velocity = Vector2(-facing * 420.0, -260.0)
+	else:
+		velocity = Vector2(-facing * 260.0, -380.0)
+	_change_state(State.AIR)
 
 
 func is_hurt_locked() -> bool:

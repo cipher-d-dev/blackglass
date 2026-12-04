@@ -28,7 +28,11 @@ func _physics_process(delta: float) -> void:
 	if player == null or not player.input_enabled or player.is_hurt_locked():
 		return
 	if Input.is_action_just_pressed(&"pulse"):
-		fire()
+		# In a boss arena the button kicks.
+		if player.engage != null and is_instance_valid(player.engage):
+			player.kick()
+		else:
+			fire()
 
 
 func _process(delta: float) -> void:

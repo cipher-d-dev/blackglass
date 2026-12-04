@@ -27,6 +27,8 @@ const SEG := {
 	"wall_slide": ["hang_enter", 1.2, 1.27, 1.0, true],
 	"hit": ["hit", 0.3, 0.9, 1.6, true],
 	"pulse": ["push", 0.4, 0.9, 1.4, true],
+	"kick": ["flip_kick", 0.7, 1.75, 2.5, true],
+	"kick_air": ["flip_kick", 0.95, 1.75, 2.2, true],
 	"t_speed_vault": ["vault_2", 0.24, 0.96, 1.7, true],
 	"t_wall_flip": ["flip", 0.45, 1.45, 1.6, true],
 	"t_dive_roll": ["vault_3", 0.6, 1.8, 2.2, true],
@@ -71,6 +73,7 @@ func _ready() -> void:
 		elif k != &"jet":
 			_start("jump", true))
 	player.hurt.connect(func(_hp: int) -> void: _overlay("hit", 0.4))
+	player.kicked.connect(func(air: bool) -> void: _start("kick_air" if air else "kick", true))
 	var pulse := player.get_node_or_null(^"Pulse")
 	if pulse != null and pulse.has_signal(&"pulsed"):
 		pulse.pulsed.connect(func(_h: int) -> void: _overlay("pulse", 0.32))
@@ -117,6 +120,9 @@ func _process(delta: float) -> void:
 
 	if _cut_clip != "":
 		pass
+	elif player.kicking > 0.0:
+		_start("kick_air" if player.kick_air else "kick")
+		airborne = true
 	elif _override == "":
 		match st:
 			S.GROUND:

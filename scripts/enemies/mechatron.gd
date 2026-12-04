@@ -61,6 +61,11 @@ var _smoke_t: float = 0.0
 
 
 func _ready() -> void:
+	walk_speed *= GameSettings.diff(1.0, 1.25, 1.5)
+	wave_speed *= GameSettings.diff(1.0, 1.25, 1.5)
+	windup_time *= GameSettings.diff(1.0, 0.8, 0.65)
+	cooldown *= GameSettings.diff(1.0, 0.75, 0.55)
+	trigger_range *= GameSettings.diff(1.0, 1.1, 1.2)
 	_home_x = position.x
 	add_to_group(PulseAbility.TARGET_GROUP)
 	add_to_group(&"mechs")

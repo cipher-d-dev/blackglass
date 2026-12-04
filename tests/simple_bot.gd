@@ -58,6 +58,9 @@ func _init() -> void:
 			_learner = true
 			TutorialDirector.force = true
 			GameSettings.tutorial = "always"
+		elif a.begins_with("difficulty="):
+			GameSettings.load_settings()
+			GameSettings.difficulty = a.substr(11)
 		elif a == "tutorial":
 			TutorialDirector.force = true
 			GameSettings.tutorial = "always"
@@ -186,6 +189,9 @@ func _run() -> void:
 		_respawns += 1
 		print("  respawn #%d at t=%.1f (best x %.0f)" % [_respawns, _t, _best_x]))
 	p.hurt.connect(func(_hp: int) -> void:
+		var ar := lvl.get_node_or_null(^"BossArena") as BossArena
+		if ar != null and ar.fighting:
+			print("    duel hit: %s %s mt %.2f kael %s y %.0f dx %.0f" % [HaleDuel.Mode.keys()[ar.boss.mode], ar.boss.attack, ar.boss._mt, PlayerController.State.keys()[p.state], p.global_position.y - ar.floor_y, p.global_position.x - ar.boss.global_position.x])
 		_hits += 1
 		print("  hit at x %.0f (hp %d)" % [p.global_position.x, p.health.hp]))
 	var glides := [0]
@@ -195,6 +201,7 @@ func _run() -> void:
 			print("  glide at x %.0f y %.0f" % [p.global_position.x, p.global_position.y])
 		else:
 			print("  landed from glide at x %.0f y %.0f" % [p.global_position.x, p.global_position.y]))
+	p.health.died.connect(func() -> void: print("  GAME OVER at x %.0f t=%.1f" % [p.global_position.x, _t]))
 	var boss := lvl.get_node_or_null(^"Enemies/Boss")
 	if boss != null:
 		boss.hp_changed.connect(func(hp: int) -> void: print("  boss hp %d at t=%.1f" % [hp, _t]))
@@ -215,6 +222,10 @@ func _run() -> void:
 		if _profile and not censused and _t > 20.0:
 			censused = true
 			print("CENSUS t=20 " + _census())
+		var arena := lvl.get_node_or_null(^"BossArena") as BossArena
+		if arena != null and arena.fighting:
+			_duel(arena, p)
+			continue
 		var tut := lvl.get_node_or_null(^"Tutorial") as TutorialDirector
 		if tut != null and tut.waiting_for != &"" and paused:
 			# Frozen on a training prompt: answer it (a fresh press).
@@ -388,3 +399,31 @@ func _gate_ahead(pl: PlayerController) -> ScanGate:
 		if dx > lead - 30.0 and dx < lead and absf(g.global_position.y - pl.global_position.y) < 40.0:
 			return g
 	return null
+
+
+## Boss arena: read the tells like a careful player.
+var _duel_acted: String = ""
+func _duel(arena: BossArena, p: PlayerController) -> void:
+	var boss := arena.boss
+	if boss.passive:
+		return
+	for w in get_nodes_in_group(&"shockwaves"):
+		if w.alive() and p.state == PlayerController.State.GROUND:
+			var gap: float = (p.global_position.x - w.front().x) * w.dir
+			if gap > 0.0 and gap < w.speed * 0.17:
+				p.force_press(&"jump")
+	var left := boss._tell_time() - boss._mt
+	var key := "%d:%s:%d" % [boss.mode, boss.attack, int(boss.hp)]
+	if boss.mode == HaleDuel.Mode.TELL:
+		if boss.attack == "slam" and left < 0.08 and _duel_acted != key:
+			p.force_press(&"jump")
+			_duel_acted = key
+		elif boss.attack == "beam_low" and left < 0.1 and _duel_acted != key:
+			p.force_press(&"jump")
+			_duel_acted = key
+		elif boss.attack == "beam_high" and left < 0.15 and _duel_acted != key:
+			p.force_press(&"slide")
+			_duel_acted = key
+	elif boss.mode == HaleDuel.Mode.OPEN:
+		_duel_acted = ""
+		p.kick()

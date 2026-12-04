@@ -32,6 +32,11 @@ func _ready() -> void:
 	cs.shape = r
 	cs.position = Vector2(0, -(height + gap) * 0.5)
 	add_child(cs)
+	# Medium / hard: the safe window is shorter, the beam stays on longer.
+	if off_time > 0.0:
+		off_time *= GameSettings.diff(1.0, 0.8, 0.65)
+		warn_time *= GameSettings.diff(1.0, 0.8, 0.65)
+		on_time *= GameSettings.diff(1.0, 1.15, 1.3)
 	_t = phase
 	add_to_group(&"scan_gates")
 

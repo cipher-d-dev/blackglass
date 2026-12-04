@@ -35,8 +35,8 @@
 [ext_resource type="Script" path="res://scripts/environment/core_backdrop.gd" id="corebg"]
 [ext_resource type="Script" path="res://scripts/enemies/mechatron.gd" id="mech"]
 [ext_resource type="Script" path="res://scripts/systems/scan_gate.gd" id="scangate"]
-[ext_resource type="Script" path="res://scripts/enemies/command_mech.gd" id="boss"]
-[ext_resource type="Script" path="res://scripts/systems/relay_gate.gd" id="relay"]
+[ext_resource type="Script" path="res://scripts/enemies/hale_duel.gd" id="boss"]
+[ext_resource type="Script" path="res://scripts/levels/boss_arena.gd" id="arena"]
 [ext_resource type="Script" path="res://scripts/cinematics/finale_sequence.gd" id="finale"]
 
 [sub_resource type="ShaderMaterial" id="grade_mat"]
@@ -165,7 +165,7 @@ font_size = 22
 seed_value = 4
 
 [node name="Wanted0" type="Node2D" parent="Dressing"]
-position = Vector2(26540.0, -960.0)
+position = Vector2(20540.0, -960.0)
 script = ExtResource("board")
 lines = PackedStringArray("SENTINEL CORE")
 mode = 2
@@ -175,7 +175,7 @@ font_size = 22
 seed_value = 20
 
 [node name="Wanted1" type="Node2D" parent="Dressing"]
-position = Vector2(27100.0, -960.0)
+position = Vector2(21100.0, -960.0)
 script = ExtResource("board")
 lines = PackedStringArray("SENTINEL CORE")
 mode = 2
@@ -185,7 +185,7 @@ font_size = 22
 seed_value = 21
 
 [node name="Wanted2" type="Node2D" parent="Dressing"]
-position = Vector2(26820.0, -960.0)
+position = Vector2(20820.0, -960.0)
 script = ExtResource("board")
 lines = PackedStringArray("SENTINEL CORE")
 mode = 2
@@ -304,20 +304,20 @@ props = false
 
 [node name="S7_Deck" parent="Geometry" instance=ExtResource("roof")]
 position = Vector2(15020.0, -760.0)
-size = Vector2(10180.0, 2000.0)
+size = Vector2(5160.0, 2000.0)
 seed_value = 520
 props = false
 railing = true
 
 [node name="S8_Booth" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(25630.0, -990.0)
+position = Vector2(19630.0, -990.0)
 size = Vector2(160.0, 230.0)
 seed_value = 522
 props = false
 warning_light = true
 
 [node name="S8_Wall" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(25980.0, -1300.0)
+position = Vector2(19980.0, -1300.0)
 size = Vector2(200.0, 2200.0)
 seed_value = 523
 wall_run = true
@@ -326,7 +326,7 @@ warning_light = true
 props = false
 
 [node name="S8_Transmitter" parent="Geometry" instance=ExtResource("roof")]
-position = Vector2(26180.0, -960.0)
+position = Vector2(20180.0, -960.0)
 size = Vector2(1400.0, 2400.0)
 seed_value = 525
 props = false
@@ -334,9 +334,9 @@ props = false
 [node name="Hints" type="Node2D" parent="."]
 
 [node name="Hint0" type="Label" parent="Hints"]
-offset_left = 15400.0
+offset_left = 15100.0
 offset_top = -1060.0
-offset_right = 15920.0
+offset_right = 15620.0
 offset_bottom = -1034.0
 theme_override_colors/font_color = Color(0.6, 0.88, 1, 0.85)
 theme_override_colors/font_outline_color = Color(0, 0.02, 0.05, 0.9)
@@ -344,10 +344,10 @@ theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("font_md")
 theme_override_font_sizes/font_size = 18
 script = ExtResource("hint")
-keyboard_text = "THE DOORS ARE SEALED · PULSE THE RELAYS"
-swipe_text = "THE DOORS ARE SEALED · TAP TO PULSE THE RELAYS"
-buttons_text = "THE DOORS ARE SEALED · PULSE THE RELAYS"
-text = "THE DOORS ARE SEALED · PULSE THE RELAYS"
+keyboard_text = "HALE'S COMMAND UNIT IS AHEAD"
+swipe_text = "HALE'S COMMAND UNIT IS AHEAD"
+buttons_text = "HALE'S COMMAND UNIT IS AHEAD"
+text = "HALE'S COMMAND UNIT IS AHEAD"
 
 [node name="HintSky" type="Node2D" parent="."]
 script = ExtResource("blimp")
@@ -465,32 +465,12 @@ position = Vector2(0.0, -80.0)
 shape = SubResource("cp_shape")
 
 [node name="CP11" type="Area2D" parent="Checkpoints"]
-position = Vector2(17720.0, -760.0)
+position = Vector2(17950.0, -760.0)
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("cp")
 
 [node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP11"]
-position = Vector2(0.0, -80.0)
-shape = SubResource("cp_shape")
-
-[node name="CP12" type="Area2D" parent="Checkpoints"]
-position = Vector2(20320.0, -760.0)
-collision_layer = 16
-collision_mask = 2
-script = ExtResource("cp")
-
-[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP12"]
-position = Vector2(0.0, -80.0)
-shape = SubResource("cp_shape")
-
-[node name="CP13" type="Area2D" parent="Checkpoints"]
-position = Vector2(22920.0, -760.0)
-collision_layer = 16
-collision_mask = 2
-script = ExtResource("cp")
-
-[node name="Shape" type="CollisionShape2D" parent="Checkpoints/CP13"]
 position = Vector2(0.0, -80.0)
 shape = SubResource("cp_shape")
 
@@ -533,27 +513,27 @@ position = Vector2(14400.0, -1100.0)
 script = ExtResource("shard")
 
 [node name="Shard9" type="Area2D" parent="Shards"]
-position = Vector2(16500.0, -1000.0)
+position = Vector2(16000.0, -1000.0)
 script = ExtResource("shard")
 
 [node name="Shard10" type="Area2D" parent="Shards"]
-position = Vector2(19000.0, -1000.0)
+position = Vector2(16700.0, -1050.0)
 script = ExtResource("shard")
 
 [node name="Shard11" type="Area2D" parent="Shards"]
-position = Vector2(21500.0, -1000.0)
+position = Vector2(17300.0, -1000.0)
 script = ExtResource("shard")
 
 [node name="Shard12" type="Area2D" parent="Shards"]
-position = Vector2(24000.0, -1000.0)
+position = Vector2(18300.0, -1000.0)
 script = ExtResource("shard")
 
 [node name="Shard13" type="Area2D" parent="Shards"]
-position = Vector2(25600.0, -1200.0)
+position = Vector2(19600.0, -1200.0)
 script = ExtResource("shard")
 
 [node name="Shard14" type="Area2D" parent="Shards"]
-position = Vector2(26380.0, -1160.0)
+position = Vector2(20380.0, -1160.0)
 script = ExtResource("shard")
 
 [node name="Tricks" type="Node2D" parent="."]
@@ -580,11 +560,11 @@ span = Vector2(420.0, 0.0)
 mandatory = true
 
 [node name="Trick_S8Flip" type="Area2D" parent="Tricks"]
-position = Vector2(25480.0, -760.0)
+position = Vector2(19480.0, -760.0)
 script = ExtResource("trick")
 trick = 1
 span = Vector2(190.0, 230.0)
-mandatory = true
+mandatory = false
 
 [node name="SwingBar0" type="Line2D" parent="Tricks"]
 points = PackedVector2Array(9490, -540, 9750, -540)
@@ -671,33 +651,28 @@ off_time = 0.0
 phase = 0.0
 
 [node name="Boss" type="Node2D" parent="Enemies"]
-position = Vector2(15500.0, -760.0)
+position = Vector2(17300.0, -760.0)
 script = ExtResource("boss")
 patrol_half = 0.0
-wake_x = 15800.0
-min_x = 15100.0
+wake_x = -1000000000.0
+min_x = 15400.0
 
-[node name="Relay0" type="Node2D" parent="."]
-position = Vector2(17600.0, -760.0)
-script = ExtResource("relay")
-door_height = 640.0
-
-[node name="Relay1" type="Node2D" parent="."]
-position = Vector2(20200.0, -760.0)
-script = ExtResource("relay")
-door_height = 640.0
-
-[node name="Relay2" type="Node2D" parent="."]
-position = Vector2(22800.0, -760.0)
-script = ExtResource("relay")
-door_height = 640.0
+[node name="BossArena" type="Node2D" parent="." node_paths=PackedStringArray("level", "boss", "camera")]
+script = ExtResource("arena")
+level = NodePath("..")
+boss = NodePath("../Enemies/Boss")
+camera = NodePath("../Camera")
+start_x = 15650.0
+min_x = 15400.0
+max_x = 17800.0
+floor_y = -760.0
 
 [node name="Ending" type="Node" parent="." node_paths=PackedStringArray("level", "camera")]
 script = ExtResource("finale")
 level = NodePath("..")
 camera = NodePath("../Camera")
-stop_x = 26600.0
-look_at = Vector2(26820.0, -1340.0)
+stop_x = 20600.0
+look_at = Vector2(20820.0, -1340.0)
 screens = Array[NodePath]([NodePath("../Dressing/Wanted0"), NodePath("../Dressing/Wanted1"), NodePath("../Dressing/Wanted2")])
 device = false
 kicker = "DISTRICT 10  ·  THE CORE"
@@ -707,7 +682,7 @@ camera_offset = Vector2(140.0, -90.0)
 par = Vector3(85, 105, 140)
 
 [node name="Finish" type="Area2D" parent="."]
-position = Vector2(26440.0, -960.0)
+position = Vector2(20440.0, -960.0)
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("finish")

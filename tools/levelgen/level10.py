@@ -10,9 +10,9 @@ Usage: python3 tools/levelgen/level10.py scenes/levels/level_10_core.tscn
   S4 Cooling roofs — swing the gap
   S5 Coolant drop  — down to the core hall: gates, a second mechatron
   S6 Shaft         — up to the command deck
-  S7 Command deck  — Hale's command unit wakes behind him: three sealed
-                     relay doors; pulse each terminal to open it, and the
-                     surge runs down the cable into the unit (boss)
+  S7 Command deck  — the arena: the deck seals and Kael fights Hale's
+                     command unit head-on (kicks while its vents glow; jump
+                     shockwaves and low lasers, slide under high ones)
   S8 Transmitter   — wall finale onto the transmitter (finish, finale)
 """
 import sys
@@ -40,11 +40,11 @@ blocks += [
 tricks.append(("Trick_Swing", "BAR_SWING", (9390, -460), (420, 0), True))
 top2, right2 = shaft(blocks, "S6", 13900, -300, 515)            # roof -840, edge 15020
 DECK_Y = -760
-blocks += [("S7_Deck", 15020, DECK_Y, 10180, 2000, dict(seed_value=520, **DECK))]
-ox, oy = wall_finale(blocks, tricks, "S8", 25200, DECK_Y, 522)
+ARENA = (15400, 17800)
+blocks += [("S7_Deck", 15020, DECK_Y, 5160, 2000, dict(seed_value=520, **DECK))]
+ox, oy = wall_finale(blocks, tricks, "S8", 19200, DECK_Y, 522)
 blocks.append(("S8_Transmitter", ox, oy, 1400, 2400, dict(seed_value=525, **NP)))
 
-RELAYS = [17600, 20200, 22800]
 
 cfg = dict(
     node_name="Level10", level_id="level_10", kill_y=1500, world="core",
@@ -62,17 +62,16 @@ cfg = dict(
     ],
     mechs=[dict(pos=(7000, -500), half=120.0, speed=45.0, range=700.0),
            dict(pos=(12700, -300), half=120.0, speed=50.0, range=700.0)],
-    boss=dict(pos=(15500, DECK_Y), wake_x=15800, min_x=15100),
-    relays=[(x, DECK_Y) for x in RELAYS],
+    boss=dict(pos=(ARENA[1] - 500, DECK_Y), script="res://scripts/enemies/hale_duel.gd", min_x=ARENA[0]),
+    arena=dict(start_x=ARENA[0] + 250, min_x=ARENA[0], max_x=ARENA[1], floor_y=DECK_Y),
     drones=[((1500, -420), (300, 0)), ((5600, -900), (-300, 0)), ((8600, -900), (360, 0)), ((10400, -900), (-300, 0)),
             ((12400, -760), (400, 0))],
     swing_bars=[((9490, -540), (9750, -540))],
     checkpoints=[(1150, -80), (2350, -40), (3750, -40), (4700, top), (5050, -500), (7850, -460), (9870, -460),
-                 (11550, -300), (13950, -300), (14900, top2), (15100, DECK_Y)] +
-                [(x + 120, DECK_Y) for x in RELAYS],
+                 (11550, -300), (13950, -300), (14900, top2), (15100, DECK_Y), (ARENA[1] + 150, DECK_Y)],
     shards=[(1400, -300), (3100, -300), (4300, -1000), (6000, -800), (8400, -700), (9620, -760), (10800, -700),
-            (12600, -600), (14400, -1100), (16500, -1000), (19000, -1000), (21500, -1000), (24000, -1000),
-            (25600, -1200), (ox + 200, oy - 200)],
+            (12600, -600), (14400, -1100), (16000, -1000), (16700, -1050), (17300, -1000), (18300, -1000),
+            (19600, -1200), (ox + 200, oy - 200)],
     billboards=[
         (-300, 0, ["SPIRE · SERVICE LEVEL"], 0, (300, 60), 70),
         (5100, -500, ["SERVER HALL B"], 0, (240, 60), 80),
@@ -85,8 +84,7 @@ cfg = dict(
                 outro=("THE UNDERCITY", "NEXT  ·  DISTRICT 11"), par=(85, 105, 140), finale=True, camera_offset=(140, -90)),
     sky_drones=[(3000, -900, 20), (9000, -1200, -20), (16000, -1500, 15), (21000, -1500, -15), (26000, -1700, 10)],
     hints=[
-        (15400, DECK_Y - 300, "THE DOORS ARE SEALED · PULSE THE RELAYS", "THE DOORS ARE SEALED · TAP TO PULSE THE RELAYS",
-         "THE DOORS ARE SEALED · PULSE THE RELAYS"),
+        (15100, DECK_Y - 300, "HALE'S COMMAND UNIT IS AHEAD", "HALE'S COMMAND UNIT IS AHEAD", "HALE'S COMMAND UNIT IS AHEAD"),
     ],
     spawn=(-300, 0), finish=(ox + 260, oy),
 )

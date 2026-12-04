@@ -49,6 +49,7 @@ var _stood_down: bool = false
 
 
 func _ready() -> void:
+	_apply_difficulty()
 	_home = global_position
 	_sweep_phase = randf() * TAU
 	add_to_group(PulseAbility.TARGET_GROUP)
@@ -58,6 +59,16 @@ func _ready() -> void:
 		_target = get_node_or_null(target_path) as PlayerController
 	if _target == null:
 		_target = get_tree().get_first_node_in_group(&"player") as PlayerController
+
+
+## Medium / hard: faster bolts, quicker shots, shorter warnings.
+func _apply_difficulty() -> void:
+	bolt_speed *= GameSettings.diff(1.0, 1.3, 1.6)
+	fire_cooldown /= GameSettings.diff(1.0, 1.35, 1.8)
+	telegraph_time *= GameSettings.diff(1.0, 0.8, 0.6)
+	detect_range *= GameSettings.diff(1.0, 1.12, 1.25)
+	sweep_speed *= GameSettings.diff(1.0, 1.2, 1.4)
+	stun_time *= GameSettings.diff(1.0, 0.8, 0.6)
 
 
 func _physics_process(delta: float) -> void:

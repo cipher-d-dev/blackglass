@@ -169,6 +169,20 @@ One ability for the first release: a short-range **pulse / EMP** that stuns and 
 
 **Chase hunter (built):** a heavier drone that follows behind and above, closes in when the player slows, fires on a rhythm and holds its shot until it has a clear line. The pulse staggers it but can't destroy it. It peels away at the district wall.
 
+**Difficulty (built, owner's request 4 Dec: "levels are too easy, people can't lose"):** EASY / MEDIUM / HARD in Settings → Gameplay; MEDIUM is the default.
+- EASY: the original game. Falls are free.
+- MEDIUM: a fall costs a life. Drone bolts 1.3× faster, fired 1.35× as often, 0.8× the warning. Hunter, mechs and scan gates tuned up to match.
+- HARD: 2 lives, and checkpoints don't heal. Bolts 1.6× faster, fired 1.8× as often, 0.6× the warning. Pulse stuns are shorter.
+- First clear pays +2 DATA on MEDIUM and +5 on HARD.
+
+**The fight with Hale (built, owner's request 4 Dec: "fight the boss head on, special kicks, make it tough without the store perks"):** Level 10's command deck is an arena.
+- **Arena:** it seals when Kael enters, the camera frames both fighters, and Kael starts at full health. A loss offers RETRY FIGHT.
+- **Kicks:** auto-run holds Kael at striking range and the pulse button kicks. On the ground it's a lunging flip kick (1 damage). In the air it's a diving kick (2 damage).
+- **The unit's loop:** guard (kicks glance off) → telegraphed attack → vents blown open and glowing (kick it now). Attacks: a slam shockwave (jump it), a low laser (jump it), a high laser (slide under it; from a standstill Kael slides back), and a leap when Kael gets away.
+- **Phases:** at 2/3 and 1/3 health it staggers, then comes back faster with chained attacks. Each chain gives a full tell and time to land.
+- **Health:** 14 / 20 / 26 by difficulty.
+- **Gear:** the Pulse Gauntlet doubles kick damage and the jacket adds a life. The fight banner and the game-over screen both say so.
+
 ## 5. Level 1 — rooftop escape (graybox built, Phase 3)
 
 Scene: `scenes/levels/level_01_rooftops.tscn`, generated from `tools/levelgen/level1.py` while in graybox. Main route ≈ 15,000 px; a bot finishes it in ~39 s, so a first-time player should take roughly 1.5–3 minutes.

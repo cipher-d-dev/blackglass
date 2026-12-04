@@ -16,6 +16,7 @@ var _tricks: Array = []
 func _init() -> void:
 	GameSettings.load_settings()
 	GameSettings.control_scheme = "swipe"
+	GameSettings.difficulty = "easy"
 	GameSettings.apply()
 	_run.call_deferred()
 

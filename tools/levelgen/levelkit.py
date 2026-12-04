@@ -271,10 +271,16 @@ def build(cfg, out):
             w.node(f"SystemText{i}", "Node2D", "Dressing", position=t["pos"], script=st, text=t["text"],
                    trigger_range=float(t.get("range", 420.0)))
     if cfg.get("boss"):
-        bs = w.ext_resource("Script", "res://scripts/enemies/command_mech.gd", "boss")
         b = cfg["boss"]
+        bs = w.ext_resource("Script", b.get("script", "res://scripts/enemies/command_mech.gd"), "boss")
         w.node("Boss", "Node2D", "Enemies", position=b["pos"], script=bs, patrol_half=0.0,
                wake_x=float(b.get("wake_x", -1e9)), min_x=float(b.get("min_x", -1e9)))
+    if cfg.get("arena"):
+        ar = w.ext_resource("Script", "res://scripts/levels/boss_arena.gd", "arena")
+        a = cfg["arena"]
+        w.node("BossArena", "Node2D", ".", node_paths=["level", "boss", "camera"], script=ar, level='NodePath("..")',
+               boss='NodePath("../Enemies/Boss")', camera='NodePath("../Camera")', start_x=float(a["start_x"]),
+               min_x=float(a["min_x"]), max_x=float(a["max_x"]), floor_y=float(a["floor_y"]))
     if cfg.get("relays"):
         rg = w.ext_resource("Script", "res://scripts/systems/relay_gate.gd", "relay")
         for i, r in enumerate(cfg["relays"]):

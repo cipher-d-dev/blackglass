@@ -24,6 +24,9 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	super._ready()
+	max_speed *= GameSettings.diff(1.0, 1.12, 1.25)
+	fire_interval *= GameSettings.diff(1.0, 0.75, 0.55)
+	pressure_distance *= GameSettings.diff(1.0, 0.85, 0.7)
 	can_be_disabled = false
 	visual.heavy = true
 	visual.beam_length = 520.0

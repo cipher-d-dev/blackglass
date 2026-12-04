@@ -85,10 +85,14 @@ func _physics_process(delta: float) -> void:
 	if player.health != null and player.health.is_dead():
 		return  # Game over is showing; nothing more to do here.
 	if player.global_position.y > kill_y:
+		# Medium / hard: the fall costs a life (not in the training run).
+		if GameSettings.falls_hurt() and running and player.health != null and not has_node(^"Tutorial"):
+			if player.health.fall_damage():
+				return
 		respawn_player()
 	# Simple controls: if Kael is pinned against a wall he can't get over,
 	# put him back at the checkpoint instead of running in place forever.
-	if PlayerController.auto_run and running and player.input_enabled \
+	if PlayerController.auto_run and running and player.input_enabled and player.engage == null \
 			and player.state == PlayerController.State.GROUND and absf(player.velocity.x) < 15.0:
 		_stuck += delta
 		if _stuck > 1.6:
@@ -138,7 +142,8 @@ func _update_music_intensity() -> void:
 func _on_checkpoint(cp: Checkpoint) -> void:
 	_respawn_at = cp.global_position
 	# Each new checkpoint gives back one bar.
-	if player.health != null and not player.health.is_dead():
+	# Hard: no healing.
+	if player.health != null and not player.health.is_dead() and GameSettings.difficulty != "hard":
 		player.health.heal(1)
 
 

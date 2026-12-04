@@ -13,6 +13,8 @@ var _fps_button: Button
 var _tut_button: Button
 var _cam_button: Button
 var _scheme_caption: Label
+var _diff_button: Button
+var _diff_caption: Label
 var _speed_button: Button
 var _speed_caption: Label
 var _tab_game: Button
@@ -45,6 +47,12 @@ func _ready() -> void:
 	_pages = [game, av]
 
 	# GAMEPLAY
+	_diff_button = _choice(game, "Difficulty", func() -> void:
+		var order := ["easy", "medium", "hard"]
+		GameSettings.difficulty = order[(order.find(GameSettings.difficulty) + 1) % order.size()]
+		_refresh())
+	_diff_caption = UIKit.caption("", 15)
+	game.add_child(_diff_caption)
 	_speed_button = _choice(game, "Game speed", func() -> void:
 		GameSettings.game_speed = "fast" if GameSettings.game_speed == "slow" else "slow"
 		# Mid-run (from the pause menu): the new pace applies on resume.
@@ -136,6 +144,14 @@ func _refresh() -> void:
 	_fps_button.text = "ON" if GameSettings.show_fps else "OFF"
 	_tut_button.text = {"first": "FIRST PLAY", "always": "ALWAYS", "off": "OFF"}.get(GameSettings.tutorial, "FIRST PLAY")
 	_cam_button.text = "CLOSE" if GameSettings.camera_view == "close" else "WIDE"
+	_diff_button.text = GameSettings.difficulty.to_upper()
+	_diff_caption.text = {
+		"easy": "Falls are free · the original pace of danger",
+		"medium": "Falls cost a life · faster lasers and Sentinels",
+		"hard": "2 lives · no healing · lasers and Sentinels at full aggression",
+	}.get(GameSettings.difficulty, "")
+	if get_tree().current_scene is Level:
+		_diff_caption.text += "  (next run)"
 	_speed_button.text = "SLOW" if GameSettings.game_speed == "slow" else "FAST"
 	_speed_caption.text = "A calmer pace, more time to react" if GameSettings.game_speed == "slow" else "Full speed, for experienced runners"
 	_scheme_caption.text = {

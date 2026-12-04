@@ -59,8 +59,19 @@ func _show_menu() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 12)
 	_menu.add_child(gap)
+	var arena := get_tree().get_first_node_in_group(&"boss_arena") as BossArena
+	if arena != null and arena.fighting:
+		_menu.add_child(UIKit.button("RETRY FIGHT", func() -> void:
+			get_tree().paused = false
+			Engine.time_scale = GameSettings.pace()
+			arena.retry()
+			queue_free()))
 	_menu.add_child(UIKit.button("RESTART LEVEL", _restart))
 	_menu.add_child(UIKit.button("QUIT TO TITLE", _quit))
+	if arena != null and arena.fighting and not Store.equipped("gear_pulse_gauntlet"):
+		var tip := UIKit.caption("Too tough? The Pulse Gauntlet in the store doubles kick damage.", 15, Color(1.0, 0.82, 0.35))
+		tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_menu.add_child(tip)
 	create_tween().tween_property(_menu, "modulate:a", 1.0, 0.35)
 	(_menu.get_child(3) as Button).grab_focus.call_deferred()
 

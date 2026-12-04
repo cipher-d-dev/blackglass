@@ -45,6 +45,20 @@ func damage(amount: int = 1) -> bool:
 	return true
 
 
+## A fall (medium / hard): always costs a life, whatever the invulnerability.
+## Returns true if it was the last one.
+func fall_damage() -> bool:
+	if is_dead():
+		return true
+	hp = maxi(hp - 1, 0)
+	_since_hit = 0.0
+	damaged.emit(1, hp)
+	if hp == 0:
+		died.emit()
+		return true
+	return false
+
+
 ## True during the post-hit invulnerability window (for the hurt blink),
 ## not during invulnerability granted by tricks or respawns.
 func recently_hit() -> bool:
