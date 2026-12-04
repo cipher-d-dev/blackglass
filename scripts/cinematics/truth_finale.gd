@@ -167,7 +167,8 @@ func _play(run_time: float) -> void:
 	Audio.sfx(&"land_hard", null, -2.0)
 	_shake(5.0, 0.25)
 	await ui.wait(0.5)
-	p.facing = -1
+	# He goes down on one knee, facing Hale.
+	p.facing = 1 if _hale.global_position.x > p.global_position.x else -1
 	if anim != null:
 		anim.cutscene("kneel")
 	await back.finished
