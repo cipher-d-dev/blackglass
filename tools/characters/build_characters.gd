@@ -55,6 +55,9 @@ const CLIPS := {
 	"car_enter": ["vehicle/Entering Car.fbx", false],
 	"car_exit": ["vehicle/Exiting Car.fbx", false],
 	"sit_pose": ["vehicle/Male Sitting Pose.fbx", true],
+	"walk_back": ["character/Walking Backwards.fbx", true],
+	"threaten": ["character/Threatening.fbx", false],
+	"taunt": ["character/Taunt.fbx", false],
 }
 
 const CHARACTERS := {"castro": "character/castro.fbx", "iris": "character/iris.fbx", "hale": "character/hale.fbx"}
@@ -184,10 +187,12 @@ func _build_character(name: String, path: String) -> void:
 			arrays[Mesh.ARRAY_TEX_UV2] = null
 			arrays[Mesh.ARRAY_TANGENT] = null
 			arrays[Mesh.ARRAY_COLOR] = null
+			for c in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3]:
+				arrays[c] = null
 			# Phones: a black silhouette ~90 px tall needs a fraction of the
 			# scan's triangles, and 4 bone weights skin as well as 8.
 			arrays = _four_bones(arrays)
-			arrays = _decimate(arrays, KEEP_RATIO)
+			arrays = _decimate(arrays, 1.0 if name == "hale" else KEEP_RATIO)
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var out := MeshInstance3D.new()
 		out.name = "Body"

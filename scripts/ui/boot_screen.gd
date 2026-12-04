@@ -40,7 +40,7 @@ func _ready() -> void:
 	_version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "0.0.0")
 	_prompt.visible = false
 	if Progress.completed("level_12"):
-		_status.text = "HALCYON SHOULD DECIDE"
+		_status.text = "THANK YOU, COURIER."
 	elif Progress.completed("level_10"):
 		_status.text = "BLACKOUT PROTOCOL LIFTED"
 	_fade.color.a = 1.0

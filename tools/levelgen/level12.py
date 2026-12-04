@@ -10,8 +10,8 @@ Usage: python3 tools/levelgen/level12.py scenes/levels/level_12_maglev.tscn
   S4 Double-deck   — up onto the tall car, dive the second gantry
   S5 The hunter    — the hunter catches the train: run
   S6 Front cars    — a second Sentinel, the last gantry
-  S7 Hale's car    — the front car (finish): SENTINEL halts the line at the
-                     city-edge terminal (truth finale, credits)
+  S7 Hale's car    — the front car (finish): Hale drops Iris, his drones lift
+                     him away (truth finale, credits)
 """
 import sys
 from levelkit import build, col, dive_window
@@ -79,7 +79,7 @@ cfg = dict(
     chase=dict(start_x=10900, end_x=15100, hunter_at=(10300, -800)),
     system_texts=[
         dict(pos=(1500, -330), text="HALE IS ON THE FRONT CAR.", range=520),
-        dict(pos=(11200, -330), text="GET TO THE FRONT. I WILL STOP THE LINE.", range=520),
+        dict(pos=(11200, -330), text="GET TO THE FRONT. HE IS WAITING FOR YOU.", range=520),
     ],
     billboards=[(-300, -40, ["MAGLEV LINE 1 · EXPRESS"], 0, (320, 60), 80)],
     wanted_text="CLEARANCE · STAGE 2 · 06:00",
