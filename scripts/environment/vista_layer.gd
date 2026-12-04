@@ -127,7 +127,7 @@ func _draw() -> void:
 	var fog_top := base_y - fog_height
 	var hz := Color(haze_color, 0.0)
 	var hz2 := Color(haze_color, fog_alpha)
-	draw_polygon(PackedVector2Array([Vector2(-BAKE_MARGIN, fog_top), Vector2(width + BAKE_MARGIN, fog_top),
+	Draw2D.polygon(self, PackedVector2Array([Vector2(-BAKE_MARGIN, fog_top), Vector2(width + BAKE_MARGIN, fog_top),
 		Vector2(width + BAKE_MARGIN, base_y + 4), Vector2(-BAKE_MARGIN, base_y + 4)]),
 		PackedColorArray([hz, hz, hz2, hz2]))
 
@@ -144,10 +144,10 @@ func _slab(rng: RandomNumberGenerator, x: float, w: float, h: float, wedge: bool
 	# Shaded side face (light comes from the left).
 	var side := PackedVector2Array([Vector2(x + w, top), Vector2(x + w + sw, top + sw * 0.18 + (slope * 0.2 if wedge else 0.0)),
 		Vector2(x + w + sw, base), Vector2(x + w, base)])
-	draw_polygon(side, PackedColorArray([_h(shade_color.lightened(0.05)), _h(shade_color.lightened(0.05)), _h(shade_color), _h(shade_color)]))
+	Draw2D.polygon(self, side, PackedColorArray([_h(shade_color.lightened(0.05)), _h(shade_color.lightened(0.05)), _h(shade_color), _h(shade_color)]))
 	# Lit front face; a wedge slopes down toward the left.
 	var front := PackedVector2Array([Vector2(x, top + slope), Vector2(x + w, top), Vector2(x + w, base), Vector2(x, base)])
-	draw_polygon(front, PackedColorArray([face_top, face_top, face_bot, face_bot]))
+	Draw2D.polygon(self, front, PackedColorArray([face_top, face_top, face_bot, face_bot]))
 	# Window bands.
 	var inset := clampf(w * 0.06, 4.0, 12.0)
 	var y := top + slope + floor_h * 0.9
@@ -156,29 +156,29 @@ func _slab(rng: RandomNumberGenerator, x: float, w: float, h: float, wedge: bool
 	var strip := rng.randf() < 0.3 and w > 90.0
 	var strip_x := x + w * rng.randf_range(0.35, 0.6)
 	while y < base - floor_h * 0.6:
-		draw_rect(Rect2(x + inset, y, w - inset * 2.0, band_h), _h(window_dark))
-		draw_rect(Rect2(x + w + 2.0, y + 2.0, sw - 4.0, band_h), _h(window_dark.darkened(0.25)))
+		Draw2D.rect(self, Rect2(x + inset, y, w - inset * 2.0, band_h), _h(window_dark))
+		Draw2D.rect(self, Rect2(x + w + 2.0, y + 2.0, sw - 4.0, band_h), _h(window_dark.darkened(0.25)))
 		var sx := x + inset
 		while sx < x + w - inset - 4.0:
 			var sw2 := minf(seg, x + w - inset - sx)
 			if rng.randf() < lit_ratio:
 				_lit(Rect2(sx + 1.0, y + 1.0, sw2 - 2.0, band_h - 2.0))
 			elif sw2 > 6.0:
-				draw_rect(Rect2(sx + sw2 - 1.0, y, 1.0, band_h), _h(face_color.lightened(0.05)))
+				Draw2D.rect(self, Rect2(sx + sw2 - 1.0, y, 1.0, band_h), _h(face_color.lightened(0.05)))
 			sx += sw2
 		y += floor_h
 	if strip:
 		# A vertical light strip down a recess (stair core).
-		draw_rect(Rect2(strip_x - 5.0, top + slope + 6.0, 10.0, h - slope - 6.0), _h(shade_color))
+		Draw2D.rect(self, Rect2(strip_x - 5.0, top + slope + 6.0, 10.0, h - slope - 6.0), _h(shade_color))
 		var dy := top + slope + floor_h
 		while dy < base - floor_h:
 			if rng.randf() < 0.8:
 				_lit(Rect2(strip_x - 2.0, dy, 4.0, floor_h * 0.55))
 			dy += floor_h
 	# Bright top edge and left edge (sky light), a ledge line.
-	draw_line(Vector2(x, top + slope), Vector2(x + w, top), _h(edge_color), 2.0)
-	draw_line(Vector2(x + 1, top + slope), Vector2(x + 1, base), _h(Color(edge_color, 0.35)), 1.5)
-	draw_line(Vector2(x + w, top), Vector2(x + w + sw, top + sw * 0.18 + (slope * 0.2 if wedge else 0.0)), _h(edge_color.darkened(0.2)), 1.5)
+	Draw2D.line(self, Vector2(x, top + slope), Vector2(x + w, top), _h(edge_color), 2.0)
+	Draw2D.line(self, Vector2(x + 1, top + slope), Vector2(x + 1, base), _h(Color(edge_color, 0.35)), 1.5)
+	Draw2D.line(self, Vector2(x + w, top), Vector2(x + w + sw, top + sw * 0.18 + (slope * 0.2 if wedge else 0.0)), _h(edge_color.darkened(0.2)), 1.5)
 	if not wedge and rng.randf() < detail:
 		_roof_clutter(rng, x, w, top)
 
@@ -193,7 +193,7 @@ func _cylinder(rng: RandomNumberGenerator, x: float, w: float, h: float) -> void
 		var t1 := float(i + 1) / n
 		var c0 := _cyl_col(t0, lit_c)
 		var c1 := _cyl_col(t1, lit_c)
-		draw_polygon(PackedVector2Array([Vector2(x + w * t0, top), Vector2(x + w * t1, top), Vector2(x + w * t1, base_y), Vector2(x + w * t0, base_y)]),
+		Draw2D.polygon(self, PackedVector2Array([Vector2(x + w * t0, top), Vector2(x + w * t1, top), Vector2(x + w * t1, base_y), Vector2(x + w * t0, base_y)]),
 			PackedColorArray([c0, c1, c1, c0]))
 	# Window rings follow the curvature (bands, lit only on the visible middle).
 	var y := top + floor_h
@@ -202,7 +202,7 @@ func _cylinder(rng: RandomNumberGenerator, x: float, w: float, h: float) -> void
 			var t0 := float(i) / n
 			var t1 := float(i + 1) / n
 			var shade_k := absf((t0 + t1) * 0.5 - 0.4) * 1.2
-			draw_rect(Rect2(x + w * t0, y, w * (t1 - t0) + 0.5, floor_h * 0.4), _h(window_dark.darkened(shade_k * 0.4)))
+			Draw2D.rect(self, Rect2(x + w * t0, y, w * (t1 - t0) + 0.5, floor_h * 0.4), _h(window_dark.darkened(shade_k * 0.4)))
 			if t0 > 0.15 and t1 < 0.85 and rng.randf() < lit_ratio * 0.8:
 				_lit(Rect2(x + w * t0 + 1.0, y + 1.0, w * (t1 - t0) - 2.0, floor_h * 0.4 - 2.0))
 		y += floor_h
@@ -211,12 +211,12 @@ func _cylinder(rng: RandomNumberGenerator, x: float, w: float, h: float) -> void
 	for k in 13:
 		var a := PI + PI * float(k) / 12.0
 		pts.append(Vector2(x + w * 0.5 + cos(a) * w * 0.5, top + sin(a) * cap))
-	draw_colored_polygon(pts, _h(face_color.lightened(0.22)))
-	draw_polyline(pts, _h(edge_color), 2.0)
+	Draw2D.colored_polygon(self, pts, _h(face_color.lightened(0.22)))
+	Draw2D.polyline(self, pts, _h(edge_color), 2.0)
 	if rng.randf() < 0.6 * detail:
 		var mx := x + w * 0.5
-		draw_line(Vector2(mx, top - cap), Vector2(mx, top - cap - rng.randf_range(20, 60)), _h(shade_color), 2.0)
-		draw_circle(Vector2(mx, top - cap - 60.0), 2.0, _h(accent_red, -0.3))
+		Draw2D.line(self, Vector2(mx, top - cap), Vector2(mx, top - cap - rng.randf_range(20, 60)), _h(shade_color), 2.0)
+		Draw2D.circle(self, Vector2(mx, top - cap - 60.0), 2.0, _h(accent_red, -0.3))
 
 
 func _cyl_col(t: float, lit_c: Color) -> Color:
@@ -227,9 +227,9 @@ func _cyl_col(t: float, lit_c: Color) -> Color:
 
 func _lit(r: Rect2) -> void:
 	var g := _h(glow_color, -0.25)
-	draw_rect(r.grow(4.0), Color(g, 0.12))
-	draw_rect(r.grow(1.5), Color(g, 0.25))
-	draw_rect(r, _h(window_lit, -0.3))
+	Draw2D.rect(self, r.grow(4.0), Color(g, 0.12))
+	Draw2D.rect(self, r.grow(1.5), Color(g, 0.25))
+	Draw2D.rect(self, r, _h(window_lit, -0.3))
 
 
 # --- Rooftop clutter -------------------------------------------------------
@@ -244,49 +244,49 @@ func _roof_clutter(rng: RandomNumberGenerator, x: float, w: float, top: float) -
 			0: # Satellite dish on a stand.
 				var r := 9.0 * s
 				var cpos := Vector2(px + r, top - r * 1.3)
-				draw_line(Vector2(px + r, top), cpos, c, 2.0 * s)
+				Draw2D.line(self, Vector2(px + r, top), cpos, c, 2.0 * s)
 				var dish := PackedVector2Array()
 				for k in 11:
 					var a := -PI * 0.15 + PI * float(k) / 10.0
 					dish.append(cpos + Vector2(cos(a), sin(a)) * r * Vector2(0.55, 1.0) - Vector2(r * 0.1, 0))
-				draw_colored_polygon(dish, _h(face_color.lightened(0.15)))
-				draw_polyline(dish, hi, 1.0)
+				Draw2D.colored_polygon(self, dish, _h(face_color.lightened(0.15)))
+				Draw2D.polyline(self, dish, hi, 1.0)
 				px += r * 3.0
 			1: # AC unit with a fan.
 				var uw := 22.0 * s
 				var uh := 14.0 * s
-				draw_rect(Rect2(px, top - uh, uw, uh), c)
-				draw_line(Vector2(px, top - uh), Vector2(px + uw, top - uh), hi, 1.0)
-				draw_arc(Vector2(px + uw * 0.5, top - uh * 0.5), uh * 0.33, 0, TAU, 12, _h(face_color), 1.0)
+				Draw2D.rect(self, Rect2(px, top - uh, uw, uh), c)
+				Draw2D.line(self, Vector2(px, top - uh), Vector2(px + uw, top - uh), hi, 1.0)
+				Draw2D.arc(self, Vector2(px + uw * 0.5, top - uh * 0.5), uh * 0.33, 0, TAU, 12, _h(face_color), 1.0)
 				px += uw + 10.0 * s
 			2: # Water tank on legs.
 				var tw := 18.0 * s
 				var leg := 14.0 * s
-				draw_rect(Rect2(px, top - leg - tw * 1.1, tw, tw * 1.1), c)
-				draw_line(Vector2(px, top - leg - tw * 1.1), Vector2(px + tw, top - leg - tw * 1.1), hi, 1.0)
-				draw_line(Vector2(px + 2, top - leg), Vector2(px + 2, top), c, 1.5)
-				draw_line(Vector2(px + tw - 2, top - leg), Vector2(px + tw - 2, top), c, 1.5)
-				draw_line(Vector2(px + 2, top - leg), Vector2(px + tw - 2, top), c, 1.0)
-				draw_line(Vector2(px + tw - 2, top - leg), Vector2(px + 2, top), c, 1.0)
+				Draw2D.rect(self, Rect2(px, top - leg - tw * 1.1, tw, tw * 1.1), c)
+				Draw2D.line(self, Vector2(px, top - leg - tw * 1.1), Vector2(px + tw, top - leg - tw * 1.1), hi, 1.0)
+				Draw2D.line(self, Vector2(px + 2, top - leg), Vector2(px + 2, top), c, 1.5)
+				Draw2D.line(self, Vector2(px + tw - 2, top - leg), Vector2(px + tw - 2, top), c, 1.5)
+				Draw2D.line(self, Vector2(px + 2, top - leg), Vector2(px + tw - 2, top), c, 1.0)
+				Draw2D.line(self, Vector2(px + tw - 2, top - leg), Vector2(px + 2, top), c, 1.0)
 				px += tw + 12.0 * s
 			3: # Stair hut with a door.
 				var hw := 30.0 * s
 				var hh := 22.0 * s
-				draw_rect(Rect2(px, top - hh, hw, hh), _h(face_color.lightened(0.06)))
-				draw_line(Vector2(px, top - hh), Vector2(px + hw, top - hh), hi, 1.5)
-				draw_rect(Rect2(px + hw * 0.55, top - hh * 0.8, hw * 0.28, hh * 0.8), _h(shade_color))
+				Draw2D.rect(self, Rect2(px, top - hh, hw, hh), _h(face_color.lightened(0.06)))
+				Draw2D.line(self, Vector2(px, top - hh), Vector2(px + hw, top - hh), hi, 1.5)
+				Draw2D.rect(self, Rect2(px + hw * 0.55, top - hh * 0.8, hw * 0.28, hh * 0.8), _h(shade_color))
 				px += hw + 8.0 * s
 			4: # Antenna with a red beacon.
 				var ah := rng.randf_range(16.0, 34.0) * s
-				draw_line(Vector2(px, top), Vector2(px, top - ah), c, 1.5)
-				draw_circle(Vector2(px, top - ah), 1.6 * s, _h(accent_red, -0.4))
+				Draw2D.line(self, Vector2(px, top), Vector2(px, top - ah), c, 1.5)
+				Draw2D.circle(self, Vector2(px, top - ah), 1.6 * s, _h(accent_red, -0.4))
 				px += 14.0 * s
 			_: # Railing run.
 				var rw := 36.0 * s
-				draw_line(Vector2(px, top - 8.0 * s), Vector2(px + rw, top - 8.0 * s), c, 1.0)
+				Draw2D.line(self, Vector2(px, top - 8.0 * s), Vector2(px + rw, top - 8.0 * s), c, 1.0)
 				var rx := px
 				while rx <= px + rw:
-					draw_line(Vector2(rx, top), Vector2(rx, top - 8.0 * s), c, 1.0)
+					Draw2D.line(self, Vector2(rx, top), Vector2(rx, top - 8.0 * s), c, 1.0)
 					rx += 6.0 * s
 				px += rw + 8.0 * s
 
@@ -298,15 +298,15 @@ func _billboard(rng: RandomNumberGenerator, cx: float, roof_y: float, idx: int) 
 	var pole := 50.0 * s
 	var r := Rect2(cx - bw * 0.5, roof_y - pole - bh, bw, bh)
 	var c := _h(shade_color.darkened(0.15))
-	draw_rect(Rect2(cx - 6.0 * s, r.end.y, 12.0 * s, pole), c)
-	draw_rect(Rect2(r.position.x - 6.0 * s, r.end.y, bw + 12.0 * s, 5.0 * s), c)
-	draw_rect(r.grow(5.0 * s), c)
+	Draw2D.rect(self, Rect2(cx - 6.0 * s, r.end.y, 12.0 * s, pole), c)
+	Draw2D.rect(self, Rect2(r.position.x - 6.0 * s, r.end.y, bw + 12.0 * s, 5.0 * s), c)
+	Draw2D.rect(self, r.grow(5.0 * s), c)
 	var text := billboard_texts[idx % billboard_texts.size()] if billboard_texts.size() > 0 else ""
 	var alarm := text.contains("BLACKOUT") or text.contains("SENTINEL")
 	var screen := Color("1a0b10") if alarm else Color("0f2c48")
-	draw_rect(r, _h(screen, -0.4))
+	Draw2D.rect(self, r, _h(screen, -0.4))
 	var g := Color(accent_red if alarm else Color("ffd27a"), 0.12)
-	draw_rect(r.grow(14.0 * s), Color(_h(g.lightened(0.1), -0.5), 0.08))
+	Draw2D.rect(self, r.grow(14.0 * s), Color(_h(g.lightened(0.1), -0.5), 0.08))
 	var font := ThemeDB.fallback_font
 	var fs := int(18.0 * s)
 	var lines := text.split(" ", false)
@@ -318,5 +318,5 @@ func _billboard(rng: RandomNumberGenerator, cx: float, roof_y: float, idx: int) 
 	# Lamps on the top edge.
 	for k in 3:
 		var lx := r.position.x + bw * (0.2 + 0.3 * k)
-		draw_rect(Rect2(lx - 5.0 * s, r.position.y - 9.0 * s, 10.0 * s, 4.0 * s), c)
-		draw_circle(Vector2(lx, r.position.y - 4.0 * s), 2.5 * s, _h(Color("fff2c8"), -0.5))
+		Draw2D.rect(self, Rect2(lx - 5.0 * s, r.position.y - 9.0 * s, 10.0 * s, 4.0 * s), c)
+		Draw2D.circle(self, Vector2(lx, r.position.y - 4.0 * s), 2.5 * s, _h(Color("fff2c8"), -0.5))

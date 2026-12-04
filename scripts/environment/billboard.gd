@@ -40,8 +40,8 @@ func _draw() -> void:
 	var panel := Rect2(-panel_size.x * 0.5, top, panel_size.x, panel_size.y)
 	# Posts and frame.
 	for px in [-panel_size.x * 0.3, panel_size.x * 0.3]:
-		draw_rect(Rect2(px - 3, -post_height, 6, post_height), frame)
-	draw_rect(panel.grow(5.0), frame)
+		Draw2D.rect(self, Rect2(px - 3, -post_height, 6, post_height), frame)
+	Draw2D.rect(self, panel.grow(5.0), frame)
 
 	var ink: Color
 	var bg: Color
@@ -62,22 +62,22 @@ func _draw() -> void:
 	if mode == 2:
 		flick = 1.0
 		glitch = false
-	draw_rect(panel, Color(bg, 1.0) if not glitch else Color(0.01, 0.01, 0.015))
+	Draw2D.rect(self, panel, Color(bg, 1.0) if not glitch else Color(0.01, 0.01, 0.015))
 	if not glitch and mode != 2:
 		# Glow spill onto the surroundings.
-		draw_rect(panel.grow(18.0), Color(ink, 0.035 * flick))
-		draw_rect(panel.grow(8.0), Color(ink, 0.05 * flick))
+		Draw2D.rect(self, panel.grow(18.0), Color(ink, 0.035 * flick))
+		Draw2D.rect(self, panel.grow(8.0), Color(ink, 0.05 * flick))
 		# Scanlines.
 		var y := panel.position.y + 2.0
 		while y < panel.end.y:
-			draw_line(Vector2(panel.position.x, y), Vector2(panel.end.x, y), Color(0, 0, 0, 0.18), 1.0)
+			Draw2D.line(self, Vector2(panel.position.x, y), Vector2(panel.end.x, y), Color(0, 0, 0, 0.18), 1.0)
 			y += 4.0
 	var text_shift := 0.0
 	if show_silhouette and not glitch and mode != 2:
 		var sc := Vector2(panel.position.x + panel.size.y * 0.5 + 6.0, panel.get_center().y + 6.0)
 		var hh := panel.size.y * 0.32
-		draw_circle(sc + Vector2(0, -hh * 0.9), hh * 0.38, Color(ink, flick * 0.9))
-		draw_colored_polygon(PackedVector2Array([
+		Draw2D.circle(self, sc + Vector2(0, -hh * 0.9), hh * 0.38, Color(ink, flick * 0.9))
+		Draw2D.colored_polygon(self, PackedVector2Array([
 			sc + Vector2(-hh * 0.75, hh), sc + Vector2(-hh * 0.45, -hh * 0.35),
 			sc + Vector2(hh * 0.45, -hh * 0.35), sc + Vector2(hh * 0.75, hh)]), Color(ink, flick * 0.9))
 		text_shift = panel.size.y * 0.45

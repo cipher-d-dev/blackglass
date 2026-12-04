@@ -94,15 +94,15 @@ func _draw() -> void:
 		var pos: Vector2 = p.pos
 		match String(p.kind):
 			"dust":
-				draw_circle(pos, float(p.size) * (0.6 + t), Color(DUST, 0.22 * a))
+				Draw2D.circle(self, pos, float(p.size) * (0.6 + t), Color(DUST, 0.22 * a))
 			"spark":
-				draw_line(pos, pos - (p.vel as Vector2) * 0.03, Color(1.0, 0.85, 0.6, a), 1.5)
+				Draw2D.line(self, pos, pos - (p.vel as Vector2) * 0.03, Color(1.0, 0.85, 0.6, a), 1.5)
 			"chip":
-				draw_rect(Rect2(pos, Vector2.ONE * float(p.size)), Color(0.5, 0.55, 0.6, a))
+				Draw2D.rect(self, Rect2(pos, Vector2.ONE * float(p.size)), Color(0.5, 0.55, 0.6, a))
 			"sparkle":
 				var s := float(p.size)
-				draw_line(pos + Vector2(-s, 0), pos + Vector2(s, 0), Color(CYAN, a), 1.0)
-				draw_line(pos + Vector2(0, -s), pos + Vector2(0, s), Color(CYAN, a), 1.0)
+				Draw2D.line(self, pos + Vector2(-s, 0), pos + Vector2(s, 0), Color(CYAN, a), 1.0)
+				Draw2D.line(self, pos + Vector2(0, -s), pos + Vector2(0, s), Color(CYAN, a), 1.0)
 	for r in _rings:
 		var t := float(r.age) / 0.45
-		draw_arc(r.pos, float(r.size) * (0.4 + t), 0, TAU, 40, Color(r.color as Color, 0.6 * (1.0 - t)), 2.0, true)
+		Draw2D.arc(self, r.pos, float(r.size) * (0.4 + t), 0, TAU, 40, Color(r.color as Color, 0.6 * (1.0 - t)), 2.0, true)

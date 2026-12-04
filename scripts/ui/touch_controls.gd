@@ -211,10 +211,10 @@ func _button_at(p: Vector2) -> int:
 func _draw() -> void:
 	# Pause button.
 	var pc := _pause_center()
-	draw_circle(pc, PAUSE_RADIUS, Color(0.02, 0.03, 0.05, 0.4))
-	draw_arc(pc, PAUSE_RADIUS, 0, TAU, 32, Color(accent, 0.3), 1.5, true)
-	draw_rect(Rect2(pc + Vector2(-8, -9), Vector2(5, 18)), Color(0.85, 0.93, 1.0, 0.7))
-	draw_rect(Rect2(pc + Vector2(3, -9), Vector2(5, 18)), Color(0.85, 0.93, 1.0, 0.7))
+	Draw2D.circle(self, pc, PAUSE_RADIUS, Color(0.02, 0.03, 0.05, 0.4))
+	Draw2D.arc(self, pc, PAUSE_RADIUS, 0, TAU, 32, Color(accent, 0.3), 1.5, true)
+	Draw2D.rect(self, Rect2(pc + Vector2(-8, -9), Vector2(5, 18)), Color(0.85, 0.93, 1.0, 0.7))
+	Draw2D.rect(self, Rect2(pc + Vector2(3, -9), Vector2(5, 18)), Color(0.85, 0.93, 1.0, 0.7))
 	if _scheme == "buttons":
 		_draw_buttons()
 	else:
@@ -230,16 +230,16 @@ func _draw_swipe_hints() -> void:
 	if _scheme != "simple":
 		_draw_icon("left", Vector2(size.x * 0.125, y), 18.0, Color(accent, 0.7) if left_on else hint)
 		_draw_icon("right", Vector2(size.x * 0.375, y), 18.0, Color(accent, 0.7) if right_on else hint)
-		draw_line(Vector2(size.x * 0.25, size.y - 120), Vector2(size.x * 0.25, size.y - 24), Color(1, 1, 1, 0.05), 1.0)
+		Draw2D.line(self, Vector2(size.x * 0.25, size.y - 120), Vector2(size.x * 0.25, size.y - 24), Color(1, 1, 1, 0.05), 1.0)
 	# Swipe trails on the right half.
 	for t in _touches.values():
 		if String(t.kind) == "gesture":
 			var c := Color(accent, 0.55)
-			draw_line(t.start, t.pos, c, 3.0, true)
-			draw_circle(t.pos, 6.0, c)
+			Draw2D.line(self, t.start, t.pos, c, 3.0, true)
+			Draw2D.circle(self, t.pos, 6.0, c)
 	for t in _taps:
 		var a := 1.0 - float(t.age) / 0.35
-		draw_arc(t.pos, 20.0 + 40.0 * (1.0 - a), 0, TAU, 32, Color(accent, 0.6 * a), 2.0, true)
+		Draw2D.arc(self, t.pos, 20.0 + 40.0 * (1.0 - a), 0, TAU, 32, Color(accent, 0.6 * a), 2.0, true)
 
 
 func _is_held(action: StringName) -> bool:
@@ -252,22 +252,22 @@ func _draw_buttons() -> void:
 		var c := _center(b)
 		var r: float = b.radius
 		var down := _is_held(b.action)
-		draw_circle(c, r, Color(0.02, 0.03, 0.05, 0.38 if not down else 0.55))
-		draw_arc(c, r, 0, TAU, 48, Color(accent, 0.55 if down else 0.25), 2.0, true)
+		Draw2D.circle(self, c, r, Color(0.02, 0.03, 0.05, 0.38 if not down else 0.55))
+		Draw2D.arc(self, c, r, 0, TAU, 48, Color(accent, 0.55 if down else 0.25), 2.0, true)
 		_draw_icon(b.icon, c, r * 0.36, Color(accent, 0.95) if down else Color(0.85, 0.93, 1.0, 0.6))
 
 
 func _draw_icon(icon: String, c: Vector2, s: float, col: Color) -> void:
 	match icon:
 		"left":
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-s, 0), c + Vector2(s * 0.7, -s), c + Vector2(s * 0.7, s)]), col)
+			Draw2D.colored_polygon(self, PackedVector2Array([c + Vector2(-s, 0), c + Vector2(s * 0.7, -s), c + Vector2(s * 0.7, s)]), col)
 		"right":
-			draw_colored_polygon(PackedVector2Array([c + Vector2(s, 0), c + Vector2(-s * 0.7, -s), c + Vector2(-s * 0.7, s)]), col)
+			Draw2D.colored_polygon(self, PackedVector2Array([c + Vector2(s, 0), c + Vector2(-s * 0.7, -s), c + Vector2(-s * 0.7, s)]), col)
 		"jump":
-			draw_polyline(PackedVector2Array([c + Vector2(-s, s * 0.4), c + Vector2(0, -s * 0.6), c + Vector2(s, s * 0.4)]), col, 4.0, true)
-			draw_line(c + Vector2(-s * 0.7, s * 0.95), c + Vector2(s * 0.7, s * 0.95), col, 3.0, true)
+			Draw2D.polyline(self, PackedVector2Array([c + Vector2(-s, s * 0.4), c + Vector2(0, -s * 0.6), c + Vector2(s, s * 0.4)]), col, 4.0, true)
+			Draw2D.line(self, c + Vector2(-s * 0.7, s * 0.95), c + Vector2(s * 0.7, s * 0.95), col, 3.0, true)
 		"slide":
-			draw_polyline(PackedVector2Array([c + Vector2(-s, -s * 0.5), c + Vector2(0, s * 0.5), c + Vector2(s, -s * 0.5)]), col, 4.0, true)
+			Draw2D.polyline(self, PackedVector2Array([c + Vector2(-s, -s * 0.5), c + Vector2(0, s * 0.5), c + Vector2(s, -s * 0.5)]), col, 4.0, true)
 		"pulse":
-			draw_arc(c, s * 0.9, 0, TAU, 32, col, 3.0, true)
-			draw_circle(c, s * 0.3, col)
+			Draw2D.arc(self, c, s * 0.9, 0, TAU, 32, col, 3.0, true)
+			Draw2D.circle(self, c, s * 0.3, col)

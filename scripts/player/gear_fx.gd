@@ -74,7 +74,7 @@ func _draw() -> void:
 			var f := model.bone_2d(b)
 			if not is_nan(f.x):
 				var at := model.position + f * model.scale.x
-				draw_line(at + Vector2(-5, 2), at + Vector2(5, 2), Color(CYAN, 0.55 + 0.3 * sin(_time * 5.0)), 2.0)
+				Draw2D.line(self, at + Vector2(-5, 2), at + Vector2(5, 2), Color(CYAN, 0.55 + 0.3 * sin(_time * 5.0)), 2.0)
 	if _ring >= 0.0:
 		var k := _ring / 0.45
 		var c := to_local(_ring_at) + Vector2(0, 2)
@@ -82,11 +82,11 @@ func _draw() -> void:
 		for i in 33:
 			var a := TAU * float(i) / 32.0
 			pts.append(c + Vector2(cos(a) * (14.0 + 70.0 * k), sin(a) * (4.0 + 14.0 * k)))
-		draw_polyline(pts, Color(CYAN, 0.9 * (1.0 - k)), 3.0 * (1.0 - k) + 1.0, true)
-		draw_circle(c, 18.0 * (1.0 - k), Color(1, 1, 1, 0.35 * (1.0 - k)))
+		Draw2D.polyline(self, pts, Color(CYAN, 0.9 * (1.0 - k)), 3.0 * (1.0 - k) + 1.0, true)
+		Draw2D.circle(self, c, 18.0 * (1.0 - k), Color(1, 1, 1, 0.35 * (1.0 - k)))
 	for p in _puffs:
 		var k: float = p[2] / p[3]
-		draw_circle(to_local(p[0]), 3.0 + 9.0 * k, Color(0.55, 0.55, 0.6, 0.35 * (1.0 - k)))
+		Draw2D.circle(self, to_local(p[0]), 3.0 + 9.0 * k, Color(0.55, 0.55, 0.6, 0.35 * (1.0 - k)))
 
 
 func _draw_pack() -> void:
@@ -100,21 +100,21 @@ func _draw_pack() -> void:
 	# Two canisters and a frame.
 	for sx: float in [-5.0, 5.0]:
 		var r := Rect2(c + Vector2(sx - 4.5, -14), Vector2(9, 28))
-		draw_rect(r, body)
-		draw_rect(r, Color(rim, 0.6), false, 1.0)
-		draw_rect(Rect2(c + Vector2(sx - 3, 14), Vector2(6, 4)), body)
-	draw_rect(Rect2(c + Vector2(-8, -4), Vector2(16, 3)), Color(rim, 0.5))
+		Draw2D.rect(self, r, body)
+		Draw2D.rect(self, r, Color(rim, 0.6), false, 1.0)
+		Draw2D.rect(self, Rect2(c + Vector2(sx - 3, 14), Vector2(6, 4)), body)
+	Draw2D.rect(self, Rect2(c + Vector2(-8, -4), Vector2(16, 3)), Color(rim, 0.5))
 	# Status light: fuel.
 	var fuel := player.jet_fuel / PlayerController.JET_FUEL
-	draw_rect(Rect2(c + Vector2(-1.5, -12), Vector2(3, 3)), CYAN.lerp(Color(1, 0.3, 0.2), 1.0 - fuel))
+	Draw2D.rect(self, Rect2(c + Vector2(-1.5, -12), Vector2(3, 3)), CYAN.lerp(Color(1, 0.3, 0.2), 1.0 - fuel))
 	if player.jetting:
 		var flick := 0.8 + 0.2 * sin(_time * 60.0)
 		for sx: float in [-5.0, 5.0]:
 			var n := c + Vector2(sx, 18)
 			var len := 26.0 * flick
-			draw_colored_polygon(PackedVector2Array([n + Vector2(-4, 0), n + Vector2(4, 0), n + Vector2(0, len)]), Color(FLAME, 0.9))
-			draw_colored_polygon(PackedVector2Array([n + Vector2(-2, 0), n + Vector2(2, 0), n + Vector2(0, len * 0.6)]), Color(1, 0.95, 0.8))
-		draw_circle(c + Vector2(0, 30), 26.0, Color(FLAME, 0.12))
+			Draw2D.colored_polygon(self, PackedVector2Array([n + Vector2(-4, 0), n + Vector2(4, 0), n + Vector2(0, len)]), Color(FLAME, 0.9))
+			Draw2D.colored_polygon(self, PackedVector2Array([n + Vector2(-2, 0), n + Vector2(2, 0), n + Vector2(0, len * 0.6)]), Color(1, 0.95, 0.8))
+		Draw2D.circle(self, c + Vector2(0, 30), 26.0, Color(FLAME, 0.12))
 	elif player.state == PlayerController.State.AIR and fuel < 0.999:
-		draw_arc(c, 20.0, -PI * 0.5, -PI * 0.5 + TAU * fuel, 24, Color(CYAN, 0.6), 2.0, true)
+		Draw2D.arc(self, c, 20.0, -PI * 0.5, -PI * 0.5 + TAU * fuel, 24, Color(CYAN, 0.6), 2.0, true)
 	draw_set_transform(Vector2.ZERO)

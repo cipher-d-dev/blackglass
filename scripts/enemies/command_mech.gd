@@ -241,27 +241,27 @@ func _hull() -> void:
 	var b := body_color
 	for i in 2:
 		var ox := -30.0 + i * 34.0
-		draw_colored_polygon(_hull_poly([Vector2(ox, -96), Vector2(ox + 30, -98), Vector2(ox + 30, -134), Vector2(ox, -132)]), b)
+		Draw2D.colored_polygon(self, _hull_poly([Vector2(ox, -96), Vector2(ox + 30, -98), Vector2(ox + 30, -134), Vector2(ox, -132)]), b)
 		for j in 2:
 			var tip := _hull_point(Vector2(ox + 8 + j * 14, -136))
-			draw_circle(tip, 4.0, Color(1.0, 0.25, 0.18, 0.8))
+			Draw2D.circle(self, tip, 4.0, Color(1.0, 0.25, 0.18, 0.8))
 	var m0 := _hull_point(Vector2(-70, -90))
 	var m1 := _hull_point(Vector2(-92, -190)) + Vector2(sin(_time * 2.0) * 3.0, 0)
-	draw_line(m0, m1, b, 4.0, true)
-	draw_line(_hull_point(Vector2(-84, -150)), _hull_point(Vector2(-104, -150)), b, 3.0)
-	draw_line(_hull_point(Vector2(-88, -170)), _hull_point(Vector2(-100, -170)), b, 3.0)
+	Draw2D.line(self, m0, m1, b, 4.0, true)
+	Draw2D.line(self, _hull_point(Vector2(-84, -150)), _hull_point(Vector2(-104, -150)), b, 3.0)
+	Draw2D.line(self, _hull_point(Vector2(-88, -170)), _hull_point(Vector2(-100, -170)), b, 3.0)
 	if fmod(_time, 0.8) < 0.3:
-		draw_circle(m1, 10.0, Color(1, 0.25, 0.2, 0.3))
-		draw_circle(m1, 3.5, Color(1, 0.5, 0.4))
+		Draw2D.circle(self, m1, 10.0, Color(1, 0.25, 0.2, 0.3))
+		Draw2D.circle(self, m1, 3.5, Color(1, 0.5, 0.4))
 	super()
 	# Command trim: red band across the hull and a chevron on the flank.
-	draw_polyline(_hull_poly([Vector2(-86, -40), Vector2(90, -36)]), Color(0.9, 0.12, 0.1, 0.85), 4.0, true)
-	draw_colored_polygon(_hull_poly([Vector2(-30, -66), Vector2(-14, -54), Vector2(-30, -42), Vector2(-24, -54)]), Color(0.9, 0.12, 0.1, 0.9))
+	Draw2D.polyline(self, _hull_poly([Vector2(-86, -40), Vector2(90, -36)]), Color(0.9, 0.12, 0.1, 0.85), 4.0, true)
+	Draw2D.colored_polygon(self, _hull_poly([Vector2(-30, -66), Vector2(-14, -54), Vector2(-30, -42), Vector2(-24, -54)]), Color(0.9, 0.12, 0.1, 0.9))
 	# Damage: plates torn off per lost relay, glowing wounds.
 	for i in max_hp - hp:
 		var wx := -50.0 + i * 40.0
-		draw_colored_polygon(_hull_poly([Vector2(wx, -88), Vector2(wx + 22, -84), Vector2(wx + 16, -66), Vector2(wx - 4, -70)]), Color(1.0, 0.5, 0.15, 0.85))
-		draw_polyline(_hull_poly([Vector2(wx, -88), Vector2(wx + 22, -84), Vector2(wx + 16, -66), Vector2(wx - 4, -70), Vector2(wx, -88)]), Color(0, 0, 0, 0.9), 2.0)
+		Draw2D.colored_polygon(self, _hull_poly([Vector2(wx, -88), Vector2(wx + 22, -84), Vector2(wx + 16, -66), Vector2(wx - 4, -70)]), Color(1.0, 0.5, 0.15, 0.85))
+		Draw2D.polyline(self, _hull_poly([Vector2(wx, -88), Vector2(wx + 22, -84), Vector2(wx + 16, -66), Vector2(wx - 4, -70), Vector2(wx, -88)]), Color(0, 0, 0, 0.9), 2.0)
 
 
 func _draw() -> void:
@@ -269,7 +269,7 @@ func _draw() -> void:
 	for s in _sparks:
 		var a: float = 1.0 - s[2] / s[3]
 		var p: Vector2 = s[0]
-		draw_line(p, p - (s[1] as Vector2).normalized() * 8.0, Color(1.0, 0.8, 0.4, a), 2.0)
+		Draw2D.line(self, p, p - (s[1] as Vector2).normalized() * 8.0, Color(1.0, 0.8, 0.4, a), 2.0)
 
 
 ## Top-of-screen bar: who this is and how many relays are left.
@@ -306,10 +306,10 @@ class BossBar extends CanvasLayer:
 		var x0 := (w - (pw * boss.max_hp + gap * (boss.max_hp - 1))) * 0.5
 		for i in boss.max_hp:
 			var r := Rect2(x0 + i * (pw + gap), y + 12.0, pw, 8.0)
-			_c.draw_rect(r, Color(0, 0, 0, 0.5 * a))
+			Draw2D.rect(_c, r, Color(0, 0, 0, 0.5 * a))
 			if i < boss.hp:
-				_c.draw_rect(r, Color(1.0, 0.25, 0.18, 0.9 * a))
-			_c.draw_rect(r, Color(1, 0.4, 0.3, 0.6 * a), false, 1.0)
+				Draw2D.rect(_c, r, Color(1.0, 0.25, 0.18, 0.9 * a))
+			Draw2D.rect(_c, r, Color(1, 0.4, 0.3, 0.6 * a), false, 1.0)
 		var sub := "PULSE THE RELAYS"
 		var sw := f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		_c.draw_string(f, Vector2((w - sw) * 0.5, y - 24.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.6, 0.9, 1.0, 0.8 * a))

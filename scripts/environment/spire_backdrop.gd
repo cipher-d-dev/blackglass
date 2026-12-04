@@ -53,34 +53,34 @@ func _draw() -> void:
 		pts.append(Vector2(_half(y), y))
 	pts.append(Vector2(base_width * 0.5, 400))
 	pts.append(Vector2(-base_width * 0.5, 400))
-	draw_colored_polygon(pts, body_color)
+	Draw2D.colored_polygon(self, pts, body_color)
 	# Rim light down both edges, so the silhouette reads against the city.
 	var rim := PackedVector2Array()
 	for i in n + 1:
 		var y := -height * float(i) / n
 		rim.append(Vector2(-_half(y), y))
-	draw_polyline(rim, Color(band_color, 0.9), 2.5)
+	Draw2D.polyline(self, rim, Color(band_color, 0.9), 2.5)
 	for i in rim.size():
 		rim[i].x = -rim[i].x
-	draw_polyline(rim, Color(band_color, 0.9), 2.5)
+	Draw2D.polyline(self, rim, Color(band_color, 0.9), 2.5)
 	# Light bands: thin horizontal lines that get denser near the crown.
 	var y := -60.0
 	var step := 70.0
 	while y > -height + 40.0:
 		var hw := _half(y)
-		draw_line(Vector2(-hw + 6, y), Vector2(hw - 6, y), band_color, 2.0)
+		Draw2D.line(self, Vector2(-hw + 6, y), Vector2(hw - 6, y), band_color, 2.0)
 		y -= step
 		step = maxf(step * 0.93, 26.0)
 	# Vertical fins.
 	for fx in [-0.55, 0.0, 0.55]:
-		draw_line(Vector2(fx * base_width * 0.5, 0), Vector2(fx * top_width * 0.5, -height), Color(band_color, 0.25), 2.0)
+		Draw2D.line(self, Vector2(fx * base_width * 0.5, 0), Vector2(fx * top_width * 0.5, -height), Color(band_color, 0.25), 2.0)
 	# Crown and antenna.
 	var cy := -height
-	draw_rect(Rect2(-top_width * 0.8, cy - 30, top_width * 1.6, 30), body_color)
-	draw_line(Vector2(-top_width * 0.8, cy - 30), Vector2(top_width * 0.8, cy - 30), band_color, 2.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(-top_width * 0.4, cy - 30), Vector2(top_width * 0.4, cy - 30),
+	Draw2D.rect(self, Rect2(-top_width * 0.8, cy - 30, top_width * 1.6, 30), body_color)
+	Draw2D.line(self, Vector2(-top_width * 0.8, cy - 30), Vector2(top_width * 0.8, cy - 30), band_color, 2.0)
+	Draw2D.colored_polygon(self, PackedVector2Array([Vector2(-top_width * 0.4, cy - 30), Vector2(top_width * 0.4, cy - 30),
 		Vector2(8, cy - 160), Vector2(-8, cy - 160)]), body_color)
-	draw_line(Vector2(0, cy - 160), Vector2(0, cy - 420), body_color, 5.0)
+	Draw2D.line(self, Vector2(0, cy - 160), Vector2(0, cy - 420), body_color, 5.0)
 
 
 func _draw_fx() -> void:
@@ -92,10 +92,10 @@ func _draw_fx() -> void:
 		var d := Vector2.from_angle(a)
 		var nrm := d.orthogonal()
 		var far := o + d * 2200.0
-		_fx.draw_colored_polygon(PackedVector2Array([o, far + nrm * 160.0, far - nrm * 160.0]),
+		Draw2D.colored_polygon(_fx, PackedVector2Array([o, far + nrm * 160.0, far - nrm * 160.0]),
 			Color(band_color.r, band_color.g, band_color.b, 0.05))
 	# Pulsing beacons up the antenna and on the crown corners.
 	var pulse := 0.5 + 0.5 * sin(_time * 3.0)
 	for p in [Vector2(0, cy - 420), Vector2(0, cy - 300), Vector2(-top_width * 0.8, cy - 30), Vector2(top_width * 0.8, cy - 30)]:
-		_fx.draw_circle(p, 26.0 * (0.6 + pulse * 0.6), Color(beacon_color, 0.12))
-		_fx.draw_circle(p, 4.0, Color(beacon_color, 0.6 + 0.4 * pulse))
+		Draw2D.circle(_fx, p, 26.0 * (0.6 + pulse * 0.6), Color(beacon_color, 0.12))
+		Draw2D.circle(_fx, p, 4.0, Color(beacon_color, 0.6 + 0.4 * pulse))

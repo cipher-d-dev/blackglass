@@ -244,7 +244,7 @@ func _draw() -> void:
 		var n := int(a.distance_to(b) / 14.0)
 		for k in n:
 			if k % 2 == 0:
-				draw_circle(a.lerp(b, float(k) / float(maxi(n, 1))), 1.6, Color(cyan, (0.18 + 0.12 * pulse) * alpha))
+				Draw2D.circle(self, a.lerp(b, float(k) / float(maxi(n, 1))), 1.6, Color(cyan, (0.18 + 0.12 * pulse) * alpha))
 
 
 ## Unlock burst over the card: white flash, an expanding ring, sparks, and
@@ -263,17 +263,17 @@ func _draw_unlock_fx(card: Vector2) -> void:
 	# Flash over the card.
 	var fa := clampf(1.0 - t / 0.35, 0.0, 1.0)
 	if fa > 0.0:
-		draw_rect(Rect2(card - sz * 0.5, sz), Color(1, 1, 1, 0.55 * fa))
+		Draw2D.rect(self, Rect2(card - sz * 0.5, sz), Color(1, 1, 1, 0.55 * fa))
 	# Ring and sparks.
 	var k := clampf(t / 0.7, 0.0, 1.0)
 	var e := 1.0 - pow(1.0 - k, 3.0)
-	draw_arc(card, 40.0 + 150.0 * e, 0, TAU, 48, Color(col, 0.8 * (1.0 - k)), 4.0 * (1.0 - k) + 1.0, true)
-	draw_arc(card, 20.0 + 90.0 * e, 0, TAU, 40, Color(1, 1, 1, 0.6 * (1.0 - k)), 2.0, true)
+	Draw2D.arc(self, card, 40.0 + 150.0 * e, 0, TAU, 48, Color(col, 0.8 * (1.0 - k)), 4.0 * (1.0 - k) + 1.0, true)
+	Draw2D.arc(self, card, 20.0 + 90.0 * e, 0, TAU, 40, Color(1, 1, 1, 0.6 * (1.0 - k)), 2.0, true)
 	for i in 18:
 		var ang := TAU * float(i) / 18.0 + 0.3 * sin(float(i) * 7.1)
 		var d := Vector2(cos(ang), sin(ang))
 		var r0 := 30.0 + 170.0 * e * (0.7 + 0.3 * fmod(float(i) * 0.37, 1.0))
-		draw_line(card + d * r0, card + d * (r0 + 14.0 * (1.0 - k)), Color(col, 0.9 * (1.0 - k)), 2.0)
+		Draw2D.line(self, card + d * r0, card + d * (r0 + 14.0 * (1.0 - k)), Color(col, 0.9 * (1.0 - k)), 2.0)
 	# Result text rising.
 	var ta := clampf(t / 0.2, 0.0, 1.0) * clampf((FX_TIME - t) / 0.5, 0.0, 1.0)
 	var y := -sz.y * 0.5 - 34.0 - 20.0 * e
@@ -287,8 +287,8 @@ func _tag(at: Vector2, text: String, col: Color, a: float, diamond: bool = false
 	var f := SkillCard.FONT
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + (22.0 if diamond else 0.0)
 	var r := Rect2(at - Vector2(w * 0.5 + 14.0, 18.0), Vector2(w + 28.0, 30.0))
-	draw_rect(r, Color(0.02, 0.03, 0.05, 0.85 * a))
-	draw_rect(Rect2(r.position.x, r.end.y - 2.0, r.size.x, 2.0), Color(col, a))
+	Draw2D.rect(self, r, Color(0.02, 0.03, 0.05, 0.85 * a))
+	Draw2D.rect(self, Rect2(r.position.x, r.end.y - 2.0, r.size.x, 2.0), Color(col, a))
 	draw_string(f, Vector2(r.position.x + 14.0, at.y + 3.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, a))
 	if diamond:
 		SkillCard.draw_diamond(self, Vector2(r.end.x - 22.0, at.y - 3.0), 6.0, Color(col, a))

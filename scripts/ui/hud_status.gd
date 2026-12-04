@@ -45,7 +45,7 @@ func _draw() -> void:
 		var c := CYAN if full else Color(0.25, 0.3, 0.36, 0.7)
 		if _flash > 0.0 and i == hp:
 			c = RED.lerp(c, 1.0 - _flash * 2.0)
-		draw_colored_polygon(pts, Color(c, 0.9 if full else 0.5))
+		Draw2D.colored_polygon(self, pts, Color(c, 0.9 if full else 0.5))
 	# Pulse: ring fills as the cooldown recovers.
 	var pulse := player.get_node_or_null(^"Pulse") as PulseAbility
 	if pulse == null:
@@ -53,8 +53,8 @@ func _draw() -> void:
 	var center := Vector2(PIPS_X + float(player.health.max_hp) * 26.0 + 26.0, 14)
 	var ready := pulse.is_ready()
 	var frac := 1.0 - pulse.cooldown_ratio()
-	draw_arc(center, 10.0, 0, TAU, 32, Color(0.25, 0.3, 0.36, 0.7), 2.0, true)
-	draw_arc(center, 10.0, -PI * 0.5, -PI * 0.5 + TAU * frac, 32, Color(CYAN, 1.0 if ready else 0.6), 3.0, true)
+	Draw2D.arc(self, center, 10.0, 0, TAU, 32, Color(0.25, 0.3, 0.36, 0.7), 2.0, true)
+	Draw2D.arc(self, center, 10.0, -PI * 0.5, -PI * 0.5 + TAU * frac, 32, Color(CYAN, 1.0 if ready else 0.6), 3.0, true)
 	if ready:
-		draw_circle(center, 4.0, CYAN)
+		Draw2D.circle(self, center, 4.0, CYAN)
 	draw_string(FONT, center + Vector2(16, 7), "PULSE", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, LABEL if ready else Color(LABEL, 0.45))

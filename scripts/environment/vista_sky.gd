@@ -66,13 +66,13 @@ func _draw_shafts() -> void:
 		var lean := rng.randf_range(0.35, 0.6) * h
 		var c0 := shaft_color
 		var c1 := Color(shaft_color, 0.0)
-		_shafts.draw_polygon(PackedVector2Array([Vector2(x0, -10), Vector2(x0 + wid, -10),
+		Draw2D.polygon(_shafts, PackedVector2Array([Vector2(x0, -10), Vector2(x0 + wid, -10),
 			Vector2(x0 + wid + lean, h), Vector2(x0 + lean, h)]), PackedColorArray([c0, c0, c1, c1]))
 
 
 func _band(y0: float, y1: float, a: Color, b: Color) -> void:
 	var w := size.x
-	draw_polygon(PackedVector2Array([Vector2(0, y0), Vector2(w, y0), Vector2(w, y1), Vector2(0, y1)]),
+	Draw2D.polygon(self, PackedVector2Array([Vector2(0, y0), Vector2(w, y0), Vector2(w, y1), Vector2(0, y1)]),
 		PackedColorArray([a, a, b, b]))
 
 
@@ -81,4 +81,4 @@ func _ellipse(c: Vector2, r: Vector2, col: Color) -> void:
 	for k in 32:
 		var a := TAU * float(k) / 32.0
 		pts.append(c + Vector2(cos(a) * r.x, sin(a) * r.y))
-	draw_colored_polygon(pts, col)
+	Draw2D.colored_polygon(self, pts, col)

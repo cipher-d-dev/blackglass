@@ -215,7 +215,7 @@ func _draw() -> void:
 	if _baked != null:
 		draw_texture(_baked, _baked_offset)
 		if fog_color.a > 0.0:
-			draw_rect(Rect2(-50, base_y + 3.0, width + 100, 2000), Color(fog_color.r * fog_color.a, fog_color.g * fog_color.a, fog_color.b * fog_color.a, fog_color.a))
+			Draw2D.rect(self, Rect2(-50, base_y + 3.0, width + 100, 2000), Color(fog_color.r * fog_color.a, fog_color.g * fog_color.a, fog_color.b * fog_color.a, fog_color.a))
 		return
 	for i in _buildings.size():
 		var b: Dictionary = _buildings[i]
@@ -225,31 +225,31 @@ func _draw() -> void:
 		if slant != 0.0:
 			var left_y := r.position.y + maxf(slant, 0.0)
 			var right_y := r.position.y + maxf(-slant, 0.0)
-			draw_colored_polygon(PackedVector2Array([
+			Draw2D.colored_polygon(self, PackedVector2Array([
 				Vector2(r.position.x, left_y), Vector2(r.end.x, right_y), r.end, Vector2(r.position.x, r.end.y)]), body_color)
-			draw_line(Vector2(r.position.x, left_y), Vector2(r.end.x, right_y), rim_color, 1.5)
+			Draw2D.line(self, Vector2(r.position.x, left_y), Vector2(r.end.x, right_y), rim_color, 1.5)
 		else:
-			draw_rect(r, body_color)
-			draw_line(r.position, Vector2(r.end.x, r.position.y), rim_color, 1.5)
+			Draw2D.rect(self, r, body_color)
+			Draw2D.line(self, r.position, Vector2(r.end.x, r.position.y), rim_color, 1.5)
 		for p: Rect2 in b.parts:
-			draw_rect(p, body_color)
-			draw_line(p.position, Vector2(p.end.x, p.position.y), rim_color, 1.0)
+			Draw2D.rect(self, p, body_color)
+			Draw2D.line(self, p.position, Vector2(p.end.x, p.position.y), rim_color, 1.0)
 		for l: PackedVector2Array in b.lines:
-			draw_polyline(l, body_color.lightened(0.05), 2.0)
+			Draw2D.polyline(self, l, body_color.lightened(0.05), 2.0)
 		# Windows.
 		var wins: Array = b.windows
 		var cols: Array = b.window_colors
 		for j in wins.size():
-			draw_rect(wins[j], cols[j])
+			Draw2D.rect(self, wins[j], cols[j])
 	# Fog that pools at the base of the layer.
 	if fog_color.a > 0.0:
 		var clear := fog_color
 		clear.a = 0.0
 		var top := base_y - fog_height
-		draw_polygon(
+		Draw2D.polygon(self, 
 			PackedVector2Array([Vector2(-50, top), Vector2(width + 50, top), Vector2(width + 50, base_y), Vector2(-50, base_y)]),
 			PackedColorArray([clear, clear, fog_color, fog_color]))
-		draw_rect(Rect2(-50, base_y, width + 100, 2000), fog_color)
+		Draw2D.rect(self, Rect2(-50, base_y, width + 100, 2000), fog_color)
 
 
 func _draw_lights() -> void:
@@ -265,8 +265,8 @@ func _draw_lights() -> void:
 			sc.a *= flick
 			var halo := sc
 			halo.a *= 0.18
-			_lights.draw_rect(s.grow(4.0), halo)
-			_lights.draw_rect(s, sc)
+			Draw2D.rect(_lights, s.grow(4.0), halo)
+			Draw2D.rect(_lights, s, sc)
 		# Aviation beacons blink in sync per layer.
 		var blink := 1.0 if fmod(_time + float(seed_value) * 0.3, 1.6) < 0.5 else 0.25
 		for bpos: Vector2 in b.beacons:
@@ -274,5 +274,5 @@ func _draw_lights() -> void:
 			bc.a *= blink
 			var halo := bc
 			halo.a *= 0.25
-			_lights.draw_circle(bpos, 5.0, halo)
-			_lights.draw_circle(bpos, 1.8, bc)
+			Draw2D.circle(_lights, bpos, 5.0, halo)
+			Draw2D.circle(_lights, bpos, 1.8, bc)

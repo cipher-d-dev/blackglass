@@ -300,7 +300,7 @@ func _draw() -> void:
 	# Smoke behind everything.
 	for s in _smoke:
 		var a: float = 1.0 - s[2] / s[3]
-		draw_circle(s[0], s[4], Color(haze_color, 0.12 * a))
+		Draw2D.circle(self, s[0], s[4], Color(haze_color, 0.12 * a))
 	# Ground shadow.
 	_ellipse(Vector2(0, 2), Vector2(120, 7), Color(0, 0, 0, 0.35))
 	# Searchlight from the lamp to the ground ahead (or onto Kael).
@@ -311,7 +311,7 @@ func _draw() -> void:
 	var length := clampf(lamp.distance_to(tgt) + 40.0, 160.0, 520.0)
 	var spread := lerpf(46.0, 18.0, _glow)
 	var far_c := lamp + dir * length
-	draw_colored_polygon(PackedVector2Array([lamp + nrm * 4.0, lamp - nrm * 4.0, far_c - nrm * spread, far_c + nrm * spread]),
+	Draw2D.colored_polygon(self, PackedVector2Array([lamp + nrm * 4.0, lamp - nrm * 4.0, far_c - nrm * spread, far_c + nrm * spread]),
 		Color(1.0, 0.22, 0.14, 0.07 + 0.12 * _glow))
 	# Far leg (lighter, hazed) behind the hull.
 	_leg(hip_far, _feet[0], body_color.lerp(haze_color, 0.18), true)
@@ -320,7 +320,7 @@ func _draw() -> void:
 	# Dust in front.
 	for d in _dust:
 		var a: float = 1.0 - d[2] / d[3]
-		draw_circle(d[0], d[4] * (0.6 + 0.6 * d[2] / d[3]), Color(haze_color.lightened(0.2), 0.28 * a))
+		Draw2D.circle(self, d[0], d[4] * (0.6 + 0.6 * d[2] / d[3]), Color(haze_color.lightened(0.2), 0.28 * a))
 	# Pulse deflect: hex ripple and sparks over the hull.
 	if _deflect > 0.0:
 		var c := _hull_point(Vector2(0, -46))
@@ -328,58 +328,58 @@ func _draw() -> void:
 		var pts := PackedVector2Array()
 		for i in 7:
 			pts.append(c + Vector2.from_angle(TAU * i / 6.0 + 0.3) * r)
-		draw_polyline(pts, Color(0.6, 0.95, 1.0, 0.8 * _deflect), 2.0, true)
+		Draw2D.polyline(self, pts, Color(0.6, 0.95, 1.0, 0.8 * _deflect), 2.0, true)
 		for i in 8:
 			var a2 := TAU * i / 8.0 + _time * 3.0
-			draw_line(c + Vector2.from_angle(a2) * r * 0.7, c + Vector2.from_angle(a2) * r * 0.95, Color(1, 0.95, 0.7, _deflect), 2.0)
+			Draw2D.line(self, c + Vector2.from_angle(a2) * r * 0.7, c + Vector2.from_angle(a2) * r * 0.95, Color(1, 0.95, 0.7, _deflect), 2.0)
 
 
 func _hull() -> void:
 	var b := body_color
 	var hull := _hull_poly([Vector2(-82, -8), Vector2(-90, -58), Vector2(-64, -94), Vector2(26, -100), Vector2(70, -82),
 		Vector2(96, -46), Vector2(90, -12), Vector2(46, 6), Vector2(-48, 6)])
-	draw_colored_polygon(hull, b)
+	Draw2D.colored_polygon(self, hull, b)
 	# Rim light along the top edge.
-	draw_polyline(_hull_poly([Vector2(-90, -58), Vector2(-64, -94), Vector2(26, -100), Vector2(70, -82)]), rim_color, 2.0, true)
+	Draw2D.polyline(self, _hull_poly([Vector2(-90, -58), Vector2(-64, -94), Vector2(26, -100), Vector2(70, -82)]), rim_color, 2.0, true)
 	# Armour seams and a lighter upper plate.
-	draw_colored_polygon(_hull_poly([Vector2(-60, -88), Vector2(22, -94), Vector2(40, -78), Vector2(-56, -72)]), Color(1, 1, 1, 0.035))
+	Draw2D.colored_polygon(self, _hull_poly([Vector2(-60, -88), Vector2(22, -94), Vector2(40, -78), Vector2(-56, -72)]), Color(1, 1, 1, 0.035))
 	for x in [-50.0, -14.0, 22.0]:
-		draw_line(_hull_point(Vector2(x, -70)), _hull_point(Vector2(x - 6, 2)), Color(rim_color, 0.12), 1.0)
+		Draw2D.line(self, _hull_point(Vector2(x, -70)), _hull_point(Vector2(x - 6, 2)), Color(rim_color, 0.12), 1.0)
 	# Hazard stripes on the side skirt.
 	for i in 6:
 		var x0 := -46.0 + i * 12.0
 		var col := Color(1.0, 0.78, 0.25, 0.55) if i % 2 == 0 else Color(0, 0, 0, 0.6)
-		draw_colored_polygon(_hull_poly([Vector2(x0, -22), Vector2(x0 + 12, -22), Vector2(x0 + 6, -12), Vector2(x0 - 6, -12)]), col)
+		Draw2D.colored_polygon(self, _hull_poly([Vector2(x0, -22), Vector2(x0 + 12, -22), Vector2(x0 + 6, -12), Vector2(x0 - 6, -12)]), col)
 	# Rear vents, glowing with heat (flare on the windup).
 	for i in 4:
 		var y := -74.0 + i * 11.0
-		draw_line(_hull_point(Vector2(-84, y)), _hull_point(Vector2(-66, y)), Color(1.0, 0.45 + 0.3 * _glow, 0.15, 0.35 + 0.6 * _glow), 3.0)
+		Draw2D.line(self, _hull_point(Vector2(-84, y)), _hull_point(Vector2(-66, y)), Color(1.0, 0.45 + 0.3 * _glow, 0.15, 0.35 + 0.6 * _glow), 3.0)
 	# Cockpit: amber-lit canopy with the pilot inside.
 	var canopy := _hull_poly([Vector2(34, -92), Vector2(68, -79), Vector2(88, -48), Vector2(50, -46), Vector2(36, -64)])
-	draw_colored_polygon(canopy, Color(0.95, 0.6, 0.25, 0.55 + 0.25 * _glow))
+	Draw2D.colored_polygon(self, canopy, Color(0.95, 0.6, 0.25, 0.55 + 0.25 * _glow))
 	var head := _hull_point(Vector2(56, -66))
-	draw_colored_polygon(_hull_poly([Vector2(44, -46), Vector2(48, -58), Vector2(66, -58), Vector2(72, -46)]), Color(0.03, 0.02, 0.03))
-	draw_circle(head, 9.0, Color(0.03, 0.02, 0.03))
-	draw_line(head + Vector2(facing * 2.0, -2), head + Vector2(facing * 9.0, -2), Color(1.0, 0.3, 0.2, 0.9), 2.5)  # Visor.
-	draw_line(_hull_point(Vector2(40, -86)), _hull_point(Vector2(64, -76)), Color(1, 1, 1, 0.35), 2.0)  # Glare.
-	draw_polyline(canopy + PackedVector2Array([canopy[0]]), Color(0, 0, 0, 0.8), 2.0, true)
+	Draw2D.colored_polygon(self, _hull_poly([Vector2(44, -46), Vector2(48, -58), Vector2(66, -58), Vector2(72, -46)]), Color(0.03, 0.02, 0.03))
+	Draw2D.circle(self, head, 9.0, Color(0.03, 0.02, 0.03))
+	Draw2D.line(self, head + Vector2(facing * 2.0, -2), head + Vector2(facing * 9.0, -2), Color(1.0, 0.3, 0.2, 0.9), 2.5)  # Visor.
+	Draw2D.line(self, _hull_point(Vector2(40, -86)), _hull_point(Vector2(64, -76)), Color(1, 1, 1, 0.35), 2.0)  # Glare.
+	Draw2D.polyline(self, canopy + PackedVector2Array([canopy[0]]), Color(0, 0, 0, 0.8), 2.0, true)
 	# Gun pod under the nose.
-	draw_colored_polygon(_hull_poly([Vector2(42, 0), Vector2(96, -6), Vector2(100, 8), Vector2(46, 14)]), b)
-	draw_line(_hull_point(Vector2(96, 0)), _hull_point(Vector2(128, -2)), b, 6.0)
-	draw_line(_hull_point(Vector2(100, -4)), _hull_point(Vector2(126, -6)), Color(rim_color, 0.4), 1.0)
+	Draw2D.colored_polygon(self, _hull_poly([Vector2(42, 0), Vector2(96, -6), Vector2(100, 8), Vector2(46, 14)]), b)
+	Draw2D.line(self, _hull_point(Vector2(96, 0)), _hull_point(Vector2(128, -2)), b, 6.0)
+	Draw2D.line(self, _hull_point(Vector2(100, -4)), _hull_point(Vector2(126, -6)), Color(rim_color, 0.4), 1.0)
 	# Lamp: the red eye.
 	var lamp := _hull_point(Vector2(90, -26))
-	draw_circle(lamp, 9.0, Color(0.05, 0.02, 0.02))
-	draw_circle(lamp, 6.0, Color(1.0, 0.18, 0.12, 0.85 + 0.15 * _glow))
-	draw_circle(lamp, 14.0 + 8.0 * _glow, Color(1.0, 0.2, 0.12, 0.12 + 0.2 * _glow))
-	draw_circle(lamp, 2.2, Color(1, 0.9, 0.85))
+	Draw2D.circle(self, lamp, 9.0, Color(0.05, 0.02, 0.02))
+	Draw2D.circle(self, lamp, 6.0, Color(1.0, 0.18, 0.12, 0.85 + 0.15 * _glow))
+	Draw2D.circle(self, lamp, 14.0 + 8.0 * _glow, Color(1.0, 0.2, 0.12, 0.12 + 0.2 * _glow))
+	Draw2D.circle(self, lamp, 2.2, Color(1, 0.9, 0.85))
 	# Antenna with a blinking tip.
 	var a0 := _hull_point(Vector2(-44, -96))
 	var a1 := _hull_point(Vector2(-58, -146)) + Vector2(sin(_time * 3.0) * 2.0, 0)
-	draw_line(a0, a1, b, 2.0, true)
+	Draw2D.line(self, a0, a1, b, 2.0, true)
 	if fmod(_time, 1.2) < 0.2:
-		draw_circle(a1, 7.0, Color(1, 0.25, 0.2, 0.3))
-		draw_circle(a1, 2.5, Color(1, 0.5, 0.4))
+		Draw2D.circle(self, a1, 7.0, Color(1, 0.25, 0.2, 0.3))
+		Draw2D.circle(self, a1, 2.5, Color(1, 0.5, 0.4))
 
 
 ## Reverse-jointed leg: hip, knee pointing back, ankle, a clawed foot.
@@ -403,31 +403,31 @@ func _leg(hip: Vector2, foot_l: Vector2, col: Color, far: bool) -> void:
 	# Thigh: an armoured wedge.
 	var tn := (knee - hip).normalized()
 	var tp := Vector2(-tn.y, tn.x)
-	draw_colored_polygon(PackedVector2Array([hip + tp * 16.0, knee + tp * 9.0, knee - tp * 9.0, hip - tp * 14.0]), col)
+	Draw2D.colored_polygon(self, PackedVector2Array([hip + tp * 16.0, knee + tp * 9.0, knee - tp * 9.0, hip - tp * 14.0]), col)
 	# Shin: slimmer, with a piston alongside.
 	var sn := (ankle - knee).normalized()
 	var sp := Vector2(-sn.y, sn.x)
-	draw_colored_polygon(PackedVector2Array([knee + sp * 9.0, ankle + sp * 6.0, ankle - sp * 6.0, knee - sp * 9.0]), col)
+	Draw2D.colored_polygon(self, PackedVector2Array([knee + sp * 9.0, ankle + sp * 6.0, ankle - sp * 6.0, knee - sp * 9.0]), col)
 	var p0 := hip.lerp(knee, 0.45) + tp * 14.0
 	var p1 := knee.lerp(ankle, 0.55) + sp * 10.0
-	draw_line(p0, p1, col.lightened(0.08), 4.0, true)
-	draw_line(p0, p0.lerp(p1, 0.55), Color(rim, rim.a * 0.6), 1.0, true)
+	Draw2D.line(self, p0, p1, col.lightened(0.08), 4.0, true)
+	Draw2D.line(self, p0, p0.lerp(p1, 0.55), Color(rim, rim.a * 0.6), 1.0, true)
 	# Joints.
-	draw_circle(hip, 15.0, col)
-	draw_circle(knee, 11.0, col)
-	draw_arc(knee, 11.0, -PI * 0.9, -PI * 0.1, 10, rim, 1.5, true)
-	draw_circle(ankle, 7.0, col)
+	Draw2D.circle(self, hip, 15.0, col)
+	Draw2D.circle(self, knee, 11.0, col)
+	Draw2D.arc(self, knee, 11.0, -PI * 0.9, -PI * 0.1, 10, rim, 1.5, true)
+	Draw2D.circle(self, ankle, 7.0, col)
 	# Foot: a flat pad, three toes forward and a spur back.
 	var g := foot_l
 	var fwd := float(facing)
-	draw_colored_polygon(PackedVector2Array([ankle + Vector2(-fwd * 10, 0), ankle + Vector2(fwd * 12, 0),
+	Draw2D.colored_polygon(self, PackedVector2Array([ankle + Vector2(-fwd * 10, 0), ankle + Vector2(fwd * 12, 0),
 		g + Vector2(fwd * 34, 0), g + Vector2(-fwd * 26, 0)]), col)
 	for k in 3:
 		var tx := g + Vector2(fwd * (20.0 + k * 7.0), 0)
-		draw_line(tx + Vector2(0, -4), tx + Vector2(fwd * 8.0, 1), col, 3.0, true)
-	draw_line(g + Vector2(-fwd * 24, -2), g + Vector2(-fwd * 36, 1), col, 3.0, true)
+		Draw2D.line(self, tx + Vector2(0, -4), tx + Vector2(fwd * 8.0, 1), col, 3.0, true)
+	Draw2D.line(self, g + Vector2(-fwd * 24, -2), g + Vector2(-fwd * 36, 1), col, 3.0, true)
 	if not far:
-		draw_line(hip + tp * 16.0, knee + tp * 9.0, rim, 1.5, true)
+		Draw2D.line(self, hip + tp * 16.0, knee + tp * 9.0, rim, 1.5, true)
 
 
 func _ellipse(c: Vector2, r: Vector2, col: Color) -> void:
@@ -435,7 +435,7 @@ func _ellipse(c: Vector2, r: Vector2, col: Color) -> void:
 	for i in 20:
 		var t := TAU * float(i) / 20.0
 		pts.append(c + Vector2(cos(t) * r.x, sin(t) * r.y))
-	draw_colored_polygon(pts, col)
+	Draw2D.colored_polygon(self, pts, col)
 
 
 ## Ground shockwave from a slam: runs along the roof until it runs out of
@@ -492,17 +492,17 @@ class Shockwave extends Node2D:
 		# Dust wall left behind.
 		for t in _trail:
 			var age: float = t[1] / 0.45
-			draw_circle(t[0] + Vector2(0, -10 - age * 16.0), 10.0 + age * 12.0, Color(0.75, 0.7, 0.65, 0.22 * (1.0 - age) * a))
+			Draw2D.circle(self, t[0] + Vector2(0, -10 - age * 16.0), 10.0 + age * 12.0, Color(0.75, 0.7, 0.65, 0.22 * (1.0 - age) * a))
 		# Cracks along the ground.
-		draw_line(Vector2(0, 0), Vector2(dir * _d, 0), Color(1.0, 0.55, 0.3, 0.25 * a), 2.0)
+		Draw2D.line(self, Vector2(0, 0), Vector2(dir * _d, 0), Color(1.0, 0.55, 0.3, 0.25 * a), 2.0)
 		# The front: a bright crescent of air and grit.
 		var fx := dir * _d
 		var pts := PackedVector2Array()
 		for i in 9:
 			var u := float(i) / 8.0
 			pts.append(Vector2(fx + dir * sin(u * PI) * 10.0, -u * 34.0))
-		draw_polyline(pts, Color(1.0, 0.85, 0.6, 0.9 * a), 3.0, true)
-		draw_polyline(pts, Color(1.0, 0.5, 0.25, 0.3 * a), 9.0, true)
+		Draw2D.polyline(self, pts, Color(1.0, 0.85, 0.6, 0.9 * a), 3.0, true)
+		Draw2D.polyline(self, pts, Color(1.0, 0.5, 0.25, 0.3 * a), 9.0, true)
 		for i in 4:
 			var c := Vector2(fx - dir * (i * 6.0 + 4.0), -6.0 - fmod(_d * 0.13 + i * 7.0, 24.0))
-			draw_rect(Rect2(c, Vector2(3, 3)), Color(0.9, 0.85, 0.8, 0.7 * a))
+			Draw2D.rect(self, Rect2(c, Vector2(3, 3)), Color(0.9, 0.85, 0.8, 0.7 * a))

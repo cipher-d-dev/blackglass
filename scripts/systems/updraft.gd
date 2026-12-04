@@ -55,7 +55,7 @@ func _draw() -> void:
 	var h := size.y
 	for i in 6:
 		var k := float(i) / 6.0
-		draw_rect(Rect2(w * (0.5 - 0.5 * (1.0 - k)), h * k, w * (1.0 - k), h * (1.0 - k) / 6.0 + 2.0), Color(tint, tint.a * 0.15 * (1.0 - k)))
+		Draw2D.rect(self, Rect2(w * (0.5 - 0.5 * (1.0 - k)), h * k, w * (1.0 - k), h * (1.0 - k) / 6.0 + 2.0), Color(tint, tint.a * 0.15 * (1.0 - k)))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 17
 	for i in 14:
@@ -67,9 +67,9 @@ func _draw() -> void:
 		for k in 6:
 			var yy := y + float(k) * 14.0
 			pts.append(Vector2(x + sin(_time * 2.0 + yy * 0.03 + float(i)) * 8.0, yy))
-		draw_polyline(pts, Color(tint, tint.a * sin(t * PI)), 2.0, true)
+		Draw2D.polyline(self, pts, Color(tint, tint.a * sin(t * PI)), 2.0, true)
 	# Upward chevrons at the base: the lift reads at a glance.
 	for k in 3:
 		var y := h - 40.0 - fposmod(_time * 60.0 + float(k) * 30.0, 90.0)
 		var c := Vector2(w * 0.5, y)
-		draw_polyline(PackedVector2Array([c + Vector2(-12, 6), c, c + Vector2(12, 6)]), Color(tint, 0.5), 2.0, true)
+		Draw2D.polyline(self, PackedVector2Array([c + Vector2(-12, 6), c, c + Vector2(12, 6)]), Color(tint, 0.5), 2.0, true)
