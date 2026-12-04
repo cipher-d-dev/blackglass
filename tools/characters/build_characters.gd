@@ -57,7 +57,7 @@ const CLIPS := {
 	"sit_pose": ["vehicle/Male Sitting Pose.fbx", true],
 }
 
-const CHARACTERS := {"castro": "character/castro.fbx", "iris": "character/iris.fbx"}
+const CHARACTERS := {"castro": "character/castro.fbx", "iris": "character/iris.fbx", "hale": "character/hale.fbx"}
 
 
 static func clean_bone(n: String) -> String:
@@ -67,6 +67,9 @@ static func clean_bone(n: String) -> String:
 
 func _init() -> void:
 	for name in CHARACTERS:
+		if not FileAccess.file_exists(SRC + CHARACTERS[name]):
+			print("skip ", name, ": no ", CHARACTERS[name])
+			continue
 		_build_character(name, SRC + CHARACTERS[name])
 	var lib := AnimationLibrary.new()
 	for clip in CLIPS:

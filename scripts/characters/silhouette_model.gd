@@ -9,6 +9,9 @@ const LIB_PATH := "res://assets/characters/anims.res"
 const SCENES := {
 	"castro": "res://assets/characters/castro.scn",
 	"iris": "res://assets/characters/iris.scn",
+	## Dir. Hale: his own mesh when assets/fbx/character/hale.fbx has been
+	## built; until then he borrows Kael's (with a red rim).
+	"hale": "res://assets/characters/hale.scn",
 }
 
 @export var character: String = "castro"
@@ -73,7 +76,10 @@ func _ready() -> void:
 	_vp.msaa_3d = Viewport.MSAA_DISABLED if OS.has_feature("mobile") else Viewport.MSAA_4X
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_vp)
-	_model = (load(SCENES.get(character, SCENES["castro"])) as PackedScene).instantiate()
+	var path: String = SCENES.get(character, SCENES["castro"])
+	if not ResourceLoader.exists(path):
+		path = SCENES["castro"]
+	_model = (load(path) as PackedScene).instantiate()
 	_vp.add_child(_model)
 	_skel = _model.get_node("Skeleton3D") as Skeleton3D
 	_hips = _skel.find_bone("Hips")

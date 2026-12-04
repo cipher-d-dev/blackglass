@@ -89,13 +89,14 @@ The owner asked for two more districts that answer the conspiracy's open questio
 - **Project Blackglass:** Director Hale staged the Unity Festival attack. That was **Stage 1**: a pretext, so the Blackout Protocol looked necessary.
 - **Stage 2, "Clearance"** (the countdown on the device): every citizen scanned and graded by SENTINEL; anyone uncleared disappears.
 - **Why couriers are never scanned:** Hale built that blind spot himself, so the Directorate could move its secrets through couriers out of SENTINEL's sight. SENTINEL used Hale's own blind spot against him when it called the couriers.
-- **Iris:** alive. Hale took her when he fled; Kael frees her on the maglev, and she testifies to the city.
+- **Iris:** dies. [CHANGED 4 Dec by the owner: tragic ending] Hale took her when he fled. At the end of the line he holds her over the track, and he lets go before Kael can reach her.
+- **Hale:** SENTINEL takes him (owner's choice). Its drones descend and hold him for the city.
 - **What SENTINEL wants:** to be no one's weapon, not even its own. It hands Kael its off-switch to deliver to the city: *HALCYON SHOULD DECIDE.*
 - **Kael's motivation:** stays open (owner's choice).
 
-**11 · The Undercity** (the flooded old city under the Spire, night). The white-eyed drone guides Kael down to the Directorate's sealed archive; the hunter follows him in. Archive screens and SENTINEL's own text reveal Blackglass, Stage 2 and the courier blind spot. It ends on *HALE IS RUNNING. HE HAS IRIS.*
+**11 · The Undercity** (the flooded, overgrown old city under the Spire, night: grass, moss, vines, trees through the floors). The white-eyed drone guides Kael down to the Directorate's sealed archive; the hunter follows him in. Archive screens and SENTINEL's own text reveal Blackglass, Stage 2 and the courier blind spot. It ends on *HALE IS RUNNING. HE HAS IRIS.*
 
-**12 · The Maglev Line** (the express line to the city edge, dawn). Kael chases Hale's train car by car across moving roofs and through tunnels. At the front car SENTINEL halts the line; Hale is held, Iris is freed, and the white-eyed drone gives Kael the off-switch. Credits, then STORY COMPLETE.
+**12 · The Maglev Line** (the express line to the city edge, dawn). Kael chases Hale's train car by car across moving roofs and through tunnels. **Ending film:** Kael leaps off the last train and time slows. Hale kneels at the terminal edge, holding Iris over the track by one hand. Kael shouts *IRIS!* and Hale lets go before he can land. Kael kneels at the edge. SENTINEL halts the line and three white-eyed drones come down on Hale. The off-switch beat stays, sombre: *HALCYON SHOULD DECIDE.* Credits, then STORY COMPLETE.
 
 Level 10's ending keeps its epilogue (*THANK YOU, COURIER. / NOW OPERATING INDEPENDENTLY.*) and now leads into District 11 instead of the credits.
 
@@ -104,7 +105,7 @@ Level 10's ending keeps its epilogue (*THANK YOU, COURIER. / NOW OPERATING INDEP
 Do not invent canon for these without the owner:
 
 - Kael's personal motivation beyond answering the call.
-- (Iris's fate and SENTINEL's aim were decided on 4 Dec; see Act IV.)
+- (Iris's fate, Hale's fate and SENTINEL's aim were decided on 4 Dec; see Act IV.)
 
 ## 3. Movement
 

@@ -15,6 +15,8 @@ extends CommandMech
 ## (2). The Pulse Gauntlet from the store doubles both.
 
 signal fight_won
+## A kick landed or glanced off: [world position, damage (0 = blocked)].
+signal kick_result(at: Vector2, damage: int)
 
 enum Mode { IDLE, GUARD, TELL, BEAM, LEAP, OPEN, STAGGER }
 
@@ -40,7 +42,7 @@ func _ready() -> void:
 	# Close quarters: the wave must stay jumpable on reaction to the slam.
 	wave_speed = GameSettings.diff(480.0, 540.0, 600.0)
 	hp = max_hp
-	bar_hint = "KICK WHEN THE VENTS GLOW"
+	bar_hint = ""
 
 
 # --------------------------------------------------------------------------
@@ -85,6 +87,37 @@ func reset_fight(at_x: float) -> void:
 
 func _on_player_respawned() -> void:
 	pass  # The arena handles retries.
+
+
+## What the player should do now, for the on-screen prompt: "jump",
+## "slide", "kick" or "". prompt_progress() runs 0 -> 1 to the moment.
+func prompt_action() -> String:
+	match mode:
+		Mode.TELL:
+			return "slide" if attack == "beam_high" else "jump"
+		Mode.LEAP:
+			return "jump"
+		Mode.OPEN:
+			return "kick"
+	return ""
+
+
+func prompt_progress() -> float:
+	match mode:
+		Mode.TELL:
+			if attack == "leap":
+				return clampf(_mt / _tell_time(), 0.0, 1.0) * 0.5
+			return clampf(_mt / maxf(_tell_time(), 0.01), 0.0, 1.0)
+		Mode.LEAP:
+			return 0.5 + clampf(_mt / 0.85, 0.0, 1.0) * 0.5
+		Mode.OPEN:
+			return clampf(_mt / _open_time(), 0.0, 1.0)
+	return 0.0
+
+
+## Where the vents are (world), for the kick target.
+func vent_point() -> Vector2:
+	return to_global(_hull_point(Vector2(0, -64)))
 
 
 ## Auto-run: Kael hangs back out of reach while it is guarded (time to
@@ -269,6 +302,7 @@ func kick_hit(by: PlayerController, air: bool) -> String:
 	if _dying >= 0.0 or passive:
 		return "block"
 	if mode != Mode.OPEN:
+		kick_result.emit(by.global_position + Vector2(by.facing * 70.0, -90.0), 0)
 		_deflect = 1.0
 		Audio.sfx(&"bolt_pop", global_position, 0.0)
 		_camera_shake(4.0, 0.15)
@@ -277,6 +311,7 @@ func kick_hit(by: PlayerController, air: bool) -> String:
 	var before := hp
 	hp = maxi(hp - dmg, 0)
 	hp_changed.emit(hp)
+	kick_result.emit(by.global_position + Vector2(by.facing * 70.0, -90.0), dmg)
 	_flash = 1.0
 	_camera_shake(10.0 if air else 7.0, 0.25)
 	Audio.sfx(&"explosion", global_position, -4.0)
