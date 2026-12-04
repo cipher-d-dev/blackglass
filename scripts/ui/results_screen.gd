@@ -12,6 +12,9 @@ const FONT_MED := preload("res://assets/fonts/chakra_petch/ChakraPetch-Medium.tt
 const CYAN := Color(0.45, 0.92, 1.0)
 const RED := Color(1.0, 0.36, 0.22)
 const GOLD := Color(1.0, 0.82, 0.45)
+## Where a shared run sends people: the Mavuly launch link (direct download,
+## counted on the hackathon dashboard).
+const SHARE_LINK := "https://api.mavuly.com/api/v1/hackathon/launch/IFI4206"
 
 var run_time: float = 0.0
 var best_time: float = -1.0
@@ -37,6 +40,7 @@ var _rows: Array = []   # [value Label, final text, numeric target, formatter]
 var _record_tag: Label
 var _teaser: Label
 var _buttons: HBoxContainer
+var _toast_t: float = 0.0
 
 
 static func rank_for(t: float, got: int, total: int, p: Vector3 = Vector3(45, 60, 80)) -> String:
@@ -50,6 +54,22 @@ static func rank_for(t: float, got: int, total: int, p: Vector3 = Vector3(45, 60
 	if total > 0 and got * 2 < total:
 		r = mini(r + 1, 3)
 	return ["S", "A", "B", "C"][r]
+
+
+## The run as a WhatsApp message: *bold*, then the download link.
+static func share_text(kicker_text: String, t: float, rank: String, got: int, total: int, trick_count: int, record: bool) -> String:
+	var where := " ".join(kicker_text.split(" ", false)).replace("DISTRICT", "District")
+	var lines: Array[String] = []
+	lines.append("🏃 *HALCYON*  ·  %s" % where)
+	lines.append("⏱ *%s*  ·  *%s rank*%s" % [RunHUD._fmt(t), rank, "  ·  🏆 new personal best" if record else ""])
+	var extra := "🤸 %d trick%s" % [trick_count, "" if trick_count == 1 else "s"]
+	if total > 0:
+		extra = "💠 %d/%d shards  ·  " % [got, total] + extra
+	lines.append(extra)
+	lines.append("")
+	lines.append("Think you can beat my time? 👇")
+	lines.append(SHARE_LINK)
+	return "\n".join(lines)
 
 
 func _ready() -> void:
@@ -126,7 +146,20 @@ func _ready() -> void:
 	_buttons.modulate.a = 0.0
 	foot.add_child(_buttons)
 	_buttons.add_child(_button("RETRY", false, func() -> void: retry_pressed.emit()))
+	var share := _button("SHARE", false, _share)
+	share.custom_minimum_size.x = 150
+	share.add_theme_color_override(&"font_color", GOLD)
+	_buttons.add_child(share)
 	_buttons.add_child(_button(continue_text, true, func() -> void: continue_pressed.emit()))
+
+
+## Copy the run card and open WhatsApp with it filled in (wa.me falls back
+## to the browser when WhatsApp isn't installed; the copy works anywhere).
+func _share() -> void:
+	var text := share_text(kicker, run_time, rank_for(run_time, shards, shards_total, par), shards, shards_total, tricks, new_record)
+	DisplayServer.clipboard_set(text)
+	_toast_t = 3.0
+	OS.shell_open("https://wa.me/?text=" + text.uri_encode())
 
 
 func _label(text: String, font: Font, fs: int, c: Color) -> Label:
@@ -187,12 +220,19 @@ func _process(delta: float) -> void:
 	var h := int(countdown / 3600.0)
 	var m := int(fmod(countdown, 3600.0) / 60.0)
 	var s := int(fmod(countdown, 60.0))
+	_toast_t = maxf(_toast_t - delta, 0.0)
 	if _teaser != null and _teaser.modulate.a > 0.0:
-		if countdown >= 0.0 and not unlocked_next:
+		if _toast_t > 0.0:
+			_teaser.text = "RUN COPIED  ·  OPENING WHATSAPP"
+			_teaser.add_theme_color_override(&"font_color", GOLD)
+		elif countdown >= 0.0 and not unlocked_next:
 			_teaser.text = "STAGE 2 BEGINS IN  %02d:%02d:%02d" % [h, m, s]
+			_teaser.add_theme_color_override(&"font_color", RED)
 		elif unlocked_next:
 			_teaser.text = "NEXT LEVEL UNLOCKED"
 			_teaser.add_theme_color_override(&"font_color", GOLD)
+		else:
+			_teaser.text = ""
 	if _rank_box != null:
 		_rank_box.queue_redraw()
 	queue_redraw()
@@ -256,4 +296,4 @@ func reveal() -> void:
 	t5.tween_property(_buttons, "modulate:a", 1.0, 0.4)
 	Audio.sfx(&"device_beep")
 	await t5.finished
-	(_buttons.get_child(1) as Button).grab_focus()
+	(_buttons.get_child(_buttons.get_child_count() - 1) as Button).grab_focus()
