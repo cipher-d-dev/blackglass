@@ -1,7 +1,7 @@
 """Level 12 — The Maglev Line. Dawn on the express line to the city edge:
 Hale is on the train with Iris. Kael runs it car by car while the city
-streams past (Act IV finale). Between cars is a fall. Twice Kael catches
-sight of Hale ahead, Iris over his shoulder, and twice Hale gets away (owner's
+streams past (Act IV finale). Between cars is a fall. Three times Kael catches
+sight of Hale ahead, Iris over his shoulder, and each time Hale gets away (owner's
 brief, 4 Dec: build the suspense before the end).
 
 Usage: python3 tools/levelgen/level12.py scenes/levels/level_12_maglev.tscn
@@ -11,10 +11,12 @@ Usage: python3 tools/levelgen/level12.py scenes/levels/level_12_maglev.tscn
   S3 Flatcar       — a Sentinel riding the flatcar; swing the catenary gap
   S4 SIGHTING 1    — Hale runs the roofs ahead with Iris ("KAEL!"); he drops
                      through a roof hatch just before Kael reaches him
-  S5 River bridge  — the line crosses the river under a steel truss
+  S5 River bridge  — the line crosses the river under a steel truss;
+                     SIGHTING 2: Hale again, across the bridge cars, gone
+                     down another hatch
   S6 The hunter    — the hunter catches the train; an express blasts past
                      on the far track
-  S7 SIGHTING 2    — closer this time; Hale looks back and runs into the
+  S7 SIGHTING 3    — closer this time; Hale looks back and runs into the
                      Spire Cut tunnel
   S8 Tunnel        — low ceiling, lamps streaming past
   S9 Hale's car    — out into the dawn, the front car (finish): Hale drops
@@ -67,8 +69,9 @@ bridge_x = e + GAP - 300
 e = car("C10", e + GAP, 1000, top=-120)
 e = car("C11", e + GAP, 900)
 c12 = e + GAP
-e = car("C12", c12, 1200)
-dive_window(blocks, tricks, "Gantry2", c12 + 500, 0, 692)
+e = car("C12", c12, 1400, gear=False)
+HATCH2_X = c12 + 520
+dive_window(blocks, tricks, "Gantry2", c12 + 900, 0, 692)
 bridge_end = e + 300
 # S6 the hunter + the express
 chase_start = e
@@ -136,8 +139,9 @@ cfg = dict(
     water=dict(y=148, x_range=(bridge_x - 200, bridge_end + 200)),
     passing_trains=[PASS_X],
     sightings=[
-        dict(x=S1_X, vanish_x=HATCH_X, vanish="hatch", lines=["KAEL!", "KAEL, HURRY!"], ahead=900),
-        dict(x=S2_X, vanish_x=TUNNEL_X + 40, vanish="tunnel", lines=["KAEL, PLEASE!", "DON'T STOP!"], ahead=760, glance=True),
+        dict(x=S1_X, vanish_x=HATCH_X, vanish="hatch", lines=["KAEL!", "KAEL, HURRY!"], ahead=700),
+        dict(x=bridge_x + 200, vanish_x=HATCH2_X, vanish="hatch", lines=["KAEL, I'M HERE!", "DON'T LOSE US!"], ahead=640),
+        dict(x=S2_X, vanish_x=TUNNEL_X + 40, vanish="tunnel", lines=["KAEL, PLEASE!", "DON'T STOP!"], ahead=640, glance=True),
     ],
     billboards=[(-300, -40, ["MAGLEV LINE 1 · EXPRESS"], 0, (320, 60), 80)],
     wanted_text="CLEARANCE · STAGE 2 · 06:00",

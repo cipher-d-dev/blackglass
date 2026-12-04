@@ -7,7 +7,7 @@ extends Node2D
 ## ("hatch") or into the dark of a tunnel mouth ("tunnel"). Then Kael runs on.
 
 @export var level: Level
-@export var ahead: float = 820.0
+@export var ahead: float = 680.0
 @export var vanish_x: float = 0.0
 @export_enum("hatch", "tunnel") var vanish: String = "hatch"
 @export var lines: PackedStringArray = ["KAEL!"]
@@ -33,6 +33,8 @@ var _line_i: int = 0
 var _hatch_open: float = 0.0
 var _hatch_y: float = 0.0
 var _glanced: bool = false
+## Current jump: [x0, x1, y0, y1, height], or empty while running.
+var _arc: Array = []
 
 
 func _ready() -> void:
@@ -64,6 +66,15 @@ func _start(p: PlayerController) -> void:
 	_state = 1
 	_x = p.global_position.x + ahead
 	_y = _roof_at(_x, p.global_position.y)
+	var g := _ground_at(_x, p.global_position.y)
+	if is_nan(g):
+		# Spawned over a gap: start him on the next roof.
+		var x := _x
+		while is_nan(g) and x < _x + 600.0:
+			x += 20.0
+			g = _ground_at(x, p.global_position.y)
+		_x = x
+	_y = g if not is_nan(g) else p.global_position.y
 	_hale = _model("hale", HALE_RIM)
 	_hale.play("sprint", 0.0, 1.1)
 	_iris = _model("iris", IRIS_RIM)
@@ -84,22 +95,32 @@ func _run(p: PlayerController, delta: float) -> void:
 	var want := p.global_position.x + gap
 	var speed := clampf((want - _x) * 3.0, 300.0, 720.0)
 	_x = minf(_x + speed * delta, vanish_x)
-	# Over the gaps between cars he leaps; on the roofs he runs.
-	var roof := _roof_at(_x, _y)
-	if roof < _y - 2.0 and _vy >= 0.0:
-		_vy = -520.0   # up onto a taller car
-	if _y < roof - 1.0 or _vy < 0.0:
-		_vy += 1800.0 * delta
-		_y += _vy * delta
-		if _y >= roof and _vy > 0.0:
-			_y = roof
-			_vy = 0.0
+	# He only ever stands on a roof: every gap and step is a jump arc.
+	if not _arc.is_empty():
+		var k2 := clampf((_x - _arc[0]) / maxf(_arc[1] - _arc[0], 1.0), 0.0, 1.0)
+		_y = lerpf(_arc[2], _arc[3], k2) - _arc[4] * 4.0 * k2 * (1.0 - k2)
+		if k2 >= 1.0:
+			_y = _arc[3]
+			_arc = []
+			_hale.play("sprint", 0.12, 1.1)
 	else:
-		_y = roof
-		_vy = 0.0
-		# Gap ahead: jump it.
-		if _roof_at(_x + 80.0, 1e6) > _y + 60.0:
-			_vy = -470.0
+		var here := _ground_at(_x, _y)
+		if not is_nan(here):
+			_y = here
+		var next := _ground_at(_x + 40.0, _y)
+		if is_nan(next):
+			# A gap: find the far side and leap it.
+			var x := _x + 60.0
+			while x < _x + 900.0:
+				var g := _ground_at(x, _y)
+				if not is_nan(g):
+					_leap(x + 40.0, g, 70.0)
+					break
+				x += 20.0
+		elif next < _y - 20.0:
+			_leap(_x + 110.0, next, 60.0)   # up onto a taller car
+		elif next > _y + 20.0:
+			_leap(_x + 110.0, next, 30.0)   # down a level
 	_place()
 	if _line_i == 0 and k > 0.45 and lines.size() > 1:
 		_say(1)
@@ -113,6 +134,23 @@ func _run(p: PlayerController, delta: float) -> void:
 				_hale.play("sprint", 0.15, 1.1))
 	if _x >= vanish_x:
 		_gone()
+
+
+func _leap(to_x: float, to_y: float, height: float) -> void:
+	_arc = [_x, maxf(to_x, _x + 40.0), _y, to_y, height]
+	_hale.play("jump", 0.08, 1.0)
+
+
+## The roof right under x near height y (NAN: nothing there). Only looks
+## near his own level, so a tunnel ceiling or a gantry overhead is ignored.
+func _ground_at(x: float, y: float) -> float:
+	var space := get_world_2d().direct_space_state
+	var q := PhysicsRayQueryParameters2D.create(Vector2(x, y - 160.0), Vector2(x, y + 200.0))
+	q.collision_mask = 1
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return NAN
+	return hit.position.y
 
 
 func _place() -> void:

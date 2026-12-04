@@ -39,6 +39,7 @@ func _ready() -> void:
 	GameSettings.load_settings()
 	Audio.music(true)
 	Audio.theme(false)
+	Audio.solemn(false)
 	Audio.set_intensity(0.0)
 	if player == null:
 		push_error("Level: no player assigned.")

@@ -34,6 +34,7 @@ func _ready() -> void:
 		return
 	Audio.music(true)
 	Audio.theme(true)
+	Audio.solemn(false)
 	Audio.set_intensity(0.0)
 	get_tree().paused = false
 	Engine.time_scale = 1.0

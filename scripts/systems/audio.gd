@@ -12,6 +12,7 @@ const SFX_PATH := "res://assets/audio/sfx/%s.ogg"
 const MUSIC_CALM := "res://assets/audio/music/music_calm.ogg"
 const MUSIC_INTENSE := "res://assets/audio/music/music_intense.ogg"
 const MUSIC_THEME := "res://assets/audio/music/music_theme.ogg"
+const MUSIC_SOLEMN := "res://assets/audio/music/music_solemn.ogg"
 const AMBIENCE := "res://assets/audio/sfx/ambience_rain.ogg"
 
 ## Per-sound mix (dB) so loud synth hits sit under the music correctly.
@@ -26,6 +27,9 @@ const MIX := {
 static var _host: Audio
 static var _cache: Dictionary = {}
 
+var _solemn: AudioStreamPlayer
+var _solemn_on: bool = false
+var _solemn_k: float = 0.0
 var _theme: AudioStreamPlayer
 var _theme_on: bool = false
 var _theme_k: float = 0.0
@@ -116,6 +120,17 @@ static func theme(on: bool) -> void:
 			host._theme.play()
 
 
+## A sombre cue for story moments (Level 12's ending). Plays over silence,
+## even with the gameplay music switched off by a cutscene.
+static func solemn(on: bool) -> void:
+	var host := _get_host()
+	if host == null or host._solemn == null or host._solemn.stream == null:
+		return
+	host._solemn_on = on
+	if on and not host._solemn.playing:
+		host._solemn.play()
+
+
 static func set_intensity(value: float) -> void:
 	var host := _get_host()
 	if host != null:
@@ -127,6 +142,7 @@ func _ready() -> void:
 	_intense = _make_player(MUSIC_INTENSE, &"Music")
 	_rain = _make_player(AMBIENCE, &"SFX")
 	_theme = _make_player(MUSIC_THEME, &"Music")
+	_solemn = _make_player(MUSIC_SOLEMN, &"Music")
 	if _music_on:
 		_start()
 
@@ -167,6 +183,11 @@ func _start() -> void:
 func _process(delta: float) -> void:
 	if _calm == null:
 		return
+	if _solemn != null:
+		_solemn_k = move_toward(_solemn_k, 1.0 if _solemn_on else 0.0, delta * (0.5 if _solemn_on else 0.35))
+		_solemn.volume_db = linear_to_db(maxf(0.0001, 0.85 * _solemn_k))
+		if _solemn_k <= 0.0 and _solemn.playing:
+			_solemn.stop()
 	_intensity = move_toward(_intensity, _target_intensity if _music_on else 0.0, delta * 0.8)
 	var master := 1.0 if _music_on else 0.0
 	_theme_k = move_toward(_theme_k, 1.0 if _theme_on else 0.0, delta * 0.6)

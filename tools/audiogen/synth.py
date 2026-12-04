@@ -369,7 +369,47 @@ def make_music():
         write_ogg(os.path.join(MUSIC_DIR, name + ".ogg"), normalize(st, 0.7), 4)
 
 
+# ---------------------------------------------------------------- solemn
+# music_solemn: the Level 12 ending, Hale's taunt. D minor, slow strings, a
+# low drone and a few piano notes in a long room. Loops (the reverb tail is
+# folded back onto the start).
+def make_solemn():
+    bar = 4.0
+    prog = [(50, [62, 65, 69]), (46, [62, 65, 70]), (43, [62, 67, 70]), (45, [61, 64, 69]),
+            (50, [62, 65, 69]), (46, [62, 65, 70]), (48, [64, 67, 72]), (45, [61, 64, 69])]
+    total = bar * len(prog)
+    n = int(total * SR)
+    out = np.zeros(n)
+    for i, (root, chord) in enumerate(prog):
+        start = i * bar
+        d = bar + 1.2
+        e = np.minimum(np.linspace(0, 1, int(d * SR)) / 0.35, 1.0) * np.exp(-np.linspace(0, 1.6, int(d * SR)))
+        e = np.minimum(e, np.linspace(1, 0, int(d * SR)) / 0.25)
+        pad = sum(tone(note_freq(m), d, "saw", det) for m in chord for det in (-0.004, 0.003))
+        pad = lowpass(pad, 900) * e * 0.10
+        drone = (tone(note_freq(root - 12), d, "sine") * 0.6 + lowpass(tone(note_freq(root - 12), d, "saw"), 300) * 0.25) * e * 0.35
+        place(out, start, pad + drone)
+    # Sparse piano: a falling line, one note every bar or two.
+    mel = [(0.5, 74), (4.6, 72), (8.4, 70), (10.4, 69), (12.6, 69), (16.5, 74), (20.6, 77), (24.4, 76), (26.5, 74), (28.6, 73)]
+    for t0, m in mel:
+        d = 3.2
+        f = note_freq(m)
+        k = tone(f, d) + 0.35 * tone(f * 2, d) + 0.12 * tone(f * 3, d)
+        place(out, t0, k * env(d, 0.004, decay=0.9) * 0.22)
+    wet = reverb(out, seconds=3.5, mix=0.45, bright=3500)
+    loop = wet[:n].copy()
+    tail = wet[n:]
+    loop[: len(tail)] += tail
+    st = np.stack([loop, np.roll(loop, 661)], axis=1)
+    write_ogg(os.path.join(MUSIC_DIR, "music_solemn.ogg"), normalize(st, 0.6), 4)
+
+
 if __name__ == "__main__":
+    import sys
+    if "solemn" in sys.argv:
+        make_solemn()
+        sys.exit(0)
     make_sfx()
     make_ambience()
     make_music()
+    make_solemn()

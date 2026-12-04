@@ -190,6 +190,7 @@ func _play(run_time: float) -> void:
 	# He isn't afraid of them. They're his.
 	_hale.play("threaten", 0.3)
 	await ui.wait(1.3)
+	Audio.solemn(true)
 	for g in guards:
 		g.set(&"eye_color", RED)
 		g.set(&"beam_alpha", 0.14)
@@ -237,6 +238,7 @@ func _play(run_time: float) -> void:
 	texts.append(_type("— H.", p.global_position + Vector2(-10, -240)))
 	await ui.wait(2.6)
 
+	Audio.solemn(false)
 	await ui.fade(1.0, 2.2)
 	for n in texts:
 		if is_instance_valid(n):
