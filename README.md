@@ -1,58 +1,90 @@
 # HALCYON
 
-An original 2D cinematic parkour action-adventure for Android, built for the **Mavuly Hackathon 2026** (submission deadline: Sunday 6 December 2026, 11:59 PM WAT).
+![HALCYON: Escape the District](docs/screenshots/00_key.jpg)
 
-Halcyon, Unity Festival night. The city's autonomous defense network, SENTINEL, turns its drones on the crowd, the central spire is bombed, and every screen switches to **BLACKOUT PROTOCOL**: districts sealed, anyone without clearance treated as hostile. The official story calls it an attack.
+**A story platformer for Android that you play with one thumb.**
+Made by Team Cipher for the Mavuly Hackathon 2026.
 
-In Server Hall 7, engineer **Iris Vale**, badly hurt, has pulled the files on **PROJECT BLACKGLASS** onto a device. She needs someone to carry it out of a sealed city, so she sends an SOS across every courier channel in Halcyon. Every courier hears it. Only one answers: **Kael**, a young rooftop courier. She presses the device into his hand: *"It wasn't an attack. They planned it. The proof is all on there. And the key."* Then SENTINEL finds the room: *"Don't let them scan you. Run!"*
+### [Download the APK](https://github.com/cipher-d-dev/blackglass/releases/latest) · [Watch the demo video](https://storage.mavuly.com/mavuly-hackathon-videos/hackathon-demos/b1cd8d24-9521-435b-bfa1-81a51bd7ace8/cda62197-2299-4c6f-bdb4-04f5bd6ff37d.mp4) · [Pitch deck (PDF)](docs/HALCYON_Pitch_Deck.pdf)
 
-The game is his run across ten districts of a sealed city, from the rooftops where it starts to the core of SENTINEL itself. He has no weapons and no armour, only speed, the routes over the city he knows better than anyone, and whatever he can drive. The proof has to reach a transmitter, and the key has to go into the one machine that can stop SENTINEL.
+Android 7.0 or newer · 68 MB · free · no ads · no sign-up · plays offline
 
-But one question never gets asked: in a city under blackout, with every channel locked down, **how did one injured engineer reach every courier in Halcyon?**
+---
 
-**Download:** the latest APK is on the [Releases page](https://github.com/cipher-d-dev/blackglass/releases/latest) (Android 7.0+, sideload).
+## What it is
 
-## Screenshots
+On the night of the Unity Festival, the city's security drones turn on the crowd. Kael, a rooftop courier, ends up holding proof that the attack was planned. The city is locked down, the drones are everywhere, and the only way to get the proof out is to run.
+
+The running is automatic. You swipe up to jump, swipe down to slide, and tap to stun a drone. That's all the controls there are, and they carry you through 12 districts: rooftops, rail yards, a flooded undercity, an expressway by car, construction cranes, glider flights, a motorbike run, a boss fight against the man behind the attack, and a chase across the roofs of a moving train.
+
+I made it because most action games on phones are either endless runners with an ad after every run, or console ports with an on-screen joystick your thumb keeps covering. I wanted real levels, a story with an ending, and something that runs on the mid-range phones most people I know actually use.
+
+| ![Swipe prompts on a phone](docs/screenshots/10_phone.jpg) | ![Gliding between towers](docs/screenshots/11_glide.jpg) |
+|---|---|
+| *Level 1 slows time and teaches each move* | *Glider flights between towers* |
+| ![The expressway by car](docs/screenshots/12_expressway.jpg) | ![Riding a crane](docs/screenshots/13_crane.jpg) |
+| *District 08: the expressway, by car* | *Hanging off the cranes* |
+| ![Director Hale's command unit](docs/screenshots/15_boss.jpg) | ![The Maglev Line](docs/screenshots/16_maglev.jpg) |
+| *District 10: kicking Director Hale's command unit* | *District 12: chasing Hale across a moving train* |
+
+## What's in the game
+
+- **12 districts**, each with something new: a move, an enemy, or a vehicle.
+- **A full story** told with silhouette cutscenes, from the opening attack to an ending I won't spoil here.
+- **A tutorial that doesn't feel like one.** The first time you play, time slows before each new move and waits for you to get it right.
+- **A store.** Shards you collect become DATA, which buys skills, gear (jet pack, kinetic boots, pulse gauntlet) and outfits. No real money anywhere. Moves the route needs unlock for free, so you can never get stuck.
+- **Easy, Medium and Hard**, plus on-screen buttons if you don't like swiping.
+- **Ranks and best times** for every district, and a share card you can send on WhatsApp.
+
+## How player tracking works
+
+Players are counted with Mavuly's official in-app SDK.
+
+- When the game opens on an Android phone, it starts a session with a random ID generated on that phone, then sends a heartbeat every 30 seconds while the game is on screen. Nothing is sent in the background.
+- Only the real Android app sends anything. The Godot editor, desktop builds, my automated tests and the bots I use to record gameplay never call Mavuly, so none of them count as players. See `should_run()` in [`scripts/systems/mavuly_tracker.gd`](scripts/systems/mavuly_tracker.gd).
+- The SDK key isn't in this repo. It lives in a git-ignored file and is packed into the APK when I export.
+- No names, emails or accounts are collected. The full details are in [PRIVACY.md](PRIVACY.md).
+
+## How I built it
 
 | | |
 |---|---|
-| ![Halcyon on Unity Festival night](docs/screenshots/01_festival.jpg) | ![The central spire is bombed](docs/screenshots/02_blast.jpg) |
-| *Opening film: Halcyon, Unity Festival night* | *The spire is bombed* |
-| ![Iris hands Kael the device](docs/screenshots/03_handoff.jpg) | ![District 01, the rooftops](docs/screenshots/04_rooftops.jpg) |
-| *"It wasn't an attack. They planned it."* | *District 01: tips on the blimp, skill cards at the marks* |
-| ![SENTINEL drones lock on](docs/screenshots/05_sentinels.jpg) | ![Parachute drop into District 03](docs/screenshots/06_parachute.jpg) |
-| *SENTINEL drones: stun them with a pulse or stay out of the beam* | *District 03 opens with a parachute drop* |
-| ![The hunter chase in the Skyway](docs/screenshots/07_skyway.jpg) | ![Scanned: game over](docs/screenshots/08_scanned.jpg) |
-| *District 06: the hunter chase on the lower ring* | *Lose all three bars and SENTINEL has you* |
+| Engine | Godot **4.7.2 stable**, GDScript (statically typed), Compatibility renderer |
+| Levels | A Python generator in `tools/levelgen/` builds all 12 districts from short config files |
+| Characters | Mixamo motion capture for Kael, Iris and Director Hale, baked into the game |
+| Audio | Every sound effect and all the music is synthesized in code (`tools/audiogen/`), no downloaded samples |
+| Testing | Around 100 automated tests, plus bots that play every district from start to finish |
+| Target | Android, landscape, offline, single-player. Package `com.cipherd.halcyon` |
+| Resolution | 1280×720 base, `canvas_items` stretch, `expand` aspect (wider phones see more of the level) |
 
-![District select](docs/screenshots/09_levels.jpg)
-
-## How it plays
-
-Kael runs on his own (Simple mode); you time the moves. Swipe up to jump, vault and wall-run; swipe down to slide, dive and grind; tap to pulse and stun a drone. Skill marks show a glass card with the move before you reach it. Some districts throw in a glider or a parachute.
-
-Three health bars. A SENTINEL hit costs one, a new checkpoint gives one back. Falling sends you back to the last checkpoint but doesn't heal you. Lose all three and you've been **scanned**: the run is over and the district restarts from the beginning.
-
-Ten districts in three acts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry, the Skyway, the Towers, the Expressway, the Uplink and the Core. On the way: SENTINEL drones, a hunter that chases you, mechatrons that shake the roofs, a car across the expressway, a crane ride up the Uplink, and a boss at the Core. Each district is ranked on time, and finishing one opens the next.
-
-The first time you play the Rooftops it's a training run: time slows down at each new move, the screen shows the gesture, and the game waits until you do it. Once every move is ticked off, you're on your own.
-
-Data shards are money. Spend **DATA** in the **STORE** on new skills (Bar Swing, Rail Grind, Wall Flip are locked at first; try one in its zone and it buys itself), gear (Kinetic Boots for a double jump, a Jet Pack, Pulse Gauntlet, Shard Magnet, Reinforced Jacket) and rim-light styles for Kael. Required moves always unlock, even when you're broke.
+More detail:
 
 - **Design:** [GAME_DESIGN.md](GAME_DESIGN.md)
 - **Plan & progress:** [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)
 - **Third-party assets:** [ASSET_CREDITS.md](ASSET_CREDITS.md)
 
-## Tech
+## The story so far (no spoilers)
+
+In Server Hall 7, engineer **Iris Vale**, badly hurt, has pulled the files on **PROJECT BLACKGLASS** onto a device. She sends an SOS across every courier channel in Halcyon. Only one courier answers: **Kael**. She presses the device into his hand: *"It wasn't an attack. They planned it. The proof is all on there. And the key."* Then SENTINEL finds the room: *"Don't let them scan you. Run!"*
+
+He has no weapons and no armour, only speed and the routes over the city he knows better than anyone.
+
+But one question never gets asked: in a city under blackout, with every channel locked down, **how did one injured engineer reach every courier in Halcyon?**
+
+## How it plays
+
+Three health bars. A SENTINEL hit costs one, a new checkpoint gives one back. Falling sends you back to the last checkpoint but doesn't heal you. Lose all three and you've been **scanned**: the run is over and the district restarts.
+
+Twelve districts in four acts: the Rooftops, the Transit Yards, the Central Spire, the Harbor, the Foundry, the Skyway, the Towers, the Expressway, the Uplink, the Core, the Undercity and the Maglev Line. Each district is ranked on time, and finishing one opens the next.
 
 | | |
 |---|---|
-| Engine | Godot **4.7.2 stable** (must match exactly, because export templates are version-locked) |
-| Language | GDScript, statically typed |
-| Renderer | Compatibility (OpenGL ES 3) |
-| Target | Android APK, landscape, offline, single-player |
-| Base resolution | 1280×720, `canvas_items` stretch, `expand` aspect (wider phones see more of the level) |
-| Package id | `com.cipherd.blackglass` |
+| ![Halcyon on Unity Festival night](docs/screenshots/01_festival.jpg) | ![The central spire is bombed](docs/screenshots/02_blast.jpg) |
+| *Opening film: Unity Festival night* | *The spire is bombed* |
+| ![Iris hands Kael the device](docs/screenshots/03_handoff.jpg) | ![SENTINEL drones lock on](docs/screenshots/05_sentinels.jpg) |
+| *"It wasn't an attack. They planned it."* | *SENTINEL drones: stun them or stay out of the beam* |
+| ![The in-game store](docs/screenshots/17_store.jpg) | ![District select](docs/screenshots/09_levels.jpg) |
+| *The store* | *District select* |
 
 ## Running the project
 
@@ -88,7 +120,7 @@ One-time setup in Godot:
 
 Then **Project → Export → Android → Export Project** (untick *Export With Debug* for a release build). Output goes to `build/android/`, which is git-ignored.
 
-The preset uses Godot's prebuilt template (no Gradle build), so Android Studio is not needed.
+The **Android** preset uses Godot's prebuilt template, so Android Studio isn't needed. There's also an **Android (Play Store)** preset that builds a signed App Bundle (`.aab`) through Gradle for Google Play. It needs the Android build template installed (**Project → Install Android Build Template**), and the upload key is passed in through the `GODOT_ANDROID_KEYSTORE_RELEASE_*` environment variables, never committed.
 
 ## Repository layout
 
