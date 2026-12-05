@@ -5,7 +5,7 @@
 **A story platformer for Android that you play with one thumb.**
 Made by Team Cipher for the Mavuly Hackathon 2026.
 
-### [Download the APK](https://github.com/cipher-d-dev/blackglass/releases/latest) · [Watch the demo video](https://storage.mavuly.com/mavuly-hackathon-videos/hackathon-demos/b1cd8d24-9521-435b-bfa1-81a51bd7ace8/cda62197-2299-4c6f-bdb4-04f5bd6ff37d.mp4) · [Pitch deck (PDF)](docs/HALCYON_Pitch_Deck.pdf)
+### [Download the APK](https://github.com/cipher-d-dev/blackglass/releases/latest) · [Watch the demo video](https://storage.mavuly.com/mavuly-hackathon-videos/hackathon-demos/b1cd8d24-9521-435b-bfa1-81a51bd7ace8/d6a6618f-3649-4e23-9b28-45c4309e2294.mp4) · [Pitch deck (PDF)](docs/HALCYON_Pitch_Deck.pdf)
 
 Android 7.0 or newer · 68 MB · free · no ads · no sign-up · plays offline
 
