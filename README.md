@@ -45,6 +45,16 @@ Players are counted with Mavuly's official in-app SDK.
 - The SDK key isn't in this repo. It lives in a git-ignored file and is packed into the APK when I export.
 - No names, emails or accounts are collected. The full details are in [PRIVACY.md](PRIVACY.md).
 
+## Why you'll play it again
+
+Getting to the end of a district is the easy part.
+
+- **Every district gives you a rank: S, A, B or C.** It's based on your time, and if you skip more than half the shards you drop a rank. So an S means going fast *and* taking the harder routes where the shards are.
+- **Your best time is saved for every district**, and the timer is on screen the whole run, so there's always a time to beat. When you set a new record, the share card says so.
+- **Shards only pay DATA the first time you pick them up.** The ones you missed are still out there, usually on the riskier route, and you need them to afford the jet pack, the kinetic boots and everything else in the store.
+- **Hard mode is a different game.** You start with two lives instead of three, falling costs a life, checkpoints don't heal you, lasers are faster and the drones react quicker.
+- **The story makes you want to go back.** Once you've seen the ending, the earlier levels look different.
+
 ## How I built it
 
 | | |
